@@ -58,7 +58,7 @@ export function DlsTooltip({
       const above =
         side === "top"
           ? spaceAbove >= guessH || spaceAbove >= spaceBelow
-          : spaceBelow >= guessH || spaceBelow > spaceAbove;
+          : spaceBelow < guessH && spaceAbove > spaceBelow;
       let left = ar.left + ar.width / 2 - tipW / 2;
       left = Math.min(Math.max(left, pad), window.innerWidth - tipW - pad);
       const iconMid = ar.left + ar.width / 2;

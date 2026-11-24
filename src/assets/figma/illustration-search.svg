@@ -1,0 +1,44 @@
+<svg width="144" height="144" viewBox="0 0 144 144" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.5">
+<path d="M27 118C27 117.08 26.2538 116.333 25.3333 116.333H18.6667C17.7462 116.333 17 117.08 17 118C17 118.92 17.7462 119.667 18.6667 119.667H25.3333C26.2538 119.667 27 118.92 27 118Z" fill="url(#search_grey_a)"/>
+<path d="M22 113C21.0795 113 20.3333 113.746 20.3333 114.667L20.3333 121.333C20.3333 122.254 21.0795 123 22 123C22.9205 123 23.6667 122.254 23.6667 121.333L23.6667 114.667C23.6667 113.746 22.9205 113 22 113Z" fill="url(#search_grey_b)"/>
+</g>
+<path d="M118 31C118 32.1046 118.895 33 120 33C121.105 33 122 32.1046 122 31V29H118V31ZM122 29H124C125.105 29 126 28.1046 126 27C126 25.8954 125.105 25 124 25H122V29ZM114 27C114 28.1046 114.895 29 116 29H118V25H116C114.895 25 114 25.8954 114 27ZM118 25H122V23C122 21.8954 121.105 21 120 21C118.895 21 118 21.8954 118 23V25Z" fill="#CCCCCC"/>
+<rect x="30" y="31" width="62" height="80" rx="12" fill="url(#search_shadow)"/>
+<rect x="38" y="24" width="62" height="80" rx="12" fill="white" stroke="url(#search_ring)" stroke-width="2"/>
+<rect x="46" y="32" width="46" height="64" rx="8" fill="url(#search_inner)"/>
+<rect x="53" y="41" width="32" height="5" rx="2.5" fill="#E7D9FC"/>
+<rect x="53" y="51" width="24" height="5" rx="2.5" fill="#E7D9FC"/>
+<rect x="53" y="61" width="28" height="5" rx="2.5" fill="#AB76D5"/>
+<rect x="53" y="71" width="20" height="5" rx="2.5" fill="#E7D9FC"/>
+<path d="M112.9 113.6C114.5 115.2 117.1 115.2 118.7 113.6C120.3 112 120.3 109.4 118.7 107.8L110.6 99.7L104.8 105.5L112.9 113.6Z" fill="#AB76D5"/>
+<circle cx="95" cy="88" r="19" fill="white" stroke="#AB76D5" stroke-width="5"/>
+<circle cx="95" cy="88" r="12" fill="url(#search_lens)"/>
+<path d="M88 84.5C89.2 81.7 91.7 80 94.5 80" stroke="white" stroke-width="3" stroke-linecap="round"/>
+<defs>
+<linearGradient id="search_grey_a" x1="22" y1="113" x2="22" y2="123" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CCCCCC"/>
+<stop offset="1" stop-color="#ABABAB"/>
+</linearGradient>
+<linearGradient id="search_grey_b" x1="22" y1="113" x2="22" y2="123" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CCCCCC"/>
+<stop offset="1" stop-color="#ABABAB"/>
+</linearGradient>
+<linearGradient id="search_shadow" x1="80" y1="28" x2="82" y2="112" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E7D9FC"/>
+<stop offset="1" stop-color="#EDE6FF"/>
+</linearGradient>
+<linearGradient id="search_ring" x1="88" y1="22" x2="90" y2="106" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E7D9FC"/>
+<stop offset="1" stop-color="#EDE6FF"/>
+</linearGradient>
+<linearGradient id="search_inner" x1="46" y1="96" x2="92" y2="32" gradientUnits="userSpaceOnUse">
+<stop stop-color="#ECE0F5"/>
+<stop offset="1" stop-color="#F9F5FC"/>
+</linearGradient>
+<linearGradient id="search_lens" x1="83" y1="100" x2="107" y2="76" gradientUnits="userSpaceOnUse">
+<stop stop-color="#ECE0F5"/>
+<stop offset="1" stop-color="#F9F5FC"/>
+</linearGradient>
+</defs>
+</svg>

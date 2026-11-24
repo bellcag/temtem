@@ -12,9 +12,11 @@ function pdfSrcFor(doc: DocItem) {
 
 export function DocumentPreviewDrawer({
   docId,
+  citation,
   onClose,
 }: {
   docId: string | null;
+  citation?: { page: string; clause: string; passage: string } | null;
   onClose: () => void;
 }) {
   const { trackDoc } = useApp();
@@ -88,7 +90,18 @@ export function DocumentPreviewDrawer({
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col bg-grey-75">
-          {doc && pdfSrc ? (
+          {doc && citation ? (
+            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+              <article className="mx-auto flex min-h-full max-w-[640px] flex-col bg-white px-8 py-10 text-black shadow-[0_1px_2px_0_#1212120d]">
+                <p className="text-xs leading-4 text-grey-500">{doc.name}</p>
+                <h3 className="mt-6 text-base leading-5 font-bold">{citation.page}</h3>
+                <p className="mt-4 text-sm leading-5 font-bold">{citation.clause}</p>
+                <p className="mt-2 text-sm leading-6">
+                  <mark className="bg-purple-100 px-0.5 text-black">{citation.passage}</mark>
+                </p>
+              </article>
+            </div>
+          ) : doc && pdfSrc ? (
             <iframe
               key={doc.id}
               title={`PDF preview — ${doc.name}`}

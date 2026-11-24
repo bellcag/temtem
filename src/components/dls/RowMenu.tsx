@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, MoreVertical } from "lucide-react";
+import { IconFullRoundedButton } from "@/components/dls/ActionButton";
 import { cn } from "@/lib/utils";
 
 export type RowMenuItem = {
@@ -11,7 +12,19 @@ export type RowMenuItem = {
 };
 
 /** "More actions" button for a table row. The menu is portalled so the table's overflow can't clip it. */
-export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] }) {
+export function RowMenu({
+  label,
+  items,
+  vertical = false,
+  className,
+  iconFullRounded = false,
+}: {
+  label: string;
+  items: RowMenuItem[];
+  vertical?: boolean;
+  className?: string;
+  iconFullRounded?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [box, setBox] = useState<{ top: number; right: number } | null>(null);
@@ -42,6 +55,18 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
 
   return (
     <>
+      {iconFullRounded ? (
+        <IconFullRoundedButton
+          ref={buttonRef}
+          aria-label={label}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className={cn(open && "bg-purple-200", className)}
+        >
+          <MoreVertical aria-hidden className="size-5" />
+        </IconFullRoundedButton>
+      ) : (
       <button
         ref={buttonRef}
         type="button"
@@ -52,10 +77,12 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
         className={cn(
           "grid size-8 shrink-0 place-items-center rounded-[var(--radius-md)] text-grey-700 hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]",
           open && "bg-grey-50",
+          className,
         )}
       >
-        <MoreHorizontal aria-hidden size={16} />
+        {vertical ? <MoreVertical aria-hidden size={20} /> : <MoreHorizontal aria-hidden size={16} />}
       </button>
+      )}
       {open && box
         ? createPortal(
             <>

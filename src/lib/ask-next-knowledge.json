@@ -1,0 +1,1915 @@
+{
+  "ptw": [
+    {
+      "id": "ptw-1",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "Latest LOI form from One Calendar (OC) is used",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-2",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "All required fields are filled in - name of contractor, project title, location, work period, registered address, date, authorised representative's name and designation, signature and company stamp, witness name, designation and signature",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-3",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "Location of work area is stated and is specific to the unit (unit number), not a general location",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-4",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "Project title states the type of work to be carried out",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-5",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "Contractor is named",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-6",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "Endorsed with signatures and company stamp",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-7",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "Work period is stated correctly with date, month and year",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-8",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "LOI work period covers the entire work period selected in the One Calendar work permit application (starts on or before the OC start date and ends on or after the OC end date)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-9",
+      "kind": "ptw",
+      "document": "Letter of Indemnity (LOI)",
+      "docType": "Basic",
+      "text": "For Extension of Time (EOT): no change in scope of work, and a valid / updated LOI covering the EOT work period is uploaded",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-10",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "RA covers each type of work in the Method Statement (e.g. ACMV, electrical and tiling works each have an RA), whether submitted as separate RAs or compiled into one document",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-11",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Work activities in the RA are relevant to the MOS, timeline and nature of works - no irrelevant activities (e.g. scissor lift / boom lift, welding / hot works, catwalk access when the scope is cabinet installation only)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-12",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Activity location is specific to the unit (unit number) - not generic such as \"Changi Airport\", and not another site's project RA",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-13",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "RA is recently approved for this work and location",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-14",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Risk matrix is used (preferably 5 x 5)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-15",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Includes terminology, reference for risk evaluation and Key to Risk Prioritisation Number (RPN) for implementation of actions",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-16",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Designations of RA leader, RA members and RA approving officer are clearly indicated",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-17",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "First page carries signatures of the RA leader, all RA members and the RA approving officer, with date",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-18",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "RA approving officer is not the RA leader or one of the RA members, and the RA leader is not also listed as an RA member (check the names) - reject if the same person appears in two roles",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-19",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Every page is endorsed with company stamp by the RA approving officer",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-20",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "RA is endorsed by the main contractor",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-21",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Where the risk evaluation (RPN) falls in the red zone of the risk matrix, risk control measures to reduce the severity are stated",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-22",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Risk control due date / implementation date is \"on-going\" or a date on or before the work start date in the LOI - it cannot be after work starts",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-23",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "RA next review date covers until the last day of work",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-24",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "For Extension of Time (EOT): RA covering the EOT work period is submitted",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-25",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "Where a sub-permit is applied for (e.g. Hot Work permit), an RA is also uploaded with that permit application - the same RA document may be used for both",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-26",
+      "kind": "ptw",
+      "document": "Risk Assessment (RA)",
+      "docType": "Basic",
+      "text": "RA is approved by at least the contractor's Operations Manager",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-27",
+      "kind": "ptw",
+      "document": "Method Statement (MOS)",
+      "docType": "Basic",
+      "text": "MOS is on company letterhead / with company stamp and endorsement",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-28",
+      "kind": "ptw",
+      "document": "Method Statement (MOS)",
+      "docType": "Basic",
+      "text": "Work location / premise is correctly indicated",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-29",
+      "kind": "ptw",
+      "document": "Method Statement (MOS)",
+      "docType": "Basic",
+      "text": "Work scope is relevant to the work nature / onsite work for the work permit applied",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-30",
+      "kind": "ptw",
+      "document": "Method Statement (MOS)",
+      "docType": "Basic",
+      "text": "Work processes are detailed (tools / equipment used, step-by-step process e.g. installation works)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-31",
+      "kind": "ptw",
+      "document": "Method Statement (MOS)",
+      "docType": "Basic",
+      "text": "Scope and work processes are aligned with the Risk Assessment and the timeline",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-32",
+      "kind": "ptw",
+      "document": "Method Statement (MOS)",
+      "docType": "Basic",
+      "text": "Includes floor / wall / lift protection and anti-dust measures",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-33",
+      "kind": "ptw",
+      "document": "Method Statement (MOS)",
+      "docType": "Basic",
+      "text": "Where works do not affect Fire Alarm devices: includes a pre-test before renovation works. Where works affect the existing ceiling and Fire Alarm devices: includes pre / post test with the CAG FA system maintenance contractor",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-34",
+      "kind": "ptw",
+      "document": "Method Statement (MOS)",
+      "docType": "Basic",
+      "text": "Where works do not affect PA speakers: includes a pre-test with the CAG PA system maintenance contractor. Where works affect existing PA speakers: includes pre / post test",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-35",
+      "kind": "ptw",
+      "document": "Work Schedule / Timeline",
+      "docType": "Basic",
+      "text": "States the overall plan / scope of works with work period dates and times",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-36",
+      "kind": "ptw",
+      "document": "Work Schedule / Timeline",
+      "docType": "Basic",
+      "text": "Scope and activities are aligned with the MOS and RA",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-37",
+      "kind": "ptw",
+      "document": "Joint Site Inspection (JSI) Form",
+      "docType": "Basic",
+      "text": "Approved isolation forms for M&E systems are included",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-38",
+      "kind": "ptw",
+      "document": "Transportation Route and Floor / Wall / Lift Protection Plan",
+      "docType": "Basic",
+      "text": "Shows delivery / transportation route and layout of protected areas",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-39",
+      "kind": "ptw",
+      "document": "Transportation Route and Floor / Wall / Lift Protection Plan",
+      "docType": "Basic",
+      "text": "States the types of protection used",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-40",
+      "kind": "ptw",
+      "document": "Transportation Route and Floor / Wall / Lift Protection Plan",
+      "docType": "Basic",
+      "text": "Floor protection is plywood at least 10mm thick laid on a 4mm thick underlay and covered with 4mm thick grey felt carpet",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-41",
+      "kind": "ptw",
+      "document": "Transportation Route and Floor / Wall / Lift Protection Plan",
+      "docType": "Basic",
+      "text": "For T4 recon marble flooring: 16mm thick plywood, laid on a 4mm thick underlay and covered with 4mm grey felt carpet",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-42",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Hoarding drawing carries Structural QP / PE endorsement (stamp and signature) confirming the structure is stable and will not topple",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-43",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Hoarding Method Statement is submitted, relevant to the onsite job scope, and covers method of construction, safety features and anti-dust measures",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-44",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Detailed drawing includes front elevation and plan / top view",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-45",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Hoarding material is a non-combustible partition (normally gypsum board or metal sheet); any other proposed material requires AES advice and approval via the CAG project officer",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-46",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Hoarding material has a minimum thickness of 12mm",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-47",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Lease line and the distance the hoarding protrudes from it are shown on at least one of the hoarding drawings - if not shown on any, reject and require resubmission",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-48",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Hoarding is not more than 1000mm from the lease line (typical requirement; the Renovation Guideline allows up to 1.2m). Units along narrow corridors (e.g. corridors leading to the transit main building) may be given less than 1m - refer to iFM officer for review",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-49",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Type of counterweight is indicated; hoarding is properly secured and stabilised with suitable counterweights",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-50",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Hoarding does not affect the thoroughfare width",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-51",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "All hoarding doors are either sliding or open inward",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-52",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Netting above hoarding is green / grey / black and secured neatly",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-53",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "[TO CONFIRM - not found in Renovation Requirements v2.0] Fire extinguisher in trolley is provided within the hoarded area near the hoarding exit access door (one per 20m2 of area)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-54",
+      "kind": "ptw",
+      "document": "Hoarding Plan (Support and Design Layout)",
+      "docType": "Hoarding",
+      "text": "Drawing states the hoarding material and how the hoarding is secured",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-55",
+      "kind": "ptw",
+      "document": "Hoarding Material Proof of Non-Combustibility",
+      "docType": "Hoarding",
+      "text": "Copy of hoarding material specification and proof of its non-combustibility is submitted to the CAG Permit to Work system",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-56",
+      "kind": "ptw",
+      "document": "Architectural Layout Plan & Elevation Drawings",
+      "docType": "Building",
+      "text": "Shows ceiling, floor and wall works (any demolition or new partitions), furniture plan, shop drawing and perspective drawing",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-57",
+      "kind": "ptw",
+      "document": "Architectural Layout Plan & Elevation Drawings",
+      "docType": "Building",
+      "text": "Display unit height is not more than 1.35m for 60% of the tenanted unit and not more than 1.5m for the remaining 40% of display units",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-58",
+      "kind": "ptw",
+      "document": "Architectural Layout Plan & Elevation Drawings",
+      "docType": "Building",
+      "text": "Display furniture is at least 900mm away from each other and from the inter-tenancy shutter",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-59",
+      "kind": "ptw",
+      "document": "Architectural Layout Plan & Elevation Drawings",
+      "docType": "Building",
+      "text": "A clear minimum 600mm border from the lease line is maintained for all display shelves, showcases and counters",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-60",
+      "kind": "ptw",
+      "document": "Architectural Layout Plan & Elevation Drawings",
+      "docType": "Building",
+      "text": "Catered queuing line does not obstruct the common thoroughfare",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-61",
+      "kind": "ptw",
+      "document": "Architectural Layout Plan & Elevation Drawings",
+      "docType": "Building",
+      "text": "All lamps for display shelves are warm white (3000K colour temperature)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-62",
+      "kind": "ptw",
+      "document": "Architectural Layout Plan & Elevation Drawings",
+      "docType": "Building",
+      "text": "Servicing / cashier counter is set back at least 850mm from the shop boundary, and 1m clearance is kept on both sides of an inter-tenancy doorway / roller shutter",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-63",
+      "kind": "ptw",
+      "document": "Ceiling Layout Plan (Reflected Ceiling Plan)",
+      "docType": "Building",
+      "text": "Minimum 25% of ceiling area is perforated, evenly spread out (Engineering Smoke Control System requirement)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-64",
+      "kind": "ptw",
+      "document": "Ceiling Layout Plan (Reflected Ceiling Plan)",
+      "docType": "Building",
+      "text": "Reflected ceiling plan showing ceiling perforation carries PE endorsement (preferably Mechanical QP)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-65",
+      "kind": "ptw",
+      "document": "Ceiling Layout Plan (Reflected Ceiling Plan)",
+      "docType": "Building",
+      "text": "Any request to omit the 25% ceiling perforation is flagged for endorsement by AES and EDG",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-66",
+      "kind": "ptw",
+      "document": "Ceiling Layout Plan (Reflected Ceiling Plan)",
+      "docType": "Building",
+      "text": "Works affecting air movement within the ceiling area or from human height into the above-ceiling area (e.g. full-height partition to 1st layer ceiling soffit) are flagged",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-67",
+      "kind": "ptw",
+      "document": "Ceiling Layout Plan (Reflected Ceiling Plan)",
+      "docType": "Building",
+      "text": "A PA speaker is shown inside every full-height fitting room, storeroom or partitioned room",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-68",
+      "kind": "ptw",
+      "document": "Ceiling Layout Plan (Reflected Ceiling Plan)",
+      "docType": "Building",
+      "text": "Ceiling access panel (minimum 600mm x 600mm, with clearance below for an A-frame ladder) is provided where works make access for CAG inspection or maintenance difficult",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-69",
+      "kind": "ptw",
+      "document": "Shopfront Signage Drawings",
+      "docType": "Building",
+      "text": "Hanging / bulkhead signage structural support and section details carry PE endorsement, with PE calculation",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-70",
+      "kind": "ptw",
+      "document": "Shopfront Signage Drawings",
+      "docType": "Building",
+      "text": "Load of tenant's signage does not exceed 15kg/m - if exceeded, PE calculations, endorsement and submission to the relevant authorities are provided",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-71",
+      "kind": "ptw",
+      "document": "Shopfront Signage Drawings",
+      "docType": "Building",
+      "text": "Signage is installed on the existing shopfront facade panel",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-72",
+      "kind": "ptw",
+      "document": "Shopfront Signage Drawings",
+      "docType": "Building",
+      "text": "Unit number is at the bottom right-hand of the existing shop bulkhead / signage (otherwise CAG FM officer approval is required)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-73",
+      "kind": "ptw",
+      "document": "Shopfront Signage Drawings",
+      "docType": "Building",
+      "text": "Unit number is in Oracal 651 vinyl sticker, Arial Bold, 40mm high",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-74",
+      "kind": "ptw",
+      "document": "Shopfront Signage Drawings",
+      "docType": "Building",
+      "text": "Shopfront signage, advertisement panels and display spotlights use warm light of 3000K colour temperature",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-75",
+      "kind": "ptw",
+      "document": "Shopfront Signage Drawings",
+      "docType": "Building",
+      "text": "For signs with white background, lux level does not exceed 850 measured 0.5m from the light source",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-76",
+      "kind": "ptw",
+      "document": "Shopfront Signage Drawings",
+      "docType": "Building",
+      "text": "For T4 units: signage installation method follows Appendix G of the Renovation Requirements (recommended)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-77",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Has a title block and company chop, and is endorsed by a Licensed Electrical Worker (LEW) of the appropriate grade for the installation (Electrician up to 45kVA; Electrical Technician design up to 150kVA; Electrical Engineer no limit)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-78",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Type of DB is indicated - Normal or Emergency supply DB",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-79",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Circuit number of the incoming landlord supply is indicated",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-80",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Incoming source rating and phase on the SLD (e.g. 63A single phase) is the same as the supply provided in the Tenant's Provision List",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-81",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Incoming breaker is DP for 1-phase supply and 4P for 3-phase supply",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-82",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Approved load and maximum demand are indicated, with installed load in kW for every final sub-circuit and total load demand for each DB",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-83",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Maximum demand / connected load does not exceed the approved load and the supply capacity",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-84",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "RCCB rated current (A) is greater than or equal to the MCB rating",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-85",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Cable sizes follow the cable size table in Renovation Guideline clause 5.1.11, referenced from the rating of the unit's isolator (next higher rating in the table)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-86",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Lighting circuits use 2.5mm2 cable and power / SSO circuits use 4mm2 cable",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-87",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Cables are laid in metal conduits, trunkings or trays",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-88",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Smart utility meter is shown for all new tenants",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-89",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "Exit lights (LED type) and emergency lights (e.g. UFO or battery-pack lights) are on a dedicated final circuit tapped from the Emergency supply",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-90",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "50% of the overall lighting is connected to the Emergency supply",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-91",
+      "kind": "ptw",
+      "document": "Single Line Drawing (SLD)",
+      "docType": "Electrical",
+      "text": "SLDs are submitted for both the Normal supply and the Emergency supply",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-92",
+      "kind": "ptw",
+      "document": "Lighting Layout Plan",
+      "docType": "Electrical",
+      "text": "Carries LEW / PE endorsement",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-93",
+      "kind": "ptw",
+      "document": "Lighting Layout Plan",
+      "docType": "Electrical",
+      "text": "Quantity and type of light fittings in the legend tally with the quantity plotted on the layout plan",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-94",
+      "kind": "ptw",
+      "document": "Lighting Layout Plan",
+      "docType": "Electrical",
+      "text": "No magnetic (conventional) ballast is used in luminaires",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-95",
+      "kind": "ptw",
+      "document": "Lighting Layout Plan",
+      "docType": "Electrical",
+      "text": "Exit lights (LED) and emergency lights (UFO / battery pack) are provided and connected to the Emergency DB source",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-96",
+      "kind": "ptw",
+      "document": "Lighting Layout Plan",
+      "docType": "Electrical",
+      "text": "50% of ceiling lights are connected to the Emergency DB source (so the unit can still operate if either the E or N board is down)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-97",
+      "kind": "ptw",
+      "document": "Lighting Layout Plan",
+      "docType": "Electrical",
+      "text": "Lighting is 3000K warm colour temperature",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-98",
+      "kind": "ptw",
+      "document": "Lighting Layout Plan",
+      "docType": "Electrical",
+      "text": "Proof (drawings / photos) that LED drivers / ballasts are properly ventilated is attached",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-99",
+      "kind": "ptw",
+      "document": "Power Layout Plan",
+      "docType": "Electrical",
+      "text": "Carries LEW / PE endorsement",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-100",
+      "kind": "ptw",
+      "document": "Power Layout Plan",
+      "docType": "Electrical",
+      "text": "All 13A power points are equipped with 30mA RCD protection device (with SAFETY Mark)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-101",
+      "kind": "ptw",
+      "document": "Power Layout Plan",
+      "docType": "Electrical",
+      "text": "Cashier counter / POS power points are tapped from the Emergency supply",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-102",
+      "kind": "ptw",
+      "document": "Power Layout Plan",
+      "docType": "Electrical",
+      "text": "Where there are multiple POS, each takes supply from alternate SSO (1 normal SSO, 1 emergency SSO)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-103",
+      "kind": "ptw",
+      "document": "Power Layout Plan",
+      "docType": "Electrical",
+      "text": "All electrical fixtures, DBs and electrical meter panels are more than 1.5m away from any water source",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-104",
+      "kind": "ptw",
+      "document": "Power Layout Plan",
+      "docType": "Electrical",
+      "text": "No termination / connection / joining of cables using PVC connectors for power points / SSO; flexible conduit between fitting and metal k.o. box is metal with PVC coating outside",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-105",
+      "kind": "ptw",
+      "document": "Power Layout Plan",
+      "docType": "Electrical",
+      "text": "LEW acknowledgement that PVC connectors and other improper termination methods are not used for all electrical work in the unit, with proof drawings / photos of termination method for: power point, lighting point, furniture (showcase / rack / gondola), lighted signs, termination box, system furniture",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-106",
+      "kind": "ptw",
+      "document": "Lighting Power Budget (LPB) Form",
+      "docType": "Electrical",
+      "text": "Endorsed by LEW",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-107",
+      "kind": "ptw",
+      "document": "Lighting Power Budget (LPB) Form",
+      "docType": "Electrical",
+      "text": "Correct form is used - Lighting Power Budget form (COF Form N8, formerly the AEL form) from the OC documents",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-108",
+      "kind": "ptw",
+      "document": "Lighting Power Budget (LPB) Form",
+      "docType": "Electrical",
+      "text": "Lighting load does not exceed the maximum lighting power budget for the unit's type of usage: 25 W/m2 for shops; 12 W/m2 for restaurants; 12 W/m2 for offices; 10 W/m2 for storage areas",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-109",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "Carries PE / QP (Mechanical) endorsement - stamp together with the signature of the mechanical engineer",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-110",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "Existing and new ducts are indicated, with duct sizes",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-111",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "Design airflow per diffuser is indicated in CMH",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-112",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "Sum of design airflow (CMH) of all diffusers does not exceed the amount in the Tenant's Provision List (per FCU where applicable)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-113",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "Legend quantities tally with quantities plotted on the layout plan",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-114",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "One thermostat is provided for each VAV box / each FCU, with thermostat location shown",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-115",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "600mm x 600mm access panel is allocated for each VAV / FCU / services",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-116",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "Return air diffuser is provided",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-117",
+      "kind": "ptw",
+      "document": "ACMV Layout Plan (Air-Conditioning Drawings)",
+      "docType": "ACMV",
+      "text": "For F&B: fresh air duct and kitchen exhaust duct are shown",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-118",
+      "kind": "ptw",
+      "document": "Heat Load Calculation with Summary",
+      "docType": "ACMV",
+      "text": "Carries QP / PE endorsement stamp (preferably Mechanical QP; same QP as per the as-built drawing)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-119",
+      "kind": "ptw",
+      "document": "Heat Load Calculation with Summary",
+      "docType": "ACMV",
+      "text": "Includes a summary stating that CAG's provision is sufficient and no additional air-conditioning is required",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-120",
+      "kind": "ptw",
+      "document": "Heat Load Calculation with Summary",
+      "docType": "ACMV",
+      "text": "Sum of the supply air CMH of the CAG-provided VAV boxes shown on the ACMV drawing (as per the Tenant's Provision List) is greater than or equal to the overall required CMH in the heat load calculation (e.g. 1,410 + 3,590 = 5,000 CMH provided against 4,875 CMH required)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-121",
+      "kind": "ptw",
+      "document": "Heat Load Calculation with Summary",
+      "docType": "ACMV",
+      "text": "States that the space temperature of 23 +/- 0.5 deg C can be achieved",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-122",
+      "kind": "ptw",
+      "document": "Heat Load Calculation with Summary",
+      "docType": "ACMV",
+      "text": "Occupancy is based on the fire safety occupancy load and is a realistic number of people",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-123",
+      "kind": "ptw",
+      "document": "Heat Load Calculation with Summary",
+      "docType": "ACMV",
+      "text": "Lighting load is typically between 15 and 25 W/m2 and consistent with the Lighting Power Budget",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-124",
+      "kind": "ptw",
+      "document": "Heat Load Calculation with Summary",
+      "docType": "ACMV",
+      "text": "Electrical appliances (e.g. oven, fridge, servers) are included in the heat load",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-125",
+      "kind": "ptw",
+      "document": "Additional Air-Conditioning Submission",
+      "docType": "ACMV",
+      "text": "Updated air-con layout shows the additional air-conditioning units with capacity indicated",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-126",
+      "kind": "ptw",
+      "document": "Additional Air-Conditioning Submission",
+      "docType": "ACMV",
+      "text": "Schematic layout of the outdoor unit including refrigerant / drainage piping layout is provided",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-127",
+      "kind": "ptw",
+      "document": "Additional Air-Conditioning Submission",
+      "docType": "ACMV",
+      "text": "Civil QP endorsement that the selected roof can support the unit",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-128",
+      "kind": "ptw",
+      "document": "Additional Air-Conditioning Submission",
+      "docType": "ACMV",
+      "text": "Air-conditioners have a minimum of 4 ticks under NEA's Mandatory Energy Labelling Scheme (MELS)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-129",
+      "kind": "ptw",
+      "document": "Additional Air-Conditioning Submission",
+      "docType": "ACMV",
+      "text": "If the tenant space falls within an Engineering Smoke Control (ESC) zone, the unit is linked to the ESC system for shutdown",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-130",
+      "kind": "ptw",
+      "document": "Sprinkler / Fire Protection Layout Plan",
+      "docType": "Fire Protection",
+      "text": "Carries QP / PE endorsement stamp with PE number (preferably Mechanical QP)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-131",
+      "kind": "ptw",
+      "document": "Sprinkler / Fire Protection Layout Plan",
+      "docType": "Fire Protection",
+      "text": "Control Valve (CV) number that the sprinkler service taps from is indicated (e.g. CV-B2-26), and only one CV is used",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-132",
+      "kind": "ptw",
+      "document": "Sprinkler / Fire Protection Layout Plan",
+      "docType": "Fire Protection",
+      "text": "Original CAG 1st layer / soffit layer sprinkler services are included in the drawing",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-133",
+      "kind": "ptw",
+      "document": "Sprinkler / Fire Protection Layout Plan",
+      "docType": "Fire Protection",
+      "text": "There are not too many sprinkler heads per branch-off from the main sprinkler pipe (quick check)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-134",
+      "kind": "ptw",
+      "document": "Fire Alarm System Layout Plan",
+      "docType": "Fire Protection",
+      "text": "Carries QP / PE endorsement",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-135",
+      "kind": "ptw",
+      "document": "Fire Alarm System Layout Plan",
+      "docType": "Fire Protection",
+      "text": "Where additional smoke detectors are installed: Fire Interfacing Unit (IU) connecting the tenant's smoke detector layer to the Building Fire Alarm system is shown",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-136",
+      "kind": "ptw",
+      "document": "Public Address (PA) System Layout Plan",
+      "docType": "Public Address",
+      "text": "Carries QP / PE endorsement",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-137",
+      "kind": "ptw",
+      "document": "Public Address (PA) System Layout Plan",
+      "docType": "Public Address",
+      "text": "Where the tenant installs their own sound / PA system: an overriding switch / box connected to CAG's PA system is provided to cut off during emergency announcement broadcast",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-138",
+      "kind": "ptw",
+      "document": "Plumbing & Sanitary (P&S) Layout Plan",
+      "docType": "Plumbing",
+      "text": "Carries Licensed Plumber / PE stamp and endorsement",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-139",
+      "kind": "ptw",
+      "document": "Plumbing & Sanitary (P&S) Layout Plan",
+      "docType": "Plumbing",
+      "text": "Direction of flow is indicated",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-140",
+      "kind": "ptw",
+      "document": "Plumbing & Sanitary (P&S) Layout Plan",
+      "docType": "Plumbing",
+      "text": "Gradient is indicated (refer to schematic drawing)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-141",
+      "kind": "ptw",
+      "document": "Plumbing & Sanitary (P&S) Layout Plan",
+      "docType": "Plumbing",
+      "text": "Pipe connection to each equipment and the discharge point is indicated",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-142",
+      "kind": "ptw",
+      "document": "Plumbing & Sanitary (P&S) Layout Plan",
+      "docType": "Plumbing",
+      "text": "Pipe connections and pipe sizing are indicated",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-143",
+      "kind": "ptw",
+      "document": "Plumbing & Sanitary (P&S) Layout Plan",
+      "docType": "Plumbing",
+      "text": "Discharge pipes from ice-machine, freezer and chiller are properly insulated to prevent condensation",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-144",
+      "kind": "ptw",
+      "document": "Plumbing & Sanitary (P&S) Layout Plan",
+      "docType": "Plumbing",
+      "text": "Shows pipe routing, floor traps, portable grease trap and smart meter",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-145",
+      "kind": "ptw",
+      "document": "Waterproofing Layout Plan",
+      "docType": "Plumbing",
+      "text": "Shows the affected (wet) areas",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-146",
+      "kind": "ptw",
+      "document": "Waterproofing Layout Plan",
+      "docType": "Plumbing",
+      "text": "Includes 48-hour water ponding test",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-147",
+      "kind": "ptw",
+      "document": "Waterproofing Layout Plan",
+      "docType": "Plumbing",
+      "text": "Includes site protection plan beneath the affected areas",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-148",
+      "kind": "ptw",
+      "document": "Waterproofing Layout Plan",
+      "docType": "Plumbing",
+      "text": "Includes details of waterproofing specifications and waterproofing contractor",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-149",
+      "kind": "ptw",
+      "document": "Portable Grease Trap Plan",
+      "docType": "F&B",
+      "text": "Portable grease trap is provided by the tenant for the F&B unit (CAG does not provide)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-150",
+      "kind": "ptw",
+      "document": "Portable Grease Trap Plan",
+      "docType": "F&B",
+      "text": "Portable grease trap and food waste digester (if provided) are not placed where food is prepared, cooked, stored or served",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-151",
+      "kind": "ptw",
+      "document": "Pest Control Measures",
+      "docType": "F&B",
+      "text": "A 2-feet wide wire mesh is secured along the perimeter of the kitchen, food preparation areas and store (above the ceiling boards)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-152",
+      "kind": "ptw",
+      "document": "Pest Control Measures",
+      "docType": "F&B",
+      "text": "Wire mesh is of rust-free material (e.g. aluminium or stainless steel)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-153",
+      "kind": "ptw",
+      "document": "Pest Control Measures",
+      "docType": "F&B",
+      "text": "Any exposed holes are sealed off or covered",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-154",
+      "kind": "ptw",
+      "document": "Pest Control Measures",
+      "docType": "F&B",
+      "text": "False ceiling is preferably metal, with strong metal grills covering all openings and gaps of utility and other pipes entering the premises from the ceiling area",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-155",
+      "kind": "ptw",
+      "document": "Pest Control Measures",
+      "docType": "F&B",
+      "text": "Sample of the proposed wire mesh is submitted to FM for approval prior to installation",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-156",
+      "kind": "ptw",
+      "document": "Kitchen Ventilation System Drawings & Kitchen Hood Airflow Calculation",
+      "docType": "F&B",
+      "text": "Drawings and kitchen exhaust / hood sizing calculations carry PE (Mechanical) endorsement",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-157",
+      "kind": "ptw",
+      "document": "Kitchen Ventilation System Drawings & Kitchen Hood Airflow Calculation",
+      "docType": "F&B",
+      "text": "Design airflow per fresh air / exhaust hood is indicated in CMH",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-158",
+      "kind": "ptw",
+      "document": "Kitchen Ventilation System Drawings & Kitchen Hood Airflow Calculation",
+      "docType": "F&B",
+      "text": "Total fresh air CMH and total exhaust CMH are each less than the amounts in the Tenant's Provision List",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-159",
+      "kind": "ptw",
+      "document": "Kitchen Ventilation System Drawings & Kitchen Hood Airflow Calculation",
+      "docType": "F&B",
+      "text": "Drawing airflows tally with the Kitchen Exhaust Hood airflow calculation",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-160",
+      "kind": "ptw",
+      "document": "Kitchen Ventilation System Drawings & Kitchen Hood Airflow Calculation",
+      "docType": "F&B",
+      "text": "Required exhaust in the calculation is less than the provided exhaust capacity - if exceeded, a 3-sided wall / glass partition at the cooking area is shown",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-161",
+      "kind": "ptw",
+      "document": "Kitchen Ventilation System Drawings & Kitchen Hood Airflow Calculation",
+      "docType": "F&B",
+      "text": "Exhaust airflow is more than supply airflow (negative pressure in kitchen area)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-162",
+      "kind": "ptw",
+      "document": "Kitchen Ventilation System Drawings & Kitchen Hood Airflow Calculation",
+      "docType": "F&B",
+      "text": "Interface of the kitchen ventilation system to the Town Gas solenoid valve is shown",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-163",
+      "kind": "ptw",
+      "document": "Town Gas System & Gas Detection Plan",
+      "docType": "F&B",
+      "text": "Carries Licensed Gas Service Worker (LGSW) stamp / QP endorsement",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-164",
+      "kind": "ptw",
+      "document": "Town Gas System & Gas Detection Plan",
+      "docType": "F&B",
+      "text": "Shows the Town Gas solenoid valve",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-165",
+      "kind": "ptw",
+      "document": "Town Gas System & Gas Detection Plan",
+      "docType": "F&B",
+      "text": "Shows the tenant's Gas Detection System, linked to CAG IBMS",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-166",
+      "kind": "ptw",
+      "document": "Town Gas System & Gas Detection Plan",
+      "docType": "F&B",
+      "text": "Shows the interface of the Kitchen Ventilation system and of the KFSS to the solenoid valve",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-167",
+      "kind": "ptw",
+      "document": "Kitchen Fire Suppression System (KFSS) Drawings",
+      "docType": "F&B",
+      "text": "Carries endorsement stamp (kept by CAG for record)",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-168",
+      "kind": "ptw",
+      "document": "Kitchen Fire Suppression System (KFSS) Drawings",
+      "docType": "F&B",
+      "text": "Fire protection coverage is sufficient for all kitchen exhaust hoods",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-169",
+      "kind": "ptw",
+      "document": "Kitchen Fire Suppression System (KFSS) Drawings",
+      "docType": "F&B",
+      "text": "Shows the interface of the KFSS to the Town Gas solenoid valve and the Fire Alarm",
+      "owner": "iFM",
+      "recon": false
+    },
+    {
+      "id": "ptw-170",
+      "kind": "ptw",
+      "document": "Fire Patroller Certificate",
+      "docType": "Hot Work Permit",
+      "text": "1. Required date and time of hot work permit\n2. Validity of two years of Fire Watcher or Patroller certificate. Cross reference this with date of hot work permit.\n3. Airside hot works must obtain SAA Fire Patroller Certificate specifically\n4. Distance of hotwork must not be less than 75m from aircraft.\n5. Risk assessment for hot work.",
+      "owner": "AES",
+      "recon": false
+    },
+    {
+      "id": "ptw-171",
+      "kind": "ptw",
+      "document": "Joint Site Inpection (JSI) Form",
+      "docType": "Fire Alarm Isolation Permit",
+      "text": "1. To check for clash of date and time of alarm isolation request with the PTW applied.\n2. No concurrent alarm isolation and hot work occurring within same zone, cross check with date and time.\n3. Require Joint Site inspection form by Building Maintenance Contractor (For Terminal or CAG buildings)",
+      "owner": "AES",
+      "recon": false
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-1",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "How do I begin renovation or fit-out works?",
+      "text": "Attend the renovation kick-off meeting with the tenant representative, designer, and contractor. Prepare the required design package, obtain the required approvals through OneCalendar, and do not mobilise, deliver materials, or start work until the approved work permit/Permit-to-Work is issued. Keep approved permit documents at the worksite.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-2",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "What do I submit for design and works-permit approval?",
+      "text": "Submit the applicable preliminary and technical documents, including design perspectives, layout/elevation drawings, material sample board, hoarding design, work schedule, contractor details, risk assessment, method statement, indemnity/undertaking letters, and relevant architectural/M&E/fire/ACMV drawings. Obtain QP, PE, or LEW endorsement where required. Incomplete submissions may be returned and delay approvals.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-3",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "Where do I submit drawings and permits?",
+      "text": "Use OneCalendar for final drawing and works-permit submissions. Preliminary drawings may be sent by email for review where instructed. Download the current requirements and forms from OneCalendar Documents and check the applicable version with the Concession Operations officer-in-charge.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-4",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "Can I appoint my own contractor?",
+      "text": "Yes, subject to applicable CAG requirements. The tenant is responsible for ensuring that the contractor is approved, briefed, compliant with safety/site rules, and has the necessary permits and access. Notify CAG if the contractor changes.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-5",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "What is a Permit-to-Work / Work Permit?",
+      "text": "It is the formal approval that allows specified works to begin safely. Works must not start until all applicable drawings are approved and a valid permit is issued.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-6",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "How long do approvals take?",
+      "text": "RECONCILIATION REQUIRED — one source gives planning estimates of up to 10 working days for a completed work-permit submission, 3–4 working days for AES isolation permits, and about 5 working days for Terminal 3 STC permits. Other drafts give no service levels. Confirm the published timelines and whether they remain current.",
+      "owner": "FAQ draft",
+      "recon": true
+    },
+    {
+      "id": "faq-7",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "When are noisy works allowed?",
+      "text": "Hacking and other noisy works are generally limited to 1:00am–5:00am and require approval in the relevant work permit. Plan heavy-item movement and disruptive works early.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-8",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "What are the hoarding requirements?",
+      "text": "Install approved, full-height, non-combustible hoarding before works begin, unless otherwise instructed. Submit the hoarding design, method statement, drawings, and structural certification where required. Keep hoarding graphics and protection measures aligned to the approved plan.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-9",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "Do fire-system works require additional approvals?",
+      "text": "Yes. Where works may trigger fire alarms or require sprinkler/fire-alarm isolation, obtain the relevant AES isolation permit and complete a Joint Site Inspection (JSI) where required. Upload the completed JSI and supporting plans with the permit application.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-10",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "Do hot works require a permit?",
+      "text": "Yes. Cutting, welding, grinding, and similar hot works require the applicable hot-works approval. A qualified fire patroller and suitable extinguishers must remain on standby throughout the works.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-11",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "Are as-built drawings required?",
+      "text": "Yes. Submit the requested as-built drawings after completion. RECONCILIATION REQUIRED — one source specifies AutoCAD and PDF soft copies within one month of commencement of operations; the other drafts do not state a format or deadline. Confirm the mandatory format and due date.",
+      "owner": "FAQ draft",
+      "recon": true
+    },
+    {
+      "id": "faq-12",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Renovation and fit-out",
+      "question": "What happens if unauthorised work is carried out?",
+      "text": "Unauthorised works may be stopped and may lead to delays, penalties, or other action. Obtain written approval before starting.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-13",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Access, deliveries, and airport passes",
+      "question": "How do I arrange loading-bay or delivery access?",
+      "text": "Use the Access Control and Scheduling System (ACS) with your own account to request access and reserve available slots. Provide delivery date/time, vehicle and driver details, items, duration, unit, and receiving contact. Use approved loading areas and protect common areas.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-14",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Access, deliveries, and airport passes",
+      "question": "What are the key ACS booking rules?",
+      "text": "Plan for a 30-minute minimum and 1-hour-30-minute maximum booking, a 3-hour blackout between consecutive bookings, and one active booking per company. RECONCILIATION REQUIRED — confirm these rules by terminal, bay, and current ACS policy before publishing.",
+      "owner": "FAQ draft",
+      "recon": true
+    },
+    {
+      "id": "faq-15",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Access, deliveries, and airport passes",
+      "question": "How much notice is needed for loading-bay access?",
+      "text": "RECONCILIATION REQUIRED — one source says submit ACS requests at least three working days in advance; several others only say to apply early. Confirm the formal notice period.",
+      "owner": "FAQ draft",
+      "recon": true
+    },
+    {
+      "id": "faq-16",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Access, deliveries, and airport passes",
+      "question": "How do contractors obtain restricted-area or plant-room access?",
+      "text": "Submit the required access or plant-room authorisation forms with personnel details, access period, and purpose. Access is only permitted after approval and any required supervisor acknowledgement. Contractors must not enter risers, plant rooms, or interfere with building systems without prior approval.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-17",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Access, deliveries, and airport passes",
+      "question": "How do I apply for airport passes?",
+      "text": "For security-restricted outlets, appoint the relevant company pass administrator and apply through APIC. Complete the required training and apply early. RECONCILIATION REQUIRED — drafts use different administrator/account names and one says approvals can take up to two weeks. Confirm the current APIC roles, process, and service level.",
+      "owner": "FAQ draft",
+      "recon": true
+    },
+    {
+      "id": "faq-18",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Access, deliveries, and airport passes",
+      "question": "Is training required before airport-pass collection?",
+      "text": "Frontline staff must complete the applicable Commercial QSM training: RiCE plus COP for new-to-airport staff, or RiCE plus CRP for existing/returning staff. Completion must precede airport-pass collection where required.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-19",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Access, deliveries, and airport passes",
+      "question": "Do staff need to present training certificates?",
+      "text": "RECONCILIATION REQUIRED — one source says completion is system-tracked and e-certificates are no longer issued; another says staff should bring training certificates to the Airport Pass Office. Confirm the current evidence requirement and remove the obsolete instruction.",
+      "owner": "FAQ draft",
+      "recon": true
+    },
+    {
+      "id": "faq-20",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Access, deliveries, and airport passes",
+      "question": "What are the seasonal airport-pass fees?",
+      "text": "RECONCILIATION REQUIRED — one source lists S$21.80 for new/renewal or damaged-pass replacement and S$109.00 for lost-pass replacement (including 9% GST). Validate current fees, GST treatment, and police-report requirements before publishing.",
+      "owner": "FAQ draft",
+      "recon": true
+    },
+    {
+      "id": "faq-21",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Opening, handover, and operations",
+      "question": "When will the premises be handed over?",
+      "text": "Premises are typically handed over one day before the tenancy start date unless otherwise stated. Check site conditions and provisions and sign the handover form.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-22",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Opening, handover, and operations",
+      "question": "What is required before opening?",
+      "text": "Complete renovation works, approvals, testing and commissioning, required inspections, handover items, and outstanding rectification. Ensure utilities, safety arrangements, cleaning, and required documents are ready. Do not open while works or approvals remain outstanding.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-23",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Opening, handover, and operations",
+      "question": "What is a Pre-Opening Inspection (POI)?",
+      "text": "A POI confirms that the completed works comply with approved drawings and safety requirements before opening. Arrange it when works are substantially complete.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-24",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Opening, handover, and operations",
+      "question": "Is a Fire Safety Certificate required?",
+      "text": "A valid FSC is required before POI clearance and commencement of operations where applicable. RECONCILIATION REQUIRED — confirm the exact scope of outlets/works for which FSC is mandatory.",
+      "owner": "FAQ draft",
+      "recon": true
+    },
+    {
+      "id": "faq-25",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Opening, handover, and operations",
+      "question": "Who is responsible for utilities testing and commissioning?",
+      "text": "Tenants must engage the relevant service providers for testing and commissioning before power is turned on, and coordinate the approved schedule with the LEW and required permits.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-26",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Opening, handover, and operations",
+      "question": "What if my opening is delayed?",
+      "text": "Inform the management team promptly with the reason, revised timeline, blockers, and support required.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-27",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Opening, handover, and operations",
+      "question": "How do I report maintenance or safety incidents?",
+      "text": "Report maintenance issues through the designated management/tenant-portal channel with unit, issue description, timing, impact, and photos where useful. For an urgent safety risk, contact the site emergency/operations or security number immediately, follow on-site instructions, then send a written summary for follow-up.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-28",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Commercial QSM, ONE Changi App, and Salesforce",
+      "question": "What is the Commercial QSM incentive programme?",
+      "text": "It recognises eligible tenant frontline staff and outlets that meet applicable training and service standards. Monthly eCDV incentives depend on outlet performance against QSM metrics.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-29",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Commercial QSM, ONE Changi App, and Salesforce",
+      "question": "Who can be an OCA Company Admin?",
+      "text": "Nominate a person who manages staff registration and training. A company may nominate up to three OCA Company Admins; notify QSM when the appointment changes.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-30",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Commercial QSM, ONE Changi App, and Salesforce",
+      "question": "How do I add staff and register training?",
+      "text": "Create staff accounts in ONE Changi CMS. OCA Company Admins enrol staff for RiCE and CRP; COP is auto-enrolled for new-to-airport staff after RiCE completion.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-31",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Commercial QSM, ONE Changi App, and Salesforce",
+      "question": "What training is required and how long is it valid?",
+      "text": "RiCE is required together with COP for new-to-airport staff or CRP for existing/returning staff. Training validity is two years. Re-taking COP for existing/returning staff does not renew QSM training requirements.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-32",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Commercial QSM, ONE Changi App, and Salesforce",
+      "question": "When is the monthly staff declaration due?",
+      "text": "Complete the previous month’s declaration in Salesforce from the 1st through the 10th of the following month. Declare all eligible frontline staff who worked at least 16 days in the declared month and have valid training records.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-33",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Commercial QSM, ONE Changi App, and Salesforce",
+      "question": "Can past-month declarations or voucher re-issues be made?",
+      "text": "They are generally handled case by case. Contact Commercial QSM with the company, outlet, staff full name, mobile number, and a clear description of the issue.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-34",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Commercial QSM, ONE Changi App, and Salesforce",
+      "question": "Who should I contact for QSM, ONE Changi App, Salesforce, and airport-pass support?",
+      "text": "Salesforce technical issues: Viseo — case@viseo.com QSM process queries: Commercial QSM — QSM.Commercial@changiairport.com ONE Changi App account/login issues: oca.support@changiairport.com or WhatsApp 86268622 RiCE enrolment: SIRS — CAGQSM@sirs.edu.sg COP/CRP enrolment: QSM Learning — qsm.learning@changiairport.com Airport-pass queries: Airport Pass Office — CASAPOGeneral@certisgroup.com; 6214 1565 / 6214 1631",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-35",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Retail, fire safety, and BCRS",
+      "question": "What are the price-tag and receipt requirements?",
+      "text": "Use printed price tags; retail prices must show S$ inclusive and exclusive of GST. F&B/services must show final prices, including GST/service charge where applicable. Issue receipts without demand; use pre-numbered manual receipts during POS outages and enter transactions into POS when restored.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-36",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Retail, fire safety, and BCRS",
+      "question": "What is required for the annual fire safety declaration?",
+      "text": "Tenant representatives at manager/supervisor level must complete the required online training and submit the annual fire-safety declaration for each outlet within the calendar year.",
+      "owner": "FAQ draft",
+      "recon": false
+    },
+    {
+      "id": "faq-37",
+      "kind": "faq",
+      "document": "Tenant Portal FAQ",
+      "docType": "Retail, fire safety, and BCRS",
+      "question": "What are the BCRS requirements?",
+      "text": "RECONCILIATION REQUIRED — one source states the BCRS starts on 1 April 2026, with transition through 30 September 2026, and Deposit Mark requirements from 1 October 2026. It also states a 10-cent refundable deposit, shown separately on receipts and not subject to GST. Confirm dates, applicability, exemptions, RVM locations, and sales-declaration instructions with the current scheme owner before publishing.",
+      "owner": "FAQ draft",
+      "recon": true
+    }
+  ]
+}

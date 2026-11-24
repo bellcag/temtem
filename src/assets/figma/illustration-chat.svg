@@ -1,0 +1,40 @@
+<svg width="144" height="144" viewBox="0 0 144 144" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.5">
+<path d="M27 118C27 117.08 26.2538 116.333 25.3333 116.333H18.6667C17.7462 116.333 17 117.08 17 118C17 118.92 17.7462 119.667 18.6667 119.667H25.3333C26.2538 119.667 27 118.92 27 118Z" fill="url(#chat_grey_a)"/>
+<path d="M22 113C21.0795 113 20.3333 113.746 20.3333 114.667L20.3333 121.333C20.3333 122.254 21.0795 123 22 123C22.9205 123 23.6667 122.254 23.6667 121.333L23.6667 114.667C23.6667 113.746 22.9205 113 22 113Z" fill="url(#chat_grey_b)"/>
+</g>
+<path d="M118 31C118 32.1046 118.895 33 120 33C121.105 33 122 32.1046 122 31V29H118V31ZM122 29H124C125.105 29 126 28.1046 126 27C126 25.8954 125.105 25 124 25H122V29ZM114 27C114 28.1046 114.895 29 116 29H118V25H116C114.895 25 114 25.8954 114 27ZM118 25H122V23C122 21.8954 121.105 21 120 21C118.895 21 118 21.8954 118 23V25Z" fill="#CCCCCC"/>
+<g transform="translate(-8 7)">
+<path d="M46 32H94C104.493 32 113 40.5066 113 51V70C113 80.4934 104.493 89 94 89H60L43 103.5L44.5 88.9C35.7 87.4 27 79.9 27 70V51C27 40.5066 35.5066 32 46 32Z" fill="url(#chat_shadow)"/>
+</g>
+<path d="M46 32H94C104.493 32 113 40.5066 113 51V70C113 80.4934 104.493 89 94 89H60L43 103.5L44.5 88.9C35.7 87.4 27 79.9 27 70V51C27 40.5066 35.5066 32 46 32Z" fill="white" stroke="url(#chat_ring)" stroke-width="2" stroke-linejoin="round"/>
+<rect x="35" y="40" width="70" height="41" rx="13" fill="url(#chat_inner)"/>
+<rect x="49" y="57" width="8" height="8" rx="4" fill="#AB76D5"/>
+<rect x="66" y="57" width="8" height="8" rx="4" fill="#AB76D5"/>
+<rect x="83" y="57" width="8" height="8" rx="4" fill="#AB76D5"/>
+<path d="M98 94H118C123.523 94 128 98.4772 128 104V106C128 111.523 123.523 116 118 116H112L104 122.5L104.6 115.8C99.7 115.1 94 111 94 106V98C94 95.7909 95.7909 94 98 94Z" fill="#AB76D5"/>
+<rect x="103" y="102.5" width="16" height="3" rx="1.5" fill="white"/>
+<rect x="103" y="108" width="10" height="3" rx="1.5" fill="white" fill-opacity="0.7"/>
+<defs>
+<linearGradient id="chat_grey_a" x1="22" y1="113" x2="22" y2="123" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CCCCCC"/>
+<stop offset="1" stop-color="#ABABAB"/>
+</linearGradient>
+<linearGradient id="chat_grey_b" x1="22" y1="113" x2="22" y2="123" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CCCCCC"/>
+<stop offset="1" stop-color="#ABABAB"/>
+</linearGradient>
+<linearGradient id="chat_shadow" x1="100" y1="30" x2="102" y2="104" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E7D9FC"/>
+<stop offset="1" stop-color="#EDE6FF"/>
+</linearGradient>
+<linearGradient id="chat_ring" x1="100" y1="30" x2="102" y2="104" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E7D9FC"/>
+<stop offset="1" stop-color="#EDE6FF"/>
+</linearGradient>
+<linearGradient id="chat_inner" x1="35" y1="81" x2="80" y2="30" gradientUnits="userSpaceOnUse">
+<stop stop-color="#ECE0F5"/>
+<stop offset="1" stop-color="#F9F5FC"/>
+</linearGradient>
+</defs>
+</svg>
