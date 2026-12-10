@@ -1,0 +1,15 @@
+---
+description: Isolate Works / Home / Process v35 from v34 and earlier cuts
+globs: src/pages/WorksV28.tsx,src/lib/process-v31-preview.ts,src/lib/process-v35.ts,src/components/v35/**
+alwaysApply: false
+---
+
+# Works v35 is a side cut
+
+This chat / these files are **only** the local v35 project preview.
+
+- Preview at `/works-v35`, `/home-v35`, and `/process-v35`.
+- The new project flow runs only when the path is v35. Shared files may grow a v35 branch; the v34 branch stays the current behaviour.
+- Do **not** change what `/works-v34`, `/home-v34`, `/process-v34`, or earlier routes render.
+- Do **not** push `gh-pages` root. When asked to publish, add a **new folder only** (`/v35/`).
+- Do not fold v35 into `/works` unless the user explicitly ships it as the live project page.

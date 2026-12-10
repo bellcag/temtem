@@ -1,0 +1,15 @@
+---
+description: Isolate Process v27 preview from live v24, v25, and v26
+globs: src/pages/ProcessV27.tsx,src/pages/WorksV27.tsx,src/pages/WorksV27Screener.tsx,src/lib/process-v27-*.ts,reviews/sharing/v27-*.md
+alwaysApply: false
+---
+
+# Process v27 is a side cut
+
+This chat / these files are **only** the local v27 preview.
+
+- Edit `src/pages/ProcessV27.tsx`, `src/pages/WorksV27.tsx`, `src/pages/WorksV27Screener.tsx`, and v27-only helpers/notes. Preview at `/process-v27` and `/works-v27`.
+- Do **not** change `ProcessV16`–`ProcessV26`, `WorksV26`, `ProcessV28`, `WorksV28`, `/process` (stays v24), `/v25/`, or `/v26/`.
+- Do **not** push `gh-pages` root (`/` or `/process`). Live site is v24.
+- When asked to publish, add a **new folder only** (e.g. `/v27/` on `gh-pages`). Leave `/`, `/process`, `/v20/`, `/v25/`, `/v26/`, and `/v28/` untouched.
+- Do not fold v27 into `/process` unless the user explicitly ships it as the live guide.

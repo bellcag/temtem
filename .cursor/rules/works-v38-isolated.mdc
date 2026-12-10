@@ -1,0 +1,9 @@
+# Works v38 is a side cut
+
+This chat / these files are **only** the local v38 preview.
+
+- Preview at `/works-v38`, `/home-v38`, and `/process-v38`.
+- v38 uses the v37 behaviour and the 28 Oct blueprint. Shared files may grow a v38 branch; the v37 branch stays the current behaviour.
+- Do **not** change what `/works-v37`, `/home-v37`, `/process-v37`, or earlier routes render.
+- Do **not** push `gh-pages` root. When asked to publish, add a **new folder only** (`/v38/`).
+- Do not fold v38 into `/works` unless the user explicitly ships it as the live project page.

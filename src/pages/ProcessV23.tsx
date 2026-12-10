@@ -4298,7 +4298,7 @@ export function ProcessV23Page() {
         !officerLockGateOpen && (
         <div className="fixed z-30 right-4 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] tablet:right-8 tablet:bottom-28">
           <Button
-            type="Secondary (Mono)"
+            type="Secondary (Colored)"
             size="lg"
             aria-label="Back to top"
             onClick={() => {

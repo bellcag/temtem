@@ -4,9 +4,11 @@ import {
   bmcContactsFor,
   bmcServiceLabel,
 } from "@/components/v31/ContactChip";
-import { FileText, ArrowLeft } from "lucide-react";
+import { FileText } from "lucide-react";
+import { DocumentFileView } from "@/components/DocumentFileView";
 import { DOCUMENTS } from "@/lib/tenancy-data";
 import { useApp } from "@/lib/app-state";
+import { portalContacts } from "@/lib/portal-contacts";
 import { publicUrl } from "@/lib/public-url";
 import { useEffect, useMemo, useState } from "react";
 
@@ -89,59 +91,7 @@ export function DocumentDetailPage() {
     );
   }
 
-  return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
-      <Link
-        to="/documents"
-        className="inline-flex items-center gap-1 text-sm font-bold text-purple-600"
-      >
-        <ArrowLeft className="h-4 w-4" /> Document Library
-      </Link>
-      <h1 className="mt-4">{doc.name}</h1>
-      <p className="mt-2 text-sm text-grey-500">
-        {doc.type} · v{doc.version} · Effective {doc.effective} · Owner{" "}
-        {doc.owner}
-      </p>
-      {doc.status && (
-        <span className="mt-3 inline-flex rounded-full bg-purple-100 px-2.5 py-1 text-[11px] font-bold text-purple-700">
-          {doc.status}
-        </span>
-      )}
-
-      <div className="mt-6 overflow-hidden rounded-[var(--radius-2xl)] border border-grey-100 bg-grey-75">
-        <iframe
-          title={`PDF — ${doc.name}`}
-          src={`${publicUrl(`/docs/${doc.id}.pdf`)}#view=FitH`}
-          className="h-[70vh] w-full border-0 bg-white"
-        />
-      </div>
-
-      <div className="mt-6 rounded-[var(--radius-2xl)] border border-grey-100 bg-white p-6">
-        <p className="text-sm leading-relaxed text-grey-700">{doc.changelog}</p>
-        <p className="mt-4 text-sm leading-relaxed text-grey-600">
-          Applies to {doc.tenancyType.join(", ")} tenancies across{" "}
-          {doc.terminal.join(", ")} ({doc.zone.join(", ")}). Linked from relevant
-          Process guide steps.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href={publicUrl(`/docs/${doc.id}.pdf`)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex rounded-[var(--radius-sm)] border border-grey-200 bg-white px-4 py-2 text-sm font-bold text-grey-700 hover:border-purple-300 hover:text-purple-700"
-          >
-            Open PDF
-          </a>
-          <Link
-            to="/process-v20?phase=setup"
-            className="inline-flex rounded-[var(--radius-sm)] bg-purple-600 px-4 py-2 text-sm font-bold text-white hover:bg-purple-700"
-          >
-            Back to Process
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  return <DocumentFileView doc={doc} src={publicUrl(`/docs/${doc.id}.pdf`)} />;
 }
 
 export function AppsPage() {
@@ -189,16 +139,7 @@ export function ContactsPage() {
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
-  const people =
-    role === "officer"
-      ? [
-          { name: "Marcus Tan", role: "Line Manager · COM T3", email: "marcus.tan@changiairport.com" },
-          { name: "Priya Nair", role: "Process Lead", email: "priya.nair@changiairport.com" },
-        ]
-      : [
-          { name: "Lim Wei Ming", role: "Project Officer · COM T3", email: "weiming.lim@changiairport.com" },
-          { name: "Aisha Rahman", role: "Backup Project Officer", email: "aisha.rahman@changiairport.com" },
-        ];
+  const people = portalContacts(role);
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
@@ -208,7 +149,7 @@ export function ContactsPage() {
       </p>
       <ul className="mt-6 divide-y divide-grey-75 overflow-hidden rounded-[var(--radius-2xl)] border border-grey-100 bg-white">
         {people.map((p) => (
-          <li key={p.email} className="px-5 py-4">
+          <li key={p.email} id={p.id} className="scroll-mt-24 px-5 py-4">
             <div className="font-bold text-black">{p.name}</div>
             <div className="text-sm text-grey-500">{p.role}</div>
             <a

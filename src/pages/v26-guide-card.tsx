@@ -35,6 +35,8 @@ import type { V26ShownDoc } from "@/lib/process-v26-documents";
 import caretDown from "@/assets/figma/caret-down.svg";
 import exclamationAlert from "@/assets/figma/exclamation-alert.svg";
 import infoIcon from "@/assets/figma/info.svg";
+import helpIcon from "@/assets/figma/help-questions.svg";
+import eyeHideIcon from "@/assets/figma/eye-hide.svg";
 import chevronRightIcon from "@/assets/figma/chevron-right.svg";
 import externalLinkIcon from "@/assets/figma/external-link.svg";
 import documentsIcon from "@/assets/figma/documents-outline.svg";
@@ -42,7 +44,7 @@ import mapIcon from "@/assets/figma/map.svg";
 import singleProfileIcon from "@/assets/figma/single-profile.svg";
 import widgetIcon from "@/assets/figma/widget.svg";
 import { AttributeChip } from "@/components/dls/Chip";
-import { DlsTooltipTip } from "@/components/dls/Tooltip";
+import { DlsTooltip, DlsTooltipTip } from "@/components/dls/Tooltip";
 import { StepIndexMark, type StepIndexTone } from "@/components/v31/StepIndexMark";
 import { BMC_NAME, BmcContactChip, bmcServicesFor } from "@/components/v31/ContactChip";
 import type { BmcService } from "@/lib/tenancy-data";
@@ -51,7 +53,10 @@ import {
   CUT_STANDALONE,
   isV31Path,
   isV34Path,
-  isV40Path,
+  isV49Path,
+  isV50Path,
+  usesV41Cut,
+  usesV40Cut,
   usesV37Cut,
   usesV36Chrome,
   usesV35Flow,
@@ -65,6 +70,9 @@ const WORKS_DOOR_BTN =
 
 const V35_DOOR_BTN =
   "inline-flex h-8 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-purple-600 px-3 text-sm leading-[18px] font-bold text-white hover:bg-purple-700 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]";
+/** ProjectsDoor action. Text Semi-Rounded, Primary, 36px, radius-md. */
+const V49_DOOR_BTN =
+  "inline-flex h-9 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] bg-purple-600 px-4 text-sm leading-[18px] font-bold text-white hover:bg-purple-700 focus-visible:outline-none focus-visible:shadow-[0_0_0_4px_rgba(158,119,237,0.24)]";
 
 const WORKS_DOOR_HINT: Record<Role, string> = {
   tenant: "Open Works to read the renovation your contractor declared.",
@@ -298,6 +306,8 @@ function GuideStepHeading({
   const v35 = usesV35Flow(pathname);
   const v36 = usesV36Chrome(pathname);
   const matchMark = isV34Path(pathname) || v35;
+  const lightStep = isV49Path(pathname);
+  const v50 = isV50Path(pathname);
 
   useLayoutEffect(() => {
     const el = titleRef.current;
@@ -324,7 +334,15 @@ function GuideStepHeading({
           {v35 ? (
             <span
               aria-hidden
-              className="grid size-6 shrink-0 place-items-center rounded-full bg-purple-500 text-xs leading-4 font-bold text-white"
+              className={cn(
+                "grid shrink-0 place-items-center rounded-full font-bold",
+                v50
+                  ? "size-8 border border-grey-300 bg-white text-sm leading-[18px] text-grey-600"
+                  : cn(
+                      "size-6 text-xs leading-4",
+                      lightStep ? "bg-purple-200 text-purple-700" : "bg-purple-500 text-white",
+                    ),
+              )}
             >
               {stepNo}
             </span>
@@ -622,6 +640,13 @@ const V36_SLA =
   "flex items-start gap-3 rounded-[var(--radius-xl)] border border-blue-200 bg-info-bg px-3 py-3";
 const V35_DOOR =
   "flex min-w-0 flex-col gap-3 rounded-[var(--radius-xl)] border border-purple-200 bg-purple-100 p-4";
+/** Key-screen banner. Phone stacks. Desktop is one row. */
+const V50_DOOR =
+  "flex min-w-0 flex-col gap-3 rounded-[var(--radius-xl)] bg-info-bg p-4 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-4";
+const V50_TIMING_CHIP =
+  "inline-flex h-[30px] w-fit max-w-full items-center rounded-full bg-purple-100 px-3 text-sm leading-[18px] font-bold text-purple-800";
+const V50_CONDITION =
+  "inline-flex h-[30px] w-fit max-w-full items-center text-xs leading-4 font-bold tracking-[0.04em] text-grey-600 uppercase";
 
 const META_GLYPH = {
   people: singleProfileIcon,
@@ -724,6 +749,101 @@ function uniqueNames(names: string[]) {
   return out;
 }
 
+/** Officer-only step. Tenants and contractors never see the card, so the tag explains why it is here. */
+function OfficerOnlyTag() {
+  const tipId = useId();
+  const ref = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <span className="absolute top-0 right-0 inline-flex">
+      <button
+        ref={ref}
+        type="button"
+        aria-describedby={tipId}
+        onClick={() => setOpen(true)}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        className="inline-flex h-7 items-center gap-1 rounded-tr-[calc(var(--radius-xl)-1px)] rounded-bl-[var(--radius-md)] bg-purple-200 pr-4 pl-3 text-xs leading-4 font-bold whitespace-nowrap text-purple-700 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-purple-600)]"
+      >
+        <span
+          aria-hidden
+          className="block size-3.5 shrink-0 bg-current"
+          style={{
+            WebkitMaskImage: `url("${helpIcon}")`,
+            maskImage: `url("${helpIcon}")`,
+            WebkitMaskSize: "contain",
+            maskSize: "contain",
+            WebkitMaskRepeat: "no-repeat",
+            maskRepeat: "no-repeat",
+            WebkitMaskPosition: "center",
+          }}
+        />
+        CAG only
+      </button>
+      <DlsTooltip id={tipId} open={open} side="bottom" anchorRef={ref}>
+        <span className="flex items-center gap-2">
+          <span
+            aria-hidden
+            className="block size-4 shrink-0 bg-current"
+            style={{
+              WebkitMaskImage: `url("${eyeHideIcon}")`,
+              maskImage: `url("${eyeHideIcon}")`,
+              WebkitMaskSize: "contain",
+              maskSize: "contain",
+              WebkitMaskRepeat: "no-repeat",
+              maskRepeat: "no-repeat",
+              WebkitMaskPosition: "center",
+            }}
+          />
+          Tenants and contractors don’t see this step.
+        </span>
+      </DlsTooltip>
+    </span>
+  );
+}
+
+const CHIP_MAX = 32;
+const CHIP_EDGE = /^[\s—–\-·,:;/]+|[\s—–\-·,:;/]+$/g;
+
+/** Over 32 characters: cut in the middle on a space, keeping the start and the end. */
+export function middleCut(label: string) {
+  if (label.length <= CHIP_MAX) return label;
+  const side = Math.floor((CHIP_MAX - 1) / 2);
+  const words = label.split(" ");
+  let start = "";
+  for (const word of words) {
+    const next = start ? `${start} ${word}` : word;
+    if (next.length > side) break;
+    start = next;
+  }
+  let end = "";
+  for (const word of [...words].reverse()) {
+    const next = end ? `${word} ${end}` : word;
+    if (next.length > side) break;
+    end = next;
+  }
+  start = (start || label.slice(0, side)).replace(CHIP_EDGE, "");
+  end = (end || label.slice(-side)).replace(CHIP_EDGE, "");
+  return `${start}…${end}`;
+}
+
 function ChipLink({
   name,
   href,
@@ -737,36 +857,87 @@ function ChipLink({
   className: string;
   icon?: ReactNode;
 }) {
+  const path = useLocation().pathname;
+  const shown = usesV41Cut(path) ? middleCut(name) : name;
+  const label = shown === name ? undefined : name;
+  const tip = isV50Path(path);
   const body = (
     <>
       {icon}
-      <span className="min-w-0 truncate">{name}</span>
+      <span className="min-w-0 truncate">{shown}</span>
     </>
   );
-  if (!href) {
-    return (
-      <span className={className} title={name}>
-        {body}
-      </span>
-    );
-  }
-  if (external) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className={className}
-        title={name}
-      >
-        {body}
-      </a>
-    );
-  }
-  return (
-    <Link to={href} className={className} title={name}>
+  const chip = !href ? (
+    <span className={className} aria-label={label}>
+      {body}
+    </span>
+  ) : external ? (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={className}
+      aria-label={label}
+    >
+      {body}
+    </a>
+  ) : (
+    <Link to={href} className={className} aria-label={label}>
       {body}
     </Link>
+  );
+  return <ChipTip name={name} show={tip}>{chip}</ChipTip>;
+}
+
+/** Dark label tooltip on the chip. Hover and focus on desktop, tap on a phone. */
+function ChipTip({
+  name,
+  show,
+  children,
+}: {
+  name: string;
+  show: boolean;
+  children: ReactNode;
+}) {
+  const id = useId();
+  const ref = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  if (!show) {
+    return <span title={name}>{children}</span>;
+  }
+  return (
+    <span
+      ref={ref}
+      className="relative inline-flex max-w-full"
+      onMouseEnter={() => {
+        if (!mobile) setOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (!mobile) setOpen(false);
+      }}
+      onFocus={() => {
+        if (!mobile) setOpen(true);
+      }}
+      onBlur={() => {
+        if (!mobile) setOpen(false);
+      }}
+      onClick={() => {
+        if (mobile) setOpen((on) => !on);
+      }}
+    >
+      {children}
+      <DlsTooltip id={id} open={open} anchorRef={ref} mode="dark">
+        {name}
+      </DlsTooltip>
+    </span>
   );
 }
 
@@ -861,9 +1032,21 @@ function AsideMeta({
         {lines.map((line) => (
           <div
             key={line.label}
-            className="grid grid-cols-1 gap-1.5 border-b border-grey-100 py-1.5 last:border-b-0 tablet:grid-cols-[9.5rem_minmax(0,1fr)] tablet:items-center tablet:gap-4"
+            className="grid grid-cols-1 gap-2 border-b border-grey-100 py-3 last:border-b-0 tablet:grid-cols-[9.5rem_minmax(0,1fr)] tablet:items-center tablet:gap-4"
           >
-            <dt className={META_LABEL}>{line.label}</dt>
+            <dt className="flex items-center gap-1.5 text-sm leading-[18px] font-bold text-grey-700">
+              <MetaSectionIcon
+                kind={
+                  line.label.startsWith("People")
+                    ? "people"
+                    : line.label === "Documents"
+                      ? "documents"
+                      : "systems"
+                }
+                className="size-4"
+              />
+              {line.label}
+            </dt>
             <dd className="min-w-0">{line.body}</dd>
           </div>
         ))}
@@ -978,7 +1161,7 @@ function ProcessAside({
   const important = isV34Path(path);
   const v35 = usesV35Flow(path);
   const v36 = usesV36Chrome(path);
-  const v40 = isV40Path(path);
+  const v40 = usesV40Cut(path);
   if (lines.length === 0) return null;
   return (
     <div
@@ -1320,6 +1503,7 @@ export function V26GuideCard({
   doorTitle,
   doorHint,
   doorLabel,
+  doorAhead,
   onDoorClick,
   linkFact,
   filterSystems,
@@ -1341,6 +1525,8 @@ export function V26GuideCard({
   titleEnd,
   titleBelow,
   updateNotes,
+  timingChip,
+  conditionChips = [],
 }: {
   card: V26Card;
   role: Role;
@@ -1360,6 +1546,8 @@ export function V26GuideCard({
   doorTitle?: string;
   doorHint?: string;
   doorLabel?: string;
+  /** ProjectsDoor action beside the button, such as What's Ahead. */
+  doorAhead?: ReactNode;
   onDoorClick?: () => void;
   linkFact?: (text: string, role: Role, cardId: string) => ReactNode;
   filterSystems?: (
@@ -1402,9 +1590,15 @@ export function V26GuideCard({
   titleBelow?: ReactNode;
   /** v35: one sentence under the title when this step changed recently. */
   updateNotes?: { on: string; note: string; doc: string; sla?: string }[];
+  /** Filter chip under the title. The key screen uses this instead of a footer sentence. */
+  timingChip?: string;
+  /** Short condition under the banner. The tip is the full why. */
+  conditionChips?: { label: string; tip: string }[];
 }) {
   const pathname = useLocation().pathname;
   const v35 = usesV35Flow(pathname);
+  const v50 = isV50Path(pathname);
+  const officerOnly = usesV41Cut(pathname) && role === "officer" && card.sheetOfficerOnly;
   const stayOnCut = CUT_STANDALONE || isV31Path(pathname);
   const contactable = isV34Path(pathname) || usesV35Flow(pathname)
     ? { unit, role, step: { id: card.id, title: card.title } }
@@ -1503,6 +1697,123 @@ export function V26GuideCard({
       )
     ) : null;
 
+  const doorBlock =
+    onDoorClick || card.href ? (
+      usesV35Flow(pathname) ? (
+        <div className={v50 ? V50_DOOR : V35_DOOR}>
+          <div className={cn("flex min-w-0 gap-3", v50 ? "items-start" : "flex-col gap-3")}>
+            <div className={cn("flex min-w-0 items-center gap-1.5", v50 && "items-start")}>
+              <FolderOpen className="size-5 shrink-0 text-black" strokeWidth={1.75} aria-hidden />
+              {v50 ? (
+                <div className="flex min-w-0 flex-col">
+                  {doorTitle ? (
+                    <p className="min-w-0 text-base leading-5 font-bold text-black">{doorTitle}</p>
+                  ) : null}
+                  {(compact
+                    ? doorHint
+                    : (doorHint ??
+                      (sharedVoice
+                        ? v27WorksDoorHint(card.id)
+                        : WORKS_DOOR_HINT[role]))) ? (
+                    <p className="min-w-0 text-sm leading-[18px] text-grey-700 tablet:truncate">
+                      {compact
+                        ? doorHint
+                        : (doorHint ??
+                          (sharedVoice
+                            ? v27WorksDoorHint(card.id)
+                            : WORKS_DOOR_HINT[role]))}
+                    </p>
+                  ) : null}
+                </div>
+              ) : doorTitle ? (
+                <p className="min-w-0 text-base leading-5 font-bold text-black">{doorTitle}</p>
+              ) : null}
+            </div>
+            {v50 ? null : (compact
+              ? doorHint
+              : (doorHint ??
+                (sharedVoice
+                  ? v27WorksDoorHint(card.id)
+                  : WORKS_DOOR_HINT[role]))) ? (
+              <p className={cn("min-w-0 text-grey-700", CARD_COPY)}>
+                {compact
+                  ? doorHint
+                  : (doorHint ??
+                    (sharedVoice
+                      ? v27WorksDoorHint(card.id)
+                      : WORKS_DOOR_HINT[role]))}
+              </p>
+            ) : null}
+          </div>
+          <div className={cn("flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2", v50 && "shrink-0")}>
+            {onDoorClick ? (
+              <button type="button" onClick={onDoorClick} className={cn(v50 ? "inline-flex h-9 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-purple-600 px-3 text-sm leading-[18px] font-bold text-white hover:bg-purple-700 tablet:border tablet:border-purple-300 tablet:bg-purple-50 tablet:text-purple-700 tablet:hover:bg-purple-100" : doorAhead ? V49_DOOR_BTN : V35_DOOR_BTN, !v50 && !doorAhead && usesV37Cut(pathname) && "rounded-[var(--radius-sm)]")}>
+                {doorLabel ?? "Open Works"}
+                <GoGlyph className="size-4" />
+              </button>
+            ) : card.href ? (
+              <Link
+                to={stayOnCut ? remapV31Href(card.href) : card.href}
+                  className={cn(v50 ? "inline-flex h-9 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-purple-600 px-3 text-sm leading-[18px] font-bold text-white hover:bg-purple-700 tablet:border tablet:border-purple-300 tablet:bg-purple-50 tablet:text-purple-700 tablet:hover:bg-purple-100" : doorAhead ? V49_DOOR_BTN : V35_DOOR_BTN, !v50 && !doorAhead && usesV37Cut(pathname) && "rounded-[var(--radius-sm)]")}
+              >
+                {doorLabel ?? "Open Works"}
+                <GoGlyph className="size-4" />
+              </Link>
+            ) : null}
+            {doorAhead ?? footer}
+          </div>
+        </div>
+      ) : (
+        <div className="flex min-w-0 flex-col gap-2 rounded-[var(--radius-lg)] bg-purple-100 px-3.5 py-3">
+          <div className="flex min-w-0 flex-col gap-2 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-3">
+            {(compact
+              ? doorHint
+              : (doorHint ??
+                (sharedVoice
+                  ? v27WorksDoorHint(card.id)
+                  : WORKS_DOOR_HINT[role]))) ? (
+              <p className="min-w-0 text-sm leading-5 text-black">
+                {compact
+                  ? doorHint
+                  : (doorHint ??
+                    (sharedVoice
+                      ? v27WorksDoorHint(card.id)
+                      : WORKS_DOOR_HINT[role]))}
+              </p>
+            ) : null}
+            {onDoorClick ? (
+              <button type="button" onClick={onDoorClick} className={WORKS_DOOR_BTN}>
+                {doorLabel ?? "Open Works"}
+                <GoGlyph className="size-3" />
+              </button>
+            ) : card.href ? (
+              <Link
+                to={stayOnCut ? remapV31Href(card.href) : card.href}
+                className={WORKS_DOOR_BTN}
+              >
+                {doorLabel ?? "Open Works"}
+                <GoGlyph className="size-3" />
+              </Link>
+            ) : null}
+          </div>
+          {footer}
+        </div>
+      )
+    ) : null;
+
+  const conditionBlock =
+    conditionChips.length > 0 ? (
+      <ul className="flex flex-wrap gap-2" aria-label="Required for">
+        {conditionChips.map((row) => (
+          <li key={row.label} className="max-w-full">
+            <ChipTip name={row.tip} show>
+              <span className={V50_CONDITION}>{row.label}</span>
+            </ChipTip>
+          </li>
+        ))}
+      </ul>
+    ) : null;
+
   return (
     <StepCardShell embedded={embedded}>
       <div
@@ -1531,6 +1842,7 @@ export function V26GuideCard({
           className={cn(
             "flex items-start justify-between gap-3",
             becausePad && "tablet:pr-56",
+            officerOnly && !titleEnd && "pr-24 tablet:pr-20",
           )}
         >
           <GuideStepHeading
@@ -1539,12 +1851,17 @@ export function V26GuideCard({
             stepNo={stepNo}
             stepTone={stepTone}
           />
-          {titleEnd ?? (stamp ? (
+          {titleEnd ?? (officerOnly && !embedded ? (
+            <OfficerOnlyTag />
+          ) : stamp ? (
             <span className="shrink-0 rounded-full bg-warning-100 px-2 py-0.5 text-xs leading-4 font-bold text-warning-800">
               {stamp}
             </span>
           ) : null)}
         </div>
+      ) : null}
+      {timingChip ? (
+        <span className={V50_TIMING_CHIP}>{timingChip}</span>
       ) : null}
       {updateNotes?.some((row) => row.sla)
         ? updateNotes
@@ -1722,85 +2039,8 @@ export function V26GuideCard({
           />
         </div>
       ) : null}
-      {onDoorClick || card.href ? (
-        usesV35Flow(pathname) ? (
-          <div className={V35_DOOR}>
-            <div className="flex min-w-0 items-center gap-1.5">
-              <FolderOpen className="size-5 shrink-0 text-black" strokeWidth={1.75} aria-hidden />
-              {doorTitle ? (
-                <p className="min-w-0 text-base leading-5 font-bold text-black">{doorTitle}</p>
-              ) : null}
-            </div>
-            {(compact
-              ? doorHint
-              : (doorHint ??
-                (sharedVoice
-                  ? v27WorksDoorHint(card.id)
-                  : WORKS_DOOR_HINT[role]))) ? (
-              <p className={cn("min-w-0 text-grey-700", CARD_COPY)}>
-                {compact
-                  ? doorHint
-                  : (doorHint ??
-                    (sharedVoice
-                      ? v27WorksDoorHint(card.id)
-                      : WORKS_DOOR_HINT[role]))}
-              </p>
-            ) : null}
-            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-              {onDoorClick ? (
-                <button type="button" onClick={onDoorClick} className={cn(V35_DOOR_BTN, usesV37Cut(pathname) && "rounded-[var(--radius-sm)]")}>
-                  {doorLabel ?? "Open Works"}
-                  <GoGlyph className="size-4" />
-                </button>
-              ) : card.href ? (
-                <Link
-                  to={stayOnCut ? remapV31Href(card.href) : card.href}
-                  className={cn(V35_DOOR_BTN, usesV37Cut(pathname) && "rounded-[var(--radius-sm)]")}
-                >
-                  {doorLabel ?? "Open Works"}
-                  <GoGlyph className="size-4" />
-                </Link>
-              ) : null}
-              {footer}
-            </div>
-          </div>
-        ) : (
-        <div className="flex min-w-0 flex-col gap-2 rounded-[var(--radius-lg)] bg-purple-100 px-3.5 py-3">
-          <div className="flex min-w-0 flex-col gap-2 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-3">
-            {(compact
-              ? doorHint
-              : (doorHint ??
-                (sharedVoice
-                  ? v27WorksDoorHint(card.id)
-                  : WORKS_DOOR_HINT[role]))) ? (
-              <p className="min-w-0 text-sm leading-5 text-black">
-                {compact
-                  ? doorHint
-                  : (doorHint ??
-                    (sharedVoice
-                      ? v27WorksDoorHint(card.id)
-                      : WORKS_DOOR_HINT[role]))}
-              </p>
-            ) : null}
-            {onDoorClick ? (
-              <button type="button" onClick={onDoorClick} className={WORKS_DOOR_BTN}>
-                {doorLabel ?? "Open Works"}
-                <GoGlyph className="size-3" />
-              </button>
-            ) : card.href ? (
-              <Link
-                to={stayOnCut ? remapV31Href(card.href) : card.href}
-                className={WORKS_DOOR_BTN}
-              >
-                {doorLabel ?? "Open Works"}
-                <GoGlyph className="size-3" />
-              </Link>
-            ) : null}
-          </div>
-          {footer}
-        </div>
-        )
-      ) : null}
+      {v50 ? null : doorBlock}
+      {v50 ? null : conditionBlock}
       {children}
       {splitResources || stepsAside ? null : resources}
       </div>
@@ -1830,10 +2070,14 @@ export function V26GuideCard({
             contact={contact}
           />
       ) : null}
+      {v50 ? doorBlock : null}
+      {v50 ? conditionBlock : null}
       </div>
       {splitResources ? resources : null}
       </div>
-      {onDoorClick || card.href ? null : readFlow ? (
+      {doorAhead && footer ? (
+        <div className="border-t border-grey-100 pt-3">{footer}</div>
+      ) : onDoorClick || card.href ? null : readFlow ? (
         <div className="border-t border-grey-100 pt-3">{footer}</div>
       ) : (
         footer

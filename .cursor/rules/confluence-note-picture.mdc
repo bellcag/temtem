@@ -1,0 +1,15 @@
+---
+description: Every new Confluence handover note ships with a picture of the screen it describes
+alwaysApply: true
+---
+
+# A Confluence note always comes with its picture
+
+When adding or rewriting a section on a Confluence handover page, put a picture of that part of the key screen under the first paragraph, in the same edit pass.
+
+- Export from the current Figma key screen, not an older crop or the prototype.
+- Crop to the part the note describes. Use a temporary frame if the node is nested, then delete the frame.
+- Add a one-line caption that says what the picture shows.
+- Keep the Figma link after the picture.
+
+Do not ship a text-only section and wait to be asked for the picture.

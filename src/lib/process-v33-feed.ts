@@ -1,12 +1,12 @@
 import type { Role } from "@/lib/app-state";
-import type { Unit } from "@/lib/tenancy-data";
+import type { PlannedWorkSlug, Unit } from "@/lib/tenancy-data";
 import type { V26Source } from "@/lib/process-v26-guide";
 import {
   v26DocumentChecklist,
   type V26DraftStep,
   type V26Work,
 } from "@/lib/process-v26-works";
-import { usesV38Modules } from "@/lib/process-v31-preview";
+import { isV38Path, usesV38Modules } from "@/lib/process-v31-preview";
 import { v31ProjectTitle } from "@/lib/process-v31-works";
 import {
   needLabelCompact,
@@ -18,8 +18,13 @@ import {
   q5IsMinorFitout,
   q5IsNoRenovation,
   syncV28Slugs,
+  v28Answer,
   v28ChoiceValue,
 } from "@/lib/process-v28-quiz";
+import {
+  extraPermitsForSlug,
+  MAIN_PERMIT_LABEL,
+} from "@/lib/process-planned-works-quiz";
 import {
   TENANT_PROCESS_STEPS,
   type JourneyStep,
@@ -30,7 +35,14 @@ export const V33_BEFORE_APPLY = "Before You Apply";
 
 const RENOVATION_PERMIT = "renovation-terminal-permit";
 const PRE_OPENING_INSPECTION = "pre-opening-inspection";
-const COMPLETE_TERMINALS = ["t1", "t2", "t3", "t4"];
+/** The base renovation permit follows a named scope. An unanswered questionnaire has none. */
+function quizNamesRenovation(quiz: ReturnType<typeof syncV28Slugs>) {
+  if (q5IsNoRenovation(quiz)) return false;
+  const answer = v28Answer(quiz, "q5");
+  if (answer.kind === "selected") return answer.slugs.length > 0;
+  if (answer.kind === "flags") return answer.on.length > 0;
+  return false;
+}
 
 /**
  * LMS-gated steps stay on Tenancy Journey only. Projects do not list them until
@@ -154,23 +166,6 @@ function matches(
   });
 }
 
-/** Every condition value in the journey, so one project can require the full set. */
-function catalogueContext() {
-  const slugs = new Set<string>();
-  const unitTypes = new Set<string>();
-  for (const step of TENANT_PROCESS_STEPS) {
-    for (const [dimension, values] of Object.entries(step.when)) {
-      if (dimension === "terminal") continue;
-      if (dimension === "unitType") {
-        for (const value of values) unitTypes.add(value);
-      } else {
-        for (const value of values) slugs.add(value);
-      }
-    }
-  }
-  return { slugs, unitTypes };
-}
-
 /** Journey stages use KickOff; the catalogue uses Kickoff. */
 function catalogueStage(stage: string) {
   return stage.replace(/KickOff/g, "Kickoff");
@@ -262,12 +257,46 @@ function toStep(
   };
 }
 
-export function v33ProjectOutcome(work: V26Work, _role: Role, unit: Unit) {
-  // v38 projects render blueprint rows only. The old catalogue stays on v37.
-  if (usesV38Modules(typeof window === "undefined" ? "" : window.location.pathname)) {
-    return { permits: [], steps: [], extraNote: null as string | null };
+/** Demo-menu projects. A project someone starts keeps the blueprint-only outcome. */
+function isTempoDemoWork(workId: string) {
+  return /^(v34-scope-|v31-status-|v31-life-|v37-past-|v35-arc-|v28-exit-|v28-operate-)/.test(
+    workId,
+  );
+}
+
+/**
+ * OneCalendar permits named by the questionnaire. Not catalogue journey steps.
+ * v38 and later keep those steps off the project; the answers still shortlist permits.
+ */
+function quizPermitNames(
+  quiz: ReturnType<typeof syncV28Slugs>,
+  unit: Unit,
+): string[] {
+  if (q5IsNoRenovation(quiz)) return [];
+  const names: string[] = [];
+  const seen = new Set<string>();
+  const add = (name: string) => {
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    names.push(name);
+  };
+  if (quizNamesRenovation(quiz)) add(MAIN_PERMIT_LABEL);
+  for (const slug of collectSlugs(quiz.answers as Record<string, Answers | undefined>)) {
+    for (const name of extraPermitsForSlug(slug as PlannedWorkSlug, unit)) add(name);
   }
+  return names;
+}
+
+export function v33ProjectOutcome(work: V26Work, _role: Role, unit: Unit) {
+  const path = typeof window === "undefined" ? "" : window.location.pathname;
   const quiz = syncV28Slugs(hydrateV28FromLegacy(work.quiz, unit));
+  // v38 projects render blueprint rows only. The old catalogue stays on v37.
+  // Later cuts keep that for real projects. Demo-menu rows still need their permits
+  // so “mixed documents” and “every status” open the screen the label names.
+  // A project someone starts still shortlists OneCalendar permits from the questionnaire.
+  if (isV38Path(path) || (usesV38Modules(path) && !isTempoDemoWork(work.id))) {
+    return { permits: quizPermitNames(quiz, unit), steps: [], extraNote: null as string | null };
+  }
   const slugs = collectSlugs(quiz.answers as Record<string, Answers | undefined>);
   const unitTypes = new Set<string>();
   const use = v28ChoiceValue(quiz, "q1");
@@ -275,17 +304,10 @@ export function v33ProjectOutcome(work: V26Work, _role: Role, unit: Unit) {
   if (use === "fnb-cooking") unitTypes.add("f-and-b");
   if (slugs.has("duplex")) unitTypes.add("duplex");
   const complete = isV33CompleteWork(work);
-  if (complete) {
-    const all = catalogueContext();
-    for (const slug of all.slugs) slugs.add(slug);
-    for (const type of all.unitTypes) unitTypes.add(type);
-  }
-  const terminals = new Set(
-    complete ? COMPLETE_TERMINALS : [unit.terminal.toLowerCase()],
-  );
+  const terminals = new Set([unit.terminal.toLowerCase()]);
   const exit = /reinstat|exit/i.test(v31ProjectTitle(work, unit));
-  const noRenovation = !complete && q5IsNoRenovation(quiz);
-  const minorFitout = !complete && q5IsMinorFitout(quiz);
+  const noRenovation = q5IsNoRenovation(quiz);
+  const minorFitout = q5IsMinorFitout(quiz);
   if (noRenovation) {
     return { permits: [], steps: [], extraNote: null as string | null };
   }
@@ -315,7 +337,7 @@ export function v33ProjectOutcome(work: V26Work, _role: Role, unit: Unit) {
 
   const permits = TENANT_PROCESS_STEPS.filter((step) => step.slot === "permit")
     .filter((step) => {
-      if (step.id === RENOVATION_PERMIT) return !exit && !noRenovation;
+      if (step.id === RENOVATION_PERMIT) return !exit && quizNamesRenovation(quiz);
       if (skipPremises(step)) return false;
       return hit(step);
     })
@@ -340,6 +362,9 @@ export function v33ProjectOutcome(work: V26Work, _role: Role, unit: Unit) {
     }
   }
 
+  if (usesV38Modules(path)) {
+    return { permits, steps: [], extraNote: null as string | null };
+  }
   return { permits, steps, extraNote: null as string | null };
 }
 

@@ -22,6 +22,11 @@ export function DlsTooltip({
   mode = "dark",
   anchorRef,
   children,
+  interactive = false,
+  plain = false,
+  className,
+  onMouseEnter,
+  onMouseLeave,
 }: {
   id: string;
   open: boolean;
@@ -29,6 +34,13 @@ export function DlsTooltip({
   mode?: TooltipMode;
   anchorRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
+  /** The source preview can be hovered and clicked. A label tooltip stays pointer-events none. */
+  interactive?: boolean;
+  /** A passage sets its own weights. A label stays bold. */
+  plain?: boolean;
+  className?: string;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }) {
   const tipRef = useRef<HTMLSpanElement>(null);
   const [box, setBox] = useState<{
@@ -52,7 +64,7 @@ export function DlsTooltip({
       const gap = 8;
       const measured = tipRef.current?.getBoundingClientRect().width;
       const tipW = Math.min(measured || 240, window.innerWidth - pad * 2);
-      const guessH = 52;
+      const guessH = tipRef.current?.offsetHeight || 52;
       const spaceAbove = ar.top - pad;
       const spaceBelow = window.innerHeight - ar.bottom - pad;
       const above =
@@ -104,16 +116,21 @@ export function DlsTooltip({
             }
           : undefined
       }
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       className={cn(
-        "pointer-events-none z-50 w-max max-w-[min(320px,calc(100vw-2rem))]",
+        "z-50 w-max max-w-[min(320px,calc(100vw-2rem))]",
+        interactive ? "pointer-events-auto" : "pointer-events-none",
         !portaled && "absolute left-1/2 -translate-x-1/2",
         !portaled && (above ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"),
         "rounded-[var(--radius-md)] px-3 py-2",
-        "text-sm leading-[18px] font-bold",
+        "text-sm leading-[18px]",
+        plain ? "font-normal" : "font-bold",
         dark
           ? "bg-grey-900 text-white shadow-[0px_10px_24px_rgba(18,18,18,0.24)]"
           : "bg-white text-grey-900 shadow-[var(--shadow-light-bg)]",
         open ? "block" : "hidden",
+        className,
       )}
     >
       <span

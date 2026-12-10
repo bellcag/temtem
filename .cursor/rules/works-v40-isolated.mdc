@@ -1,0 +1,10 @@
+# Works v40 is a side cut
+
+This chat / these files are **only** the local v40 preview.
+
+- Preview at `/works-v40`, `/home-v40`, `/process-v40`, and `/settings-v40`.
+- v40 keeps the v39 shell, Settings, and v38 Projects. Tenancy Journey is the 29 Oct sheet, one card per step.
+- Settings is on for v39 and v40. Accounts, staff, units, and requests. No Content Management.
+- Do **not** change what `/works-v39`, `/home-v39`, `/process-v39`, `/works-v38`, or earlier routes render.
+- Do **not** push `gh-pages` root. When asked to publish, add a **new folder only** (`/v40/`).
+- Do not fold v40 into `/works` unless the user explicitly ships it as the live project page.

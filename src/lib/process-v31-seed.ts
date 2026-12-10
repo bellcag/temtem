@@ -22,15 +22,15 @@ import {
   setV31Archived,
   writeV31Completed,
 } from "@/lib/process-v31-works";
-import { usesV37Cut } from "@/lib/process-v31-preview";
+import { isV48Path, isV50Path, usesV37Cut } from "@/lib/process-v31-preview";
 import { V35_INTRO_KEY } from "@/lib/process-v35";
 import {
+  readV37Works,
+  resetV37Actors,
   v37FirstProjectWork,
   v37StampWork,
-  v37TenantId,
   v37UnitById,
   writeV37Works,
-  V37_TENANCIES,
 } from "@/lib/process-v37";
 
 export type V31WorksStory =
@@ -146,31 +146,15 @@ function preserveUnit(unit: Unit, run: () => void): V26Work[] {
 }
 
 function resetV37DemoFlags() {
+  resetV37Actors();
   resetV31ListState("v37");
   resetV31ListState("u-301");
   resetV31ListState("u-302");
 }
 
-/** Tenancies the signed-in person can actually see in the list. */
-function v37VisibleTenancyIds(role: Role): string[] {
-  if (role === "tenant") {
-    const mine = V37_TENANCIES.filter((row) => row.tenantId === v37TenantId()).map(
-      (row) => row.id,
-    );
-    if (mine.length > 0) return mine;
-  }
-  return V37_TENANCIES.map((row) => row.id);
-}
-
-function v37StatusSlug(workId: string) {
-  return workId.replace(/^v31-status-/, "").replace(/-u-\d+$/, "");
-}
-
-/** Keep every catalog status on a row this role can open. Pin no-permit on the first home. */
-function v37StoryTenancy(role: Role, workId: string, index: number) {
-  const homes = v37VisibleTenancyIds(role);
-  if (v37StatusSlug(workId) === "nopermit") return homes[0];
-  return homes[index % homes.length];
+/** Tory Burch is Lagardère’s unit and BuildRight’s job, so all three roles open the same row. */
+function v37StoryTenancy(_role: Role, _workId: string, _index: number) {
+  return "tory";
 }
 
 /** v37 picker. Each label has to change this cut’s own project list. */
@@ -178,11 +162,11 @@ function applyV37WorksStory(unit: Unit, role: Role, story: V31WorksStory): strin
   resetV37DemoFlags();
   if (story === "intro") {
     window.localStorage.removeItem(V35_INTRO_KEY);
-    writeV37Works([]);
+    writeV37Works([], false);
     return null;
   }
   if (story === "first") {
-    writeV37Works([v37FirstProjectWork(role)]);
+    writeV37Works([v37FirstProjectWork(role)], false);
     return null;
   }
   if (story === "exit") {
@@ -194,6 +178,7 @@ function applyV37WorksStory(unit: Unit, role: Role, story: V31WorksStory): strin
         ...v37StampWork(work, role, "kopi-leave"),
         title: "Kopi & Co. handover",
       })),
+      false,
     );
     return null;
   }
@@ -202,7 +187,10 @@ function applyV37WorksStory(unit: Unit, role: Role, story: V31WorksStory): strin
     const works = preserveUnit(unit, () => {
       id = applyV34ScopeNoneProject(unit);
     });
-    writeV37Works(works.map((work) => v37StampWork(work, role)));
+    writeV37Works(
+      works.map((work) => v37StampWork(work, role)),
+      false,
+    );
     return id;
   }
   if (story === "scope-full") {
@@ -210,7 +198,10 @@ function applyV37WorksStory(unit: Unit, role: Role, story: V31WorksStory): strin
     const works = preserveUnit(unit, () => {
       id = applyV34ScopeFullProject(unit);
     });
-    writeV37Works(works.map((work) => v37StampWork(work, role)));
+    writeV37Works(
+      works.map((work) => v37StampWork(work, role)),
+      false,
+    );
     return id;
   }
   if (story === "scope-mixed") {
@@ -218,33 +209,44 @@ function applyV37WorksStory(unit: Unit, role: Role, story: V31WorksStory): strin
     const works = preserveUnit(unit, () => {
       id = applyV34ScopeMixedProject(unit);
     });
-    writeV37Works(works.map((work) => v37StampWork(work, role)));
+    writeV37Works(
+      works.map((work) => v37StampWork(work, role)),
+      false,
+    );
     return id;
   }
   if (story === "archive") {
     const works = preserveUnit(unit, () => applyV35ArchiveStory(unit, role));
-    writeV37Works(works.map((work) => v37StampWork(work, role)));
+    writeV37Works(
+      works.map((work) => v37StampWork(work, role)),
+      false,
+    );
     return null;
   }
   if (story === "lifespan") {
     const works = preserveUnit(unit, () => applyV31LifespanStory(unit, role));
-    writeV37Works(works.map((work) => v37StampWork(work, role)));
+    writeV37Works(
+      works.map((work) => v37StampWork(work, role)),
+      false,
+    );
     return null;
   }
   if (story === "past") {
     const works = preserveUnit(unit, () => applyV31StatusCatalog(unit, role));
     const finished = new Set([3, 5, 7]);
-    const stamped = works.map((work, index) =>
-      v37StampWork(
+    const stamped = works.map((work, index) => {
+      const next = v37StampWork(
         { ...work, id: `v37-past-${index}` },
         role,
         v37StoryTenancy(role, work.id, index),
-      ),
-    );
+      );
+      copyV28PackState(unit.id, next.unitId, work.id, next.id);
+      return next;
+    });
     for (const [index, work] of stamped.entries()) {
       if (finished.has(index)) completeV31Work(work.unitId, work.id);
     }
-    writeV37Works(stamped);
+    writeV37Works(stamped, false);
     return null;
   }
   const works = preserveUnit(unit, () => applyV31StatusCatalog(unit, role));
@@ -253,7 +255,7 @@ function applyV37WorksStory(unit: Unit, role: Role, story: V31WorksStory): strin
     copyV28PackState(unit.id, next.unitId, work.id);
     return next;
   });
-  writeV37Works(stamped);
+  writeV37Works(stamped, false);
   for (const work of stamped) {
     if (work.id.includes("-status-complete-")) completeV31Work(work.unitId, work.id);
   }
@@ -309,6 +311,42 @@ export function applyV31WorksStory(
   }
   applyV31StatusCatalog(unit, role);
   return null;
+}
+
+/** The five named projects written on the first v37 read. They are all one status, so a key screen cannot bring another status forward. */
+const V37_SEED_IDS = new Set([
+  "v37-tory-full",
+  "v37-tory-open",
+  "v37-tory-light",
+  "v37-discover",
+  "v37-kopi-leave",
+]);
+
+/**
+ * v48 key screens and the Projects Ongoing tab share one list.
+ * The busy story is that list: a real project for each status, including Shopfront Renovation as New.
+ * "No project" is the empty Ongoing list, and the next screen puts the busy list back.
+ * A list the person built (not the seed, not this catalogue) is left as it is.
+ */
+export function syncV48DashProjects(role: Role, screenId: string) {
+  if (typeof window === "undefined") return;
+  const path = window.location.pathname;
+  if (!isV48Path(path) && !isV50Path(path)) return;
+  const unit = v37UnitById("u-301");
+  if (!unit) return;
+  const story = readV31WorksStory();
+  const rows = readV37Works();
+  const seed = rows.length > 0 && rows.every((row) => V37_SEED_IDS.has(row.id));
+  const catalog = rows.some((row) => row.id.startsWith("v31-status-"));
+  const demo = seed || catalog || rows.length === 0 || story === "intro" || story === "busy" || !story;
+  if (!demo) return;
+  if (screenId === "no-project") {
+    if (story === "intro" && rows.length === 0) return;
+    applyV31WorksStory(unit, role, "intro");
+    return;
+  }
+  if (catalog && story === "busy") return;
+  applyV31WorksStory(unit, role, "busy");
 }
 
 /** First visit keeps the busy list. The other stories stay as last picked. */

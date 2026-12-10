@@ -1,9 +1,10 @@
 import type { Role } from "@/lib/app-state";
-import { CONTRACTOR, type Unit } from "@/lib/tenancy-data";
+import { CONTRACTOR, UNITS, type Unit } from "@/lib/tenancy-data";
 import type { V26Work } from "@/lib/process-v26-works";
 import { v28WorkReadiness, type V28ChipTone, type V28WorkReadiness } from "@/lib/process-v28-readiness";
 import { readV28Screen } from "@/lib/process-v28-screener";
 import { cutWorksHref, usesV37Cut } from "@/lib/process-v31-preview";
+import { V37_STATUS, v37ListStatus } from "@/lib/process-v37";
 
 export const V35_SELF_CONTRACTOR_ID = "buildright";
 export const V35_OTHER_CONTRACTOR_ID = "aeromaintain";
@@ -149,9 +150,25 @@ export function v35OpenParams(work: V26Work, unit: Unit, role: Role) {
   params.set("work", work.id);
   if (typeof window !== "undefined" && usesV37Cut(window.location.pathname)) {
     const home = work.unitId || unit.id;
-    if (readV28Screen(home, work.id).result === "running") {
+    const homeUnit = UNITS.find((row) => row.id === home) ?? unit;
+    const label = v37ListStatus(work, ready, role, homeUnit).label;
+    if (label === V37_STATUS.new || label === V37_STATUS.scoping) {
+      params.set("tab", "answers");
+      return params;
+    }
+    if (label === V37_STATUS.draft) {
+      params.set("tab", "pack");
+      params.set("apply", "upload");
+      return params;
+    }
+    if (label === V37_STATUS.running || label === V37_STATUS.error) {
       params.set("tab", "pack");
       params.set("apply", "screen");
+      return params;
+    }
+    if (label === V37_STATUS.passed || label === V37_STATUS.failed) {
+      params.set("tab", "pack");
+      params.set("apply", "results");
       return params;
     }
     params.set("tab", "answers");

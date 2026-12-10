@@ -1,7 +1,15 @@
 import type { Role } from "@/lib/app-state";
-import type { QuizState } from "@/lib/process-planned-works-quiz";
+import {
+  extraPermitsForSlug,
+  type QuizState,
+} from "@/lib/process-planned-works-quiz";
+import {
+  hydrateV28FromLegacy,
+  q5IsNoRenovation,
+  syncV28Slugs,
+} from "@/lib/process-v28-quiz";
 import type { V26Card, V26PhaseGuide, V26TellLine } from "@/lib/process-v26-guide";
-import type { Unit } from "@/lib/tenancy-data";
+import type { PlannedWorkSlug, Unit } from "@/lib/tenancy-data";
 import {
   V38_BLUEPRINT,
   type V38BlueprintRow,
@@ -83,14 +91,79 @@ function sheetBecause(rows: V38BlueprintRow[]) {
   return tags;
 }
 
-/** Every blueprint row, for every role. Audience, unit, and scope filters stay off until Project Officers are ready. */
+/** Blueprint scope code → questionnaire slugs that turn that row on. */
+const SCOPE_SLUGS: Record<string, PlannedWorkSlug[]> = {
+  WORKS_RENOVATION_FITOUT: ["large-scale-renovation"],
+  WORKS_RENOVATION_ADDITIONAL: ["additional-renovation-scope"],
+  WORKS_CEILING: ["above-ceiling-works"],
+  WORKS_HOTWORK: ["hot-work"],
+  WORKS_FIRE_ALARM_ISOLATION: ["fire-alarm-isolation"],
+  WORKS_MEP_CHANGES: ["mep-changes"],
+  WORKS_STRUCTURED_CABLING: ["structured-cabling"],
+  WORKS_TELCO_CABLING: ["telco-cabling"],
+  WORKS_WATERPROOFING: ["waterproofing-works"],
+  WORKS_ARCHI_AUTHORITY_SUBMISSION: ["authority-approval", "change-of-use"],
+  WORKS_REQUIRE_JOINT_SITE_INSPECTION: [
+    "above-ceiling-works",
+    "fire-alarm-isolation",
+    "fire-protection-detection-works",
+  ],
+  FIRE_PROTECTION_AFFECTED: ["fire-protection-detection-works", "fire-alarm-isolation"],
+  FIRE_SAFETY_SUBMISSION_REQUIRED: ["fire-safety-submission"],
+  FIRE_SAFETY_CERTIFICATE_REQUIRED: ["fire-safety-submission", "fire-protection-detection-works"],
+  TAKEOVER_FROM_EXITING_TENANT: ["takeover-from-exiting-tenant"],
+};
+
+const RENOVATION_ANSWER = [
+  "major-renovation",
+  "minor-fitout",
+  "additional-works",
+  "retain-reuse",
+  "large-scale-renovation",
+  "additional-renovation-scope",
+];
+
+function quizSlugs(quiz: QuizState, unit: Unit) {
+  const synced = syncV28Slugs(hydrateV28FromLegacy(quiz, unit));
+  const none = q5IsNoRenovation(synced);
+  const slugs = new Set<string>();
+  for (const answer of Object.values(synced.answers)) {
+    if (!answer) continue;
+    if (answer.kind === "selected") answer.slugs.forEach((slug) => slugs.add(slug));
+    if (answer.kind === "flags") answer.on.forEach((slug) => slugs.add(slug));
+  }
+  const renovation = !none && RENOVATION_ANSWER.some((id) => slugs.has(id));
+  let extras = false;
+  for (const slug of slugs) {
+    if (extraPermitsForSlug(slug as PlannedWorkSlug, unit).length > 0) extras = true;
+  }
+  return { slugs, hasPermit: renovation || extras, answered: slugs.size > 0 || none };
+}
+
+function scopeApplies(scope: string, slugs: Set<string>, hasPermit: boolean) {
+  const code = scope.trim();
+  if (!code || code === "NA") return true;
+  if (code === "PERMIT_SUBSET_SHORTLISTED" || code === "PERMIT_TYPE_SELECTED") return hasPermit;
+  const needed = SCOPE_SLUGS[code];
+  if (!needed) return true;
+  return needed.some((slug) => slugs.has(slug));
+}
+
+/**
+ * Journey rows stay unfiltered. A confirmed project questionnaire keeps the
+ * always-on checks and the rows that match the selected answers.
+ */
 function visibleRows(
   rows: V38BlueprintRow[],
-  _unit: Unit,
+  unit: Unit,
   role: Role,
-  _quiz?: QuizState,
+  quiz?: QuizState,
 ) {
-  return rows.filter((row) => Boolean(taskFor(role, row)));
+  const tasks = rows.filter((row) => Boolean(taskFor(role, row)));
+  if (!quiz) return tasks;
+  const { slugs, hasPermit, answered } = quizSlugs(quiz, unit);
+  if (!answered) return tasks;
+  return tasks.filter((row) => scopeApplies(row.scope, slugs, hasPermit));
 }
 
 const JOURNEY_ROWS = V38_BLUEPRINT.filter((row) => row.module === "Tenancy Journey");

@@ -1,0 +1,16 @@
+---
+description: Isolate Works / Home / Process v36 from v35 and earlier cuts
+globs: src/pages/WorksV28.tsx,src/lib/process-v31-preview.ts,src/pages/DashboardV31.tsx,src/pages/ProcessV31.tsx,src/components/v31/PhaseGuide.tsx
+alwaysApply: false
+---
+
+# Works v36 is a side cut
+
+This chat / these files are **only** the local v36 preview.
+
+- Preview at `/works-v36`, `/home-v36`, and `/process-v36`.
+- v36 uses the v35 flow. Shared files may grow a v36 branch; the v35 branch stays the current behaviour.
+- Do **not** show “Requirements updated” notices on v36. That layer waits until the Document Library is ready. It stays on v35.
+- Do **not** change what `/works-v35`, `/home-v35`, `/process-v35`, or earlier routes render.
+- Do **not** push `gh-pages` root. When asked to publish, add a **new folder only** (`/v36/`).
+- Do not fold v36 into `/works` unless the user explicitly ships it as the live project page.

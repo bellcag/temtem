@@ -44,6 +44,8 @@ export type V26Card = {
   sheetDocs?: string[];
   /** v38 blueprint conditions, shown as the Required for tip. */
   sheetBecause?: string[];
+  /** v50 journey. Short condition name, with the full why on the tooltip. */
+  sheetConditions?: { label: string; tip: string }[];
   /** v40 journey. People named on the step. */
   sheetPeople?: string[];
   /** v40 journey. System name plus its link, when the sheet has one. */
@@ -52,6 +54,8 @@ export type V26Card = {
   sheetBanner?: string;
   /** v40 journey. SLA line on the card. */
   sheetSla?: string;
+  /** v40 journey. Set when the blueprint hides the step from tenants and contractors. */
+  sheetOfficerOnly?: boolean;
 };
 
 export type V26Chapter = {

@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
+import tickIcon from "@/assets/figma/tick.svg";
 import {
   V26_GUIDE_UPDATED,
   V26_PHASES,
   type V26PhaseId,
 } from "@/lib/process-v26-guide";
-import { isV35Path, processV31Href, usesV35Flow, usesV36Chrome } from "@/lib/process-v31-preview";
+import { isV35Path, isV48Path, isV49Path, isV50Path, processV31Href, usesV35Flow, usesV36Chrome } from "@/lib/process-v31-preview";
 import { v35FormatDate } from "@/lib/process-v35";
 import { v35PhaseUpdatedChapter, v35PhaseUpdatedOn, v35UpdatedStepCount } from "@/lib/process-v35-updates";
 import { cn } from "@/lib/utils";
@@ -85,6 +86,15 @@ function phaseHref(id: V26PhaseId, chapter?: string) {
   return processV31Href({ phase: id, chapter: chapter ?? first });
 }
 
+/** One stage in the v47 sections dropdown. Input options/Dropdown, two lines and a tick. */
+export type SectionMenuRow = {
+  id: string;
+  phaseId: V26PhaseId;
+  title: string;
+  support: string;
+  href: string;
+};
+
 /** v31 phase headers: Set Up / Build / Operate / Exit. */
 export const V31_PHASE_NAME: Record<V26PhaseId, string> = {
   setup: "Set Up",
@@ -102,6 +112,7 @@ function PhaseBody({
   selected = false,
   updatedOn,
   even = false,
+  count,
 }: {
   index: number;
   id: V26PhaseId;
@@ -113,6 +124,8 @@ function PhaseBody({
   updatedOn?: string;
   /** Row of phase cards: leave the update tag off so the boxes stay even. */
   even?: boolean;
+  /** Steps in this phase for the signed-in person. */
+  count?: number;
 }) {
   return (
     <>
@@ -141,6 +154,11 @@ function PhaseBody({
           {V31_PHASE_NAME[id].replaceAll("-", "\u2011")}
         </span>
       </span>
+      {count != null ? (
+        <span className="mt-1 block text-sm leading-[18px] font-normal text-grey-600">
+          {count === 1 ? "1 for you" : `${count} for you`}
+        </span>
+      ) : null}
       {dense ? null : (
         <span
           className={cn(
@@ -372,23 +390,37 @@ function MobilePhasePager({
 
 function MobilePhaseDropdown({
   currentId,
+  chapterId,
   chapterTitle,
   sections,
   sectionsFor,
+  sectionRows,
   onPickPhase,
+  onPickSection,
+  stepCount,
+  stepCounts,
 }: {
   currentId: V26PhaseId;
+  chapterId?: string;
   chapterTitle?: string;
   sections?: ReactNode;
   sectionsFor?: (id: V26PhaseId) => ReactNode;
+  sectionRows?: SectionMenuRow[];
   onPickPhase?: (id: V26PhaseId) => void;
+  onPickSection?: (id: string) => void;
+  stepCount?: number;
+  stepCounts?: Partial<Record<V26PhaseId, number>>;
 }) {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const path = useLocation().pathname;
   const v35 = usesV35Flow(path);
   const v36 = usesV36Chrome(path);
+  const v48 = isV48Path(path) || isV49Path(path) || isV50Path(path);
+  const menu = sectionRows && sectionRows.length > 0;
   const frame = usePhoneSheetFrame();
   const titleId = useId();
+  const listId = useId();
   const index = Math.max(
     0,
     V26_PHASES.findIndex((phase) => phase.id === currentId),
@@ -404,52 +436,126 @@ function MobilePhaseDropdown({
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
+    if (menu) {
+      const onPointer = (event: PointerEvent) => {
+        if (rootRef.current?.contains(event.target as Node)) return;
+        setOpen(false);
+      };
+      document.addEventListener("pointerdown", onPointer);
+      return () => {
+        document.removeEventListener("keydown", onKey);
+        document.removeEventListener("pointerdown", onPointer);
+      };
+    }
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
     };
-  }, [open]);
+  }, [open, menu]);
 
   return (
-    <div className="desktop:hidden">
+    <div ref={rootRef} className="relative desktop:hidden">
       <button
         type="button"
         aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-label={`${V31_PHASE_NAME[currentId]}${chapterTitle ? `, ${chapterTitle}` : ""}`}
-        onClick={() => setOpen(true)}
+        aria-haspopup={menu ? "listbox" : "dialog"}
+        aria-controls={menu && open ? listId : undefined}
+        aria-label={`${V31_PHASE_NAME[currentId]}${stepCount != null ? `, ${stepCount === 1 ? "1 for you" : `${stepCount} for you`}` : ""}${chapterTitle ? `, ${chapterTitle}` : ""}`}
+        onClick={() => setOpen((value) => !value)}
         className={cn(
-          "flex min-h-11 w-full items-center justify-between gap-2 border border-grey-200 bg-white px-3 py-2 text-left",
-          v36 ? "rounded-[var(--radius-xl)]" : "rounded-[var(--radius-md)]",
+          "flex w-full items-center justify-between gap-2 border border-grey-200 px-3 py-2 text-left",
+          v48 ? "h-[42px] rounded-[var(--radius-xl)] bg-grey-25" : "min-h-11 bg-white",
+          !v48 && (v36 ? "rounded-[var(--radius-xl)]" : "rounded-[var(--radius-md)]"),
           PHASE_SELECTOR_FOCUS,
           open && "border-purple-600",
         )}
       >
-        <span className="flex min-w-0 items-baseline gap-2 text-sm leading-[18px]">
-          <span className="shrink-0 font-bold uppercase text-purple-700">
+        <span className={cn("flex min-w-0 items-center text-sm leading-[18px]", v48 ? "gap-2" : "items-baseline gap-2")}>
+          <span className={cn("shrink-0 font-bold uppercase", v48 ? "text-purple-600" : "text-purple-700")}>
             {`Phase ${index + 1}`}
           </span>
-          <span className="shrink-0 font-bold text-black">{V31_PHASE_NAME[currentId]}</span>
-          {chapterTitle ? (
-            <>
-              <span className="shrink-0 font-normal text-grey-400" aria-hidden>
-                |
+          <span className={cn("flex min-w-0 items-center", v48 ? "gap-1" : "contents")}>
+            <span className={cn("shrink-0 font-bold", v48 ? "text-grey-700" : "text-black")}>{V31_PHASE_NAME[currentId]}</span>
+            {stepCount != null ? (
+              <span className="shrink-0 font-normal text-grey-600">
+                {stepCount === 1 ? "1 for you" : `${stepCount} for you`}
               </span>
-              <span className="min-w-0 truncate font-normal text-grey-600">{chapterTitle}</span>
-            </>
-          ) : null}
+            ) : null}
+            {chapterTitle ? (
+              <>
+                <span className={cn("shrink-0 font-normal", v48 ? "text-black" : "text-grey-400")} aria-hidden>
+                  |
+                </span>
+                <span className={cn("min-w-0 truncate font-normal", v48 ? "text-black" : "text-grey-600")}>{chapterTitle}</span>
+              </>
+            ) : null}
+          </span>
         </span>
-        <img
-          src={caretDown}
-          alt=""
-          width={10}
-          height={6}
-          className="shrink-0"
-        />
+        {v48 ? (
+          <span aria-hidden className="grid size-6 shrink-0 place-items-center">
+            <span
+              className="block h-[7px] w-3 bg-grey-700"
+              style={{
+                WebkitMaskImage: `url("${caretDown}")`,
+                maskImage: `url("${caretDown}")`,
+                WebkitMaskSize: "contain",
+                maskSize: "contain",
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+                WebkitMaskPosition: "center",
+              }}
+            />
+          </span>
+        ) : (
+          <img
+            src={caretDown}
+            alt=""
+            width={10}
+            height={6}
+            className="shrink-0"
+          />
+        )}
       </button>
-      {open
+      {open && menu ? (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label="Sections"
+          className="absolute top-[calc(100%+4px)] right-0 left-0 z-30 max-h-[320px] overflow-y-auto rounded-[var(--radius-md)] border border-grey-200 bg-white shadow-[var(--shadow-lg)]"
+        >
+          {sectionRows.map((row) => {
+            const on = row.phaseId === currentId && row.id === chapterId;
+            return (
+              <li key={`${row.phaseId}-${row.id}`} role="presentation" className="p-0.5">
+                <Link
+                  to={row.href}
+                  role="option"
+                  aria-selected={on}
+                  onClick={() => {
+                    onPickSection?.(row.id);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "flex items-center gap-2 rounded-[6px] px-3 py-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-purple-600)]",
+                    on ? "bg-grey-50" : "hover:bg-grey-50",
+                  )}
+                >
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="truncate text-sm leading-[18px] text-black">{row.title}</span>
+                    <span className="truncate text-sm leading-[18px] text-grey-500">{row.support}</span>
+                  </span>
+                  {on ? (
+                    <img src={tickIcon} alt="" aria-hidden width={20} height={20} className="size-5 shrink-0" />
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {open && !menu
         ? createPortal(
             <div
               className="fixed inset-0 z-[60] flex items-end justify-center"
@@ -497,6 +603,7 @@ function MobilePhaseDropdown({
                     sections={sections}
                     sectionsFor={sectionsFor}
                     onPickPhase={onPickPhase}
+                    stepCounts={stepCounts}
                   />
                 </div>
               </aside>
@@ -513,11 +620,13 @@ function SheetPhaseList({
   sections,
   sectionsFor,
   onPickPhase,
+  stepCounts,
 }: {
   currentId: V26PhaseId;
   sections?: ReactNode;
   sectionsFor?: (id: V26PhaseId) => ReactNode;
   onPickPhase?: (id: V26PhaseId) => void;
+  stepCounts?: Partial<Record<V26PhaseId, number>>;
 }) {
   const path = useLocation().pathname;
   const v35 = usesV35Flow(path);
@@ -555,6 +664,11 @@ function SheetPhaseList({
                 <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-5 font-bold text-black">
                   <PhaseIndexChip index={index} selected={current} />
                   {V31_PHASE_NAME[phase.id]}
+                  {stepCounts?.[phase.id] != null ? (
+                    <span className="text-sm leading-[18px] font-normal text-grey-600">
+                      {stepCounts[phase.id] === 1 ? "1 for you" : `${stepCounts[phase.id]} for you`}
+                    </span>
+                  ) : null}
                   {(() => {
                     const on = requirementUpdates ? v35PhaseUpdatedOn(phase.id) : undefined;
                     return on ? <PhaseUpdatedTag on={on} flush /> : null;
@@ -582,21 +696,79 @@ function DesktopPhaseList({
   onPickPhase,
   layout = "stack",
   roomy = false,
+  compact = false,
+  stepCounts,
 }: {
   currentId?: V26PhaseId;
   sections?: ReactNode;
   sectionsFor?: (id: V26PhaseId) => ReactNode;
   onPickPhase?: (id: V26PhaseId) => void;
+  stepCounts?: Partial<Record<V26PhaseId, number>>;
   layout?: "stack" | "row";
   /** Home card: no sticky bar to keep short, so give the cards room below desktop. */
   roomy?: boolean;
+  /** Keep the two-column phase grid on a wide window. v48 mobile key screen. */
+  compact?: boolean;
 }) {
   const path = useLocation().pathname;
   const v36 = usesV36Chrome(path);
+  const v50 = isV50Path(path);
   const requirementUpdates = isV35Path(path);
+  if ((isV49Path(path) || v50) && layout === "row" && !roomy) {
+    const selected = V26_PHASES.find((phase) => phase.id === currentId) ?? V26_PHASES[0];
+    const block = sectionsFor
+      ? sectionsFor(selected.id)
+      : selected.id === currentId
+        ? sections
+        : null;
+    return (
+      <div>
+        <nav aria-label="Process phases" className={v50 ? "" : "border-b border-grey-100"}>
+          <div role="tablist" className={cn("flex", v50 && "w-full border-b border-grey-100 tablet:w-[678px]")}>
+            {V26_PHASES.map((phase) => {
+              const current = phase.id === currentId;
+              const updatedOn = requirementUpdates ? v35PhaseUpdatedOn(phase.id) : undefined;
+              return (
+                <Link
+                  key={phase.id}
+                  to={phaseHref(
+                    phase.id,
+                    requirementUpdates ? v35PhaseUpdatedChapter(phase.id) : undefined,
+                  )}
+                  role="tab"
+                  aria-selected={current}
+                  aria-current={current ? "page" : undefined}
+                  onClick={() => onPickPhase?.(phase.id)}
+                  className={cn(
+                    "-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-4 pb-2.5 text-base leading-5",
+                    v50 ? "pt-1.5" : "pt-3",
+                    v50 && "flex-1 justify-center px-2",
+                    PHASE_SELECTOR_FOCUS,
+                    current
+                      ? "border-purple-600 font-bold text-purple-600"
+                      : "border-transparent font-normal text-grey-500 hover:border-grey-200 hover:text-grey-700",
+                  )}
+                >
+                  {updatedOn ? (
+                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-yellow-500" />
+                  ) : null}
+                  {V31_PHASE_NAME[phase.id]}
+                  {updatedOn ? <span className="sr-only">, updated</span> : null}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+        {isV50Path(path) ? null : (
+          <p className="mt-3 text-sm leading-[18px] text-grey-600">{V31_PHASE_GLANCE[selected.id]}</p>
+        )}
+        {block ? <div className="mt-3">{block}</div> : null}
+      </div>
+    );
+  }
   if (roomy) {
     return (
-      <nav className="grid grid-cols-2 desktop:grid-cols-4" aria-label="Process phases">
+      <nav className={cn("grid grid-cols-2", !compact && "desktop:grid-cols-4")} aria-label="Process phases">
         {V26_PHASES.map((phase, index) => {
           const updatedOn = requirementUpdates ? v35PhaseUpdatedOn(phase.id) : undefined;
           return (
@@ -608,26 +780,24 @@ function DesktopPhaseList({
               )}
               onClick={() => onPickPhase?.(phase.id)}
               className={cn(
-                "flex min-h-16 items-start gap-2 px-4 py-3 hover:bg-grey-50",
+                "flex min-h-16 flex-col justify-center p-4 hover:bg-grey-50 tablet:p-5",
                 PHASE_SELECTOR_FOCUS,
                 index % 2 === 0 && "border-r border-grey-75",
-                index < 2 && "border-b border-grey-75 desktop:border-b-0",
-                index > 0 && index < 3 && "desktop:border-r desktop:border-grey-75",
+                index < 2 && cn("border-b border-grey-75", !compact && "desktop:border-b-0"),
+                !compact && index > 0 && index < 3 && "desktop:border-r desktop:border-grey-75",
               )}
             >
-              {updatedOn ? (
-                <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-yellow-500" />
-              ) : (
-                <span aria-hidden className="mt-1.5 size-1.5 shrink-0" />
-              )}
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm leading-[18px] font-bold text-black">
+              <span className="flex min-w-0 items-center gap-2">
+                {updatedOn ? (
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-yellow-500" />
+                ) : null}
+                <span className="min-w-0 text-sm leading-[18px] font-bold text-black">
                   {V31_PHASE_NAME[phase.id]}
                   {updatedOn ? <span className="sr-only">, updated</span> : null}
                 </span>
-                <span className="mt-0.5 block text-sm leading-[18px] text-grey-600">
-                  {`Phase ${index + 1}: ${V31_PHASE_GLANCE[phase.id]}`}
-                </span>
+              </span>
+              <span className="mt-1 block text-sm leading-[18px] text-grey-600">
+                {`Phase ${index + 1}: ${V31_PHASE_GLANCE[phase.id]}`}
               </span>
             </Link>
           );
@@ -684,6 +854,7 @@ function DesktopPhaseList({
                 title="md"
                 selected={current}
                 even={layout === "row"}
+                count={stepCounts?.[phase.id]}
                 updatedOn={requirementUpdates ? v35PhaseUpdatedOn(phase.id) : undefined}
               />
             </Link>
@@ -706,40 +877,53 @@ function DesktopPhaseList({
 
 export function V31PhaseCards({
   currentId,
+  chapterId,
   chapterTitle,
   swipe = false,
   compact = false,
   band = false,
   sections,
   sectionsFor,
+  sectionRows,
   align = "center",
   mode = "all",
   onPickPhase,
+  onPickSection,
   layout = "stack",
+  stepCounts,
 }: {
   currentId?: V26PhaseId;
+  chapterId?: string;
   chapterTitle?: string;
   swipe?: boolean;
   compact?: boolean;
   band?: boolean;
   sections?: ReactNode;
   sectionsFor?: (id: V26PhaseId) => ReactNode;
+  sectionRows?: SectionMenuRow[];
   align?: "center" | "start";
   mode?: "all" | "field" | "rail";
   onPickPhase?: (id: V26PhaseId) => void;
+  onPickSection?: (id: string) => void;
   layout?: "stack" | "row";
+  stepCounts?: Partial<Record<V26PhaseId, number>>;
 }) {
   const showField = compact && currentId && mode !== "rail";
   const showRail = compact && currentId && mode !== "field";
   return (
     <>
       {showField ? (
-        <MobilePhaseDropdown
+          <MobilePhaseDropdown
           currentId={currentId}
+          chapterId={chapterId}
           chapterTitle={chapterTitle}
           sections={sections}
           sectionsFor={sectionsFor}
+          sectionRows={sectionRows}
           onPickPhase={onPickPhase}
+          onPickSection={onPickSection}
+          stepCount={currentId ? stepCounts?.[currentId] : undefined}
+          stepCounts={stepCounts}
         />
       ) : null}
       {showRail ? (
@@ -750,6 +934,7 @@ export function V31PhaseCards({
             sectionsFor={sectionsFor}
             onPickPhase={onPickPhase}
             layout={layout}
+            stepCounts={stepCounts}
           />
         </div>
       ) : null}
@@ -832,9 +1017,11 @@ export function V31PhaseCards({
 export function V31ProcessSection({
   boxed = false,
   className,
+  compact = false,
 }: {
   boxed?: boolean;
   className?: string;
+  compact?: boolean;
 }) {
   const path = useLocation().pathname;
   const updatedSteps = isV35Path(path) ? v35UpdatedStepCount() : 0;
@@ -908,7 +1095,7 @@ export function V31ProcessSection({
         }
         action={{ to: processV31Href(), label: "See All" }}
       />
-      <DesktopPhaseList layout="row" roomy />
+      <DesktopPhaseList layout="row" roomy compact={compact} />
     </section>
   );
 }

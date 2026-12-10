@@ -1,0 +1,13 @@
+---
+description: When rebuilding a Figma component from a reference, read every variant before building
+alwaysApply: true
+---
+
+# Read the reference set before building
+
+When the user points at a Figma component and asks to build or rebuild from it:
+
+1. Open the component set, not only the selected variant.
+2. Read every variant (Default, Filled, Sending, and the rest). For each one, record what is visible, which controls are on or off, and the colors of text, icons, and buttons.
+3. Build from that list in the same pass. Do not substitute an existing local component because one phrase sounds like it.
+4. Do not ship a single state and wait to be asked for the others.

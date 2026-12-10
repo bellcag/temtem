@@ -189,14 +189,20 @@ export function CueStatusChip({
   note,
   toneClass,
   className,
+  variant = "pill",
 }: {
   label: string;
   note?: string;
   toneClass: string;
   className?: string;
+  /** `module` is the Projects list status: 30px, 6px corner, 14px type. */
+  variant?: "pill" | "module";
 }) {
   const pill = cn(
-    "relative z-[2] inline-flex h-6 max-w-full items-center gap-1 rounded-full px-2 text-xs leading-4 font-bold",
+    "relative z-[2] inline-flex max-w-full items-center font-bold",
+    variant === "module"
+      ? "h-[30px] shrink-0 rounded-[6px] px-3 text-sm leading-[18px] whitespace-nowrap"
+      : "h-6 gap-1 rounded-full px-2 text-xs leading-4",
     toneClass,
     className,
   );
@@ -221,6 +227,9 @@ export function V31ProjectCardLink({
   href,
   flush = false,
   note,
+  toneClass,
+  statusVariant = "pill",
+  showDot = true,
 }: {
   title: string;
   action: string;
@@ -228,6 +237,9 @@ export function V31ProjectCardLink({
   href: string;
   flush?: boolean;
   note?: string;
+  toneClass?: string;
+  statusVariant?: "pill" | "module";
+  showDot?: boolean;
 }) {
   const quietHover = usesV35Flow(useLocation().pathname);
   return (
@@ -247,7 +259,7 @@ export function V31ProjectCardLink({
           "flex min-w-0 flex-1 items-center gap-2 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]",
         )}
       >
-        <StatusDot className={V31_DOT_TONE[tone]} />
+        {showDot ? <StatusDot className={V31_DOT_TONE[tone]} /> : null}
         <span
           className={cn(
             "min-w-0 truncate font-bold text-black",
@@ -261,10 +273,11 @@ export function V31ProjectCardLink({
       </Link>
       <CueStatusChip
         label={action}
-        note={note}
+        note={statusVariant === "module" ? undefined : note}
+        variant={statusVariant}
         toneClass={cn(
-          V31_CHIP_TONE[tone],
-          !flush && "group-hover:bg-white",
+          toneClass ?? V31_CHIP_TONE[tone],
+          statusVariant !== "module" && !flush && "group-hover:bg-white",
         )}
         className="shrink-0"
       />

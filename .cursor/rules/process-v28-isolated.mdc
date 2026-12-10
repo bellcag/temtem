@@ -1,0 +1,16 @@
+---
+description: Isolate Process v28 preview from live v24, v25, v26, and v27
+globs: src/pages/ProcessV28.tsx,src/pages/WorksV28.tsx,src/pages/WorksV28Screener.tsx,src/lib/process-v28-*.ts,src/lib/process-v28-*.csv,src/components/dls/QuizChecklistV28.tsx,reviews/sharing/v28-*.md
+alwaysApply: false
+---
+
+# Process v28 is a side cut
+
+This chat / these files are **only** the local v28 preview.
+
+- Edit `src/pages/ProcessV28.tsx`, `src/pages/WorksV28.tsx`, `src/pages/WorksV28Screener.tsx`, and v28-only helpers/notes. Preview at `/process-v28` and `/works-v28`.
+- Do **not** change `ProcessV16`–`ProcessV27`, `WorksV26`, `WorksV27`, `/process` (stays v24), `/v25/`, `/v26/`, or `/v27/`.
+- Do **not** push `gh-pages` root (`/` or `/process`). Live site is v24.
+- When asked to publish, add a **new folder only** (e.g. `/v28/` on `gh-pages`). Leave `/`, `/process`, `/v20/`, `/v25/`, `/v26/`, and `/v27/` untouched.
+- Do not fold v28 into `/process` unless the user explicitly ships it as the live guide.
+- Works pack **chapters** follow `reviews/sharing/civic-guide-copy-prompt.md`: header orients the group. Title and lead must not repeat a pack card title or the card `sharedFact`. Do not rewrite quiz question, option, or intro copy.

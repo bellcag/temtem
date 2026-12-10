@@ -88,6 +88,8 @@
 
   --font-sans: "Lato", sans-serif;
   --shadow-light-bg: 0px 6px 20px rgba(18, 18, 18, 0.08);
+  /* Shadows/shadow-lg */
+  --shadow-lg: 0px 4px 6px rgba(18, 18, 18, 0.03), 0px 12px 16px rgba(18, 18, 18, 0.08);
   /* Figma _Atoms/Process/Sticky Idle — Changi App Light fill + Bright purple border */
   --gradient-quiz-sticky: linear-gradient(90deg, #fcfcfc 0%, #f3f0f7 100%);
   --gradient-quiz-sticky-border: linear-gradient(
@@ -329,6 +331,142 @@
   background:
     var(--gradient-quiz-sticky) padding-box,
     var(--gradient-quiz-sticky-border) border-box;
+}
+
+@keyframes v41-ai-slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.v41-ai-slide {
+  animation: v41-ai-slide-in-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Ask TeMPo AI thinking: status shimmer, kinetic rain, answer reveal. */
+@keyframes ask-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@keyframes ask-rain {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(19px); }
+}
+
+@keyframes ask-butterfly-path {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+@keyframes ask-flap {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  50% { transform: scaleX(0.32) skewY(-6deg); }
+}
+
+@keyframes ask-butterfly-bob {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes ask-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50% { opacity: 0.9; transform: scale(1) rotate(45deg); }
+}
+
+.ask-butterfly,
+.ask-butterfly-trail {
+  offset-path: path("M 20 28 C 34 14, 56 15, 66 24 S 98 34, 112 23 S 108 14, 92 19 S 56 34, 40 30 S 14 34, 20 28 Z");
+  offset-rotate: 0deg;
+}
+
+.ask-butterfly {
+  animation: ask-butterfly-path 8s linear infinite;
+}
+
+.ask-butterfly-trail {
+  animation:
+    ask-butterfly-path 8s linear infinite,
+    ask-twinkle 1.2s ease-in-out infinite;
+}
+
+.ask-butterfly-bob {
+  animation: ask-butterfly-bob 0.9s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.ask-wing {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: ask-flap 0.9s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes ask-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ask-sparkle-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+.ask-sparkle-pulse {
+  animation: ask-sparkle-pulse 1.6s ease-in-out infinite alternate;
+}
+
+.ask-shimmer {
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    var(--color-grey-300) 0%,
+    var(--color-grey-300) 35%,
+    var(--color-grey-500) 50%,
+    var(--color-grey-300) 65%,
+    var(--color-grey-300) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ask-shimmer 2s linear infinite;
+}
+
+.ask-rain-drop {
+  animation: ask-rain 1.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.ask-enter {
+  animation: ask-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ask-enter-delayed {
+  animation: ask-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-shimmer {
+    animation: none;
+    color: var(--color-grey-400);
+    background: none;
+  }
+  .ask-sparkle-pulse {
+    animation: none;
+  }
+  .ask-rain-drop,
+  .ask-butterfly-bob,
+  .ask-wing {
+    animation: none;
+  }
+  .ask-butterfly {
+    animation: none;
+    offset-distance: 0%;
+  }
+  .ask-butterfly-trail {
+    display: none;
+  }
+  .ask-enter,
+  .ask-enter-delayed {
+    animation: none;
+  }
 }
 
 @media print {

@@ -1,0 +1,14 @@
+---
+description: Isolate Home v31 from live Home, Home v29, Home v30, and Process v16–v28
+globs: src/pages/DashboardV31.tsx,src/components/v31/**,reviews/sharing/v31-*.md
+alwaysApply: false
+---
+
+# Home v31 is a side cut
+
+This chat / these files are **only** the local Home v31 preview.
+
+- Edit `src/pages/DashboardV31.tsx` and `src/components/v31/*`. Preview at `/home-v31`.
+- Do **not** change `src/pages/Dashboard.tsx` (`/home`), `DashboardV29.tsx`, `DashboardV30.tsx`, `ProcessV16`–`ProcessV28`, or `/process`.
+- Do **not** push `gh-pages` root. When asked to publish, add a **new folder only**.
+- Do not fold v31 into `/home` unless the user explicitly ships it as the live home.

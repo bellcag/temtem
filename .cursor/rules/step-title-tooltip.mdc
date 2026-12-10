@@ -1,0 +1,31 @@
+---
+description: Step title + Required-for tip layout (single-line vs wrap)
+globs: src/pages/v26-guide-card.tsx,src/pages/WorksV28.tsx,src/components/dls/StepCardShell.tsx,src/components/dls/Tooltip.tsx,.cursor/skills/tempo-key-screens/**
+alwaysApply: false
+---
+
+# Step title + Required-for tip
+
+When building or regenerating guide / project-step cards (code or Figma key screens) that still show an info tip beside the title.
+
+A key screen that shows Required for as a Filter Chip uses that chip. Do not put this info icon back because this rule names the tip.
+
+## Placement
+- Tip sits **inline after the last character** of the title (same text flow as the heading).
+- Do **not** put the tip as a flex sibling beside the whole title block — that floats it at the top-right when the title wraps.
+- Use DLS `DlsTooltipTip` (portal). Icon colour `grey-400`, hover `grey-600`.
+
+## Line height and index mark (v34, v35 and later)
+- Step index is `size-6` (24px). Title uses `leading-6` (24px) on every line, so the mark and the first line share one centre line.
+- Mark and title top-aligned, `gap-2`, **no** `mt-0.5` nudge on the mark.
+- Never pair a `leading-5` title with a nudged mark: one-line titles sit off the badge centre.
+- In code this is `matchMark` in `GuideStepHeading` (`v26-guide-card.tsx`). Add each new cut to it.
+- Spec for devs: `reviews/sharing/v34-dev-note.md` and `reviews/sharing/v35-dev-note.md`.
+
+## Line height (v33 and earlier only)
+- Single-line `leading-5` with a `mt-0.5` nudge on the mark; wrapped titles bump to `leading-6` and drop the nudge. Wrap is detected by measuring the heading against its computed line-height.
+
+## Handover / Figma generate
+- Auto-layout the title row as: `[index] [title text + tip inline]`.
+- Tip is part of the text layer / inline frame, not a separate right-pinned node.
+- Export both a short single-line title state and a wrapping title state when documenting the component.

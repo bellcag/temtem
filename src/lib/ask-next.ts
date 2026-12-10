@@ -22,6 +22,12 @@ export type AskClarify = {
   options: string[];
   question?: string;
   skipped?: string[];
+  /** Index-aligned picks. An empty string is still unanswered. */
+  answers?: string[];
+  /** Question on screen. The set is sent once, from Submit. */
+  cursor?: number;
+  /** Both answers were sent together. */
+  submitted?: boolean;
 };
 
 export type AskReply = {
@@ -34,6 +40,10 @@ export type AskReply = {
   layout?: AskLayout;
   blocks?: AskBlock[];
   followUps?: string[];
+  /** One answer, several disagreements. Each group names the documents that do not agree. */
+  conflicts?: { label: string; detail: string; sources: AskSource[] }[];
+  /** Public view of a disagreement: the questions the project officer confirms, never the differing details. */
+  topics?: string[];
 };
 
 type Row = {
@@ -51,7 +61,12 @@ const ROWS = [...(knowledge.faq as Row[]), ...(knowledge.ptw as Row[])];
 
 const STOP = new Set("a an the of for to and or in on with is are do does i we my our what how when where which who whom about from by at be it this that".split(" "));
 
-export const ESCALATE = "We couldn’t find a clear answer in the documents. Your project officer will be happy to help with this one.";
+export const ESCALATE = "The exact requirement depends on your unit and the type of works. Your project officer will confirm it for you. Include your unit number when you get in touch.";
+export const TOPICS_LEAD = "I found guidance on each of these. The exact requirement depends on your unit and the type of works:";
+export const TOPICS_NEXT = "Your project officer will confirm each one for you. Include your unit number when you get in touch.";
+export const ESCALATE_SOURCED = "The sources set out the general process. The exact requirement depends on your unit and the type of works, so your project officer will confirm it for you. Include your unit number when you get in touch.";
+/** v46 and v47 not-found. Does not say the answer is missing from the documents. */
+export const NOT_FOUND_NEXT = "Your project officer can take this one. Include your unit number when you get in touch.";
 const NOT_FOUND_OFFICER = "Nothing in the Document Library or the permit requirements matches this yet. If a document is missing or out of date, updating it will help the next reply.";
 const OFF_TOPIC = "That sits outside permits, renovation rules, and tenancy documents. Ask about a permit, a fit-out rule, or a document in the library.";
 
@@ -185,9 +200,49 @@ function shapeRowRaw(query: string, row: Row): { shape: AskShape; source: AskSou
   const shape: AskShape = ROW_SHAPES[row.id] ?? {
     layout: "fact",
     lead: cleanRequirement(row.text).replace(/([^.!?)])$/, "$1."),
-    blocks: docRows.length > 1 ? [{ type: "note", text: `One of ${docRows.length} checks for the ${name}.` }] : [],
+    blocks: [],
   };
   return { shape, source: sourceFor(row), followUps: followUpsFor(row, shape, false) };
+}
+
+function questionOverlap(queryTokens: string[], row: Row) {
+  const questionTokens = tokens(row.question ?? "");
+  return queryTokens.filter((word) => questionTokens.includes(word)).length;
+}
+
+function conflictDetail(row: Row) {
+  const note = row.text.split("RECONCILIATION REQUIRED")[1]?.replace(/^[\s—-]+/, "").trim() || row.text;
+  return `${note.charAt(0).toUpperCase()}${note.slice(1)}`;
+}
+
+/** A question that lands on two or more open reconciliations, each from its own row. */
+function manyConflicts(query: string) {
+  const queryTokens = tokens(query);
+  return ROWS.filter((row) => row.recon && questionOverlap(queryTokens, row) >= 2)
+    .map((row) => ({ row, score: questionOverlap(queryTokens, row) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((hit) => hit.row);
+}
+
+function conflictGroup(row: Row): { label: string; detail: string; sources: AskSource[] } {
+  const sources = [sourceFor(row, row.text)];
+  let detail = conflictDetail(row);
+  if (row.id === "faq-6") {
+    const fire = DOCUMENTS.find((item) => item.id === "doc-fire");
+    if (fire) {
+      sources.push({
+        id: fire.id,
+        name: fire.name,
+        version: fire.version,
+        page: "Hot work",
+        clause: "Lead time",
+        passage: fire.changelog,
+      });
+    }
+    detail = "Tenant Portal FAQ gives up to 10 working days for a completed work permit, 3–4 working days for AES isolation, and about 5 working days for a Terminal 3 STC permit, and says other drafts give no service level. Fire Safety Requirements records the hot-work permit lead time as 5 working days, changed from 3.";
+  }
+  return { label: row.question ?? "Disagreement", detail, sources };
 }
 
 /** Two clauses that each match a different topic get one section per topic. */
@@ -215,6 +270,10 @@ export function clarifyStep(index: number): AskClarify {
   return CLARIFY_STEPS[Math.min(index, CLARIFY_STEPS.length - 1)];
 }
 
+export function clarifySteps(): AskClarify[] {
+  return CLARIFY_STEPS;
+}
+
 function formatScope(context: string) {
   return context.replace(/ · /g, ", ");
 }
@@ -224,8 +283,8 @@ function scopeBanner(context?: string, skipped?: string[]): { title: string; bod
   if (!skipped && !context) return undefined;
   if (!context) {
     return {
-      title: "This Is the General Rule",
-      body: "The terminal and tenancy type were skipped, so this covers every location. Share them anytime and we’ll tailor the answer to your unit.",
+      title: "",
+      body: "This rule covers all terminals and tenancies. Naming a terminal or tenancy makes the answer more accurate.",
     };
   }
   const scope = formatScope(context);
@@ -237,8 +296,8 @@ function scopeBanner(context?: string, skipped?: string[]): { title: string; bod
     };
   }
   return {
-    title: `This Answer Is for ${scope} Only`,
-    body: "This is based on the terminal and tenancy type you chose, so it may differ from the general rule. Let us know if you meant a different one.",
+    title: "",
+    body: `This answer is for ${scope}. If your unit is different, tell me and I’ll adjust it.`,
   };
 }
 
@@ -257,6 +316,24 @@ export function answerAsk(query: string, officer: boolean, context?: string, ski
       kind: "clarify",
       text: "To point you to the right requirements, could you share a little more about your unit?",
       clarify: clarifyStep(0),
+    };
+  }
+  const disagreements = manyConflicts(query);
+  if (disagreements.length >= 2) {
+    const conflicts = disagreements.map(conflictGroup);
+    if (!officer) {
+      return {
+        kind: "conflict",
+        text: TOPICS_LEAD,
+        topics: conflicts.map((group) => group.label),
+        sources: conflicts.flatMap((group) => group.sources),
+      };
+    }
+    return {
+      kind: "conflict",
+      text: "The reply does not pick a winner. Reconcile each disagreement in the Document Library.",
+      conflicts,
+      sources: conflicts.flatMap((group) => group.sources),
     };
   }
   const pair = combinedMatch(query);
@@ -300,9 +377,10 @@ export function answerAsk(query: string, officer: boolean, context?: string, ski
       sources.push(sourceFor({ ...row, id: `${row.id}-note`, question: "Reconciliation required" }, note));
     }
     if (!officer) return { kind: "conflict", text: ESCALATE, ...scoped };
+    const step = note ? `${note.charAt(0).toUpperCase()}${note.slice(1)}` : "Open both cited drafts, keep the line that is current, and delete the other.";
     return {
       kind: "conflict",
-      text: "These documents give different answers, so we haven’t picked one. Please reconcile them in the Document Library, or download a debug log to share with the team.",
+      text: step,
       sources,
       ...scoped,
     };
@@ -319,12 +397,32 @@ export function answerAsk(query: string, officer: boolean, context?: string, ski
   };
 }
 
+/**
+ * How long the thinking row stays up. A short reply finishes in a few seconds.
+ * Comparing several documents, or reconciling more than one disagreement, takes about half a minute.
+ */
+export function thinkingMs(reply: { kind: string; layout?: AskLayout; sources?: unknown[]; conflicts?: unknown[] }) {
+  if (reply.kind === "clarify" || reply.kind === "offtopic" || reply.kind === "cannot" || reply.kind === "reply-error") return 2_000;
+  const sources = reply.sources?.length ?? 0;
+  const conflicts = reply.conflicts?.length ?? 0;
+  if (conflicts >= 2 || sources >= 4 || reply.layout === "combined") return 30_000;
+  if (reply.layout === "checklist" || reply.layout === "steps" || sources >= 2 || conflicts >= 1) return 8_000;
+  if (reply.kind === "notfound" || reply.kind === "conflict") return 4_000;
+  return 2_500;
+}
+
 /** Lead line plus every block, for copy and the debug log. */
 export function replyPlain(reply: Pick<AskReply, "text" | "blocks">) {
   return [stripCites(reply.text), ...plainBlocks(reply.blocks)].join("\n");
 }
 
-export const REPORT_REASONS = ["Wrong answer", "Documents disagree", "Wrong or missing source", "Out of date"] as const;
+export const REPORT_REASONS = [
+  "The answer doesn’t match the documents",
+  "The documents disagree with each other",
+  "A source is missing, or the wrong one was used",
+  "The information looks out of date",
+  "Something else is wrong",
+] as const;
 
 export type AskReport = { reasons: string[]; flagged: string[]; note: string };
 
@@ -370,8 +468,12 @@ export function debugMarkdown(
   ].join("\n");
 }
 
+/**
+ * Empty-chat chips. One line of Lato Bold 14px. On a 412px chat the label
+ * has 330px, so keep the prompt to 46 characters or fewer.
+ */
 export const NEXT_PROMPTS = [
-  { label: "LOI work location", prompt: "What must a Letter of Indemnity say about the work location?" },
+  { label: "LOI work location", prompt: "What must the LOI say about the work location?" },
   { label: "Noisy works", prompt: "When are noisy works allowed?" },
   { label: "Hoarding", prompt: "What hoarding do I need for the fit-out?" },
   { label: "Approval time", prompt: "How long do approvals take?" },

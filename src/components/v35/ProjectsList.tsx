@@ -13,6 +13,7 @@ import {
   X,
   Info,
 } from "lucide-react";
+import { SearchSelect } from "@/components/dls/SearchSelect";
 import type { Role } from "@/lib/app-state";
 import type { Unit } from "@/lib/tenancy-data";
 import type { V26Work } from "@/lib/process-v26-works";
@@ -40,7 +41,7 @@ import {
   v35StatusOf,
   v35WorkVisible,
 } from "@/lib/process-v35";
-import { usesV37Cut } from "@/lib/process-v31-preview";
+import { usesV41Cut, usesV37Cut } from "@/lib/process-v31-preview";
 import {
   V37_CHIP_TONE,
   v37ListStatus,
@@ -252,9 +253,11 @@ export function V35ProjectsList({
 }) {
   const location = useLocation();
   const v37 = usesV37Cut(location.pathname);
+  const v41 = usesV41Cut(location.pathname);
   const unitId = unit.id;
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const listParam = params.get("list");
+  const doneParam = v41 ? params.get("done") : null;
   const tabFromUrl: Tab =
     listParam === "archived" || listParam === "past" ? listParam : "ongoing";
   const archiveScope = v37 ? "v37" : unitId;
@@ -409,6 +412,21 @@ export function V35ProjectsList({
       archivedIds.filter((row) => row !== id),
     );
   };
+
+  const [justDoneId, setJustDoneId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!doneParam) return;
+    if (visible.some((item) => item.work.id === doneParam)) setJustDoneId(doneParam);
+    const next = new URLSearchParams(params);
+    next.delete("done");
+    setParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneParam]);
+  useEffect(() => {
+    if (!justDoneId) return;
+    const wait = window.setTimeout(() => setJustDoneId(null), 4000);
+    return () => window.clearTimeout(wait);
+  }, [justDoneId]);
   const remove = (id: string) => {
     dropV31Work(unitId, id);
     deleteV26Work(unitId, id);
@@ -634,6 +652,7 @@ export function V35ProjectsList({
               options={facets.tenants}
               onChange={setTenantFilter}
               v37={v37}
+              search={v41}
             />
           ) : null}
           {showOutletFilter ? (
@@ -643,6 +662,7 @@ export function V35ProjectsList({
               options={facets.outlets}
               onChange={setOutletFilter}
               v37={v37}
+              search={v41}
             />
           ) : null}
           {showUnitFilter ? (
@@ -652,6 +672,7 @@ export function V35ProjectsList({
               options={facets.units}
               onChange={setUnitFilter}
               v37={v37}
+              search={v41}
             />
           ) : null}
           {showContractorFilter ? (
@@ -661,6 +682,7 @@ export function V35ProjectsList({
               options={facets.contractors}
               onChange={setContractorFilter}
               v37={v37}
+              search={v41}
             />
           ) : null}
           {filtersOn ? (
@@ -798,17 +820,17 @@ export function V35ProjectsList({
           <div className={v37 ? "overflow-x-auto" : undefined}>
           <DlsTable>
             <DlsTableHead className={v37 ? "bg-grey-700" : undefined}>
-              <DlsTh className={v37 ? "bg-grey-700 text-sm leading-[18px] tracking-normal" : undefined}>Project</DlsTh>
+              <DlsTh className={v37 ? "bg-grey-700 text-sm leading-[18px] tracking-normal normal-case" : undefined}>Project</DlsTh>
               {v37 ? (
-                <DlsTh className="bg-grey-700 text-sm leading-[18px] tracking-normal">Outlet</DlsTh>
+                <DlsTh className="bg-grey-700 text-sm leading-[18px] tracking-normal normal-case">Outlet</DlsTh>
               ) : null}
               {v37 ? (
-                <DlsTh className="bg-grey-700 text-sm leading-[18px] tracking-normal">Unit</DlsTh>
+                <DlsTh className="bg-grey-700 text-sm leading-[18px] tracking-normal normal-case">Unit</DlsTh>
               ) : null}
-              <DlsTh className={v37 ? "bg-grey-700 text-sm leading-[18px] tracking-normal" : undefined}>Status</DlsTh>
-              <DlsTh className={v37 ? "bg-grey-700 text-sm leading-[18px] tracking-normal" : undefined}>Contractor</DlsTh>
-              <DlsTh className={v37 ? "bg-grey-700 text-sm leading-[18px] tracking-normal" : undefined}>Created</DlsTh>
-              <DlsTh className={cn("text-right", v37 && "bg-grey-700 text-sm leading-[18px] tracking-normal")}>
+              <DlsTh className={v37 ? "bg-grey-700 text-sm leading-[18px] tracking-normal normal-case" : undefined}>Status</DlsTh>
+              <DlsTh className={v37 ? "bg-grey-700 text-sm leading-[18px] tracking-normal normal-case" : undefined}>Contractor</DlsTh>
+              <DlsTh className={v37 ? "bg-grey-700 text-sm leading-[18px] tracking-normal normal-case" : undefined}>Created</DlsTh>
+              <DlsTh className={cn("text-right", v37 && "bg-grey-700 text-sm leading-[18px] tracking-normal normal-case")}>
                 {v37 ? "Actions" : <span className="sr-only">Actions</span>}
               </DlsTh>
             </DlsTableHead>
@@ -824,7 +846,13 @@ export function V35ProjectsList({
                 const contractor = v35ContractorOf(row.work);
                 const ask = pending?.id === row.work.id ? pending.kind : null;
                 return (
-                  <DlsTr key={row.work.id}>
+                  <DlsTr
+                    key={row.work.id}
+                    className={cn(
+                      "transition-colors duration-700",
+                      justDoneId === row.work.id && "bg-success-100 hover:bg-success-100",
+                    )}
+                  >
                     <DlsTd className={v37 ? "text-sm leading-[18px] tablet:text-base tablet:leading-5" : undefined}>
                       <button
                         type="button"
@@ -905,11 +933,13 @@ export function V35ProjectsList({
                         </span>
                       ) : v37 ? (
                         <span className="flex items-center justify-end gap-2">
-                          <DlsTableIconButton
-                            label={`Open ${row.ready.title}`}
-                            src={editIcon}
-                            onClick={() => onOpen(row.work)}
-                          />
+                          {v41 ? null : (
+                            <DlsTableIconButton
+                              label={`Open ${row.ready.title}`}
+                              src={editIcon}
+                              onClick={() => onOpen(row.work)}
+                            />
+                          )}
                           {tab === "archived" ? (
                             <button
                               type="button"
@@ -1006,14 +1036,33 @@ function FilterSelect({
   options,
   onChange,
   v37 = false,
+  search = false,
 }: {
   label: string;
   value: string;
   options: string[];
   onChange: (next: string) => void;
   v37?: boolean;
+  /** v41: type to find an option. There is no officer-to-unit mapping, so every officer filters the full list. */
+  search?: boolean;
 }) {
   const active = value !== "all" && options.includes(value);
+  if (search) {
+    return (
+      <SearchSelect
+        label={label}
+        value={options.includes(value) ? value : "all"}
+        options={[
+          { value: "all", label: "All" },
+          ...options.map((option) => ({ value: option, label: option })),
+        ]}
+        onChange={onChange}
+        active={active}
+        placeholder={`Search ${label.toLowerCase()}`}
+        labelClassName={active ? "font-bold text-purple-700" : "text-grey-700"}
+      />
+    );
+  }
   return (
     <label className={cn("flex items-center gap-2 text-sm leading-[18px]", active ? "font-bold text-purple-700" : "text-grey-700")}>
       {label}

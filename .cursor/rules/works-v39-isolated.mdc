@@ -1,0 +1,10 @@
+# Works v39 is a side cut
+
+This chat / these files are **only** the local v39 preview.
+
+- Preview at `/works-v39`, `/home-v39`, `/process-v39`, and `/settings-v39`.
+- v39 is v38 plus Settings. Tenancy Journey and Projects stay the v38 modules.
+- Settings is on for v39 only. Accounts, staff, units, and requests. No Content Management.
+- Do **not** change what `/works-v38`, `/home-v38`, `/process-v38`, or earlier routes render.
+- Do **not** push `gh-pages` root. When asked to publish, add a **new folder only** (`/v39/`).
+- Do not fold v39 into `/works` unless the user explicitly ships it as the live project page.

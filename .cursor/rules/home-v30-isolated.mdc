@@ -1,0 +1,15 @@
+---
+description: Isolate Home v30 from the live Home, Home v29, and Process v16–v28
+globs: src/pages/DashboardV30.tsx,reviews/sharing/v30-*.md
+alwaysApply: false
+---
+
+# Home v30 is a side cut
+
+This chat / these files are **only** the local Home v30 preview.
+
+- Edit `src/pages/DashboardV30.tsx`. Preview at `/home-v30`.
+- Do **not** change `src/pages/Dashboard.tsx` (`/home`), `src/pages/DashboardV29.tsx` (`/home-v29`), `ProcessV16`–`ProcessV28`, `Works` / `WorksV26`–`WorksV28`, or `/process`.
+- Do **not** push `gh-pages` root (`/` or `/home`). Live Home stays the current dashboard.
+- When asked to publish, add a **new folder only**. Leave `/`, `/process`, `/v16/`–`/v29/` untouched.
+- Do not fold v30 into `/home` unless the user explicitly ships it as the live home.

@@ -55,6 +55,23 @@ function because(step: V40Step) {
   return tags;
 }
 
+function conditions(step: V40Step) {
+  const pairs: [string, string][] = [
+    [step.unitType, step.unitTypeWhy],
+    [step.area, step.areaWhy],
+    [step.workScope, step.workScopeWhy],
+    [step.unitFeature, step.unitFeatureWhy],
+  ];
+  const rows: { label: string; tip: string }[] = [];
+  for (const [name, why] of pairs) {
+    if (!why || /keep to|system-resolved/i.test(why)) continue;
+    const label = name ? `Required for ${name}` : why;
+    if (rows.some((row) => row.label === label)) continue;
+    rows.push({ label, tip: why });
+  }
+  return rows;
+}
+
 function toCard(step: V40Step, role: Role): V26Card {
   const lines = step.description.map((line) => scrub(line, role)).filter(Boolean);
   return {
@@ -66,8 +83,10 @@ function toCard(step: V40Step, role: Role): V26Card {
     sheetSystemLinks: step.systems.filter((system) => role === "officer" || !INTERNAL.test(system.label)),
     sheetDocs: step.documents,
     sheetBecause: because(step),
+    sheetConditions: conditions(step),
     sheetBanner: step.action,
     sheetSla: step.sla,
+    sheetOfficerOnly: /officer only/i.test(step.audience),
     steps: {
       tenant: lines,
       contractor: lines,

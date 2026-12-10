@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Runway Buttons/Icon Full-Rounded. ToTop uses Secondary (Mono) / lg. */
+/** Buttons/Icon Semi-Rounded. B2B icon-only. Type Secondary (Colored), Size lg.
+ *  Solid Base/White so the control stays opaque over scrolling content.
+ *  Border Purple/300, icon Purple/600, hover fill Purple/100 and icon Purple/500.
+ *  Focused is the 4px brand ring at 24%. */
 export function Button({
-  type = "Secondary (Mono)",
+  type = "Secondary (Colored)",
   size = "lg",
   "aria-label": ariaLabel,
   onClick,
   children,
   className,
 }: {
-  type?: "Secondary (Mono)";
+  type?: "Secondary (Colored)";
   size?: "lg";
   "aria-label": string;
   onClick: () => void;
@@ -25,11 +28,11 @@ export function Button({
       data-type={type}
       data-size={size}
       className={cn(
-        "inline-flex aspect-square size-11 shrink-0 items-center justify-center rounded-full",
-        "border border-grey-300 bg-grey-25 text-grey-700",
-        "shadow-[var(--shadow-light-bg)]",
-        "hover:bg-grey-75",
-        "focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]",
+        "inline-flex aspect-square size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)]",
+        "border border-purple-300 bg-white text-purple-600",
+        "hover:bg-purple-100 hover:text-purple-500",
+        "[&_span]:bg-current",
+        "focus-visible:outline-none focus-visible:shadow-[0_0_0_4px_rgba(158,119,237,0.24)]",
         className,
       )}
     >

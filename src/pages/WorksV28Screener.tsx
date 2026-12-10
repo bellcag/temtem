@@ -4,10 +4,11 @@ import checkSolidIcon from "@/assets/figma/check-solid.svg";
 import checkCompleteIcon from "@/assets/figma/check-complete.svg";
 import checkDuotoneIcon from "@/assets/figma/check-duotone.svg";
 import { createPortal } from "react-dom";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { Role } from "@/lib/app-state";
-import { isV34Path, usesV37Cut, usesV35Flow } from "@/lib/process-v31-preview";
+import { cutWorksHref, isV34Path, usesV41Cut, usesV37Cut, usesV35Flow } from "@/lib/process-v31-preview";
 import { SheetFrame } from "@/components/dls/SheetFrame";
+import { DlsTooltipTip } from "@/components/dls/Tooltip";
 import { SampleModalHeader } from "@/components/v34/SampleModalHeader";
 import { SamplePdfViewer } from "@/components/v35/SamplePdfViewer";
 import { ErrorCloud } from "@/components/v35/ErrorCloud";
@@ -16,7 +17,7 @@ import { publicUrl } from "@/lib/public-url";
 import { cn } from "@/lib/utils";
 import type { V26ChecklistDoc, V26Work } from "@/lib/process-v26-works";
 import { v26WorkListTitle } from "@/lib/process-v26-works";
-import { downloadV31PermitZip } from "@/lib/process-v31-works";
+import { downloadV31PermitZip, v31ProjectTitle } from "@/lib/process-v31-works";
 import { v28DocumentRowMeta, v37DocumentScreen } from "@/lib/process-v28-document-row";
 import {
   attachV28Doc,
@@ -121,12 +122,18 @@ export function WorksV28Screener({
   const [attachments, setAttachments] = useState<Record<string, V28Attachment>>(
     {},
   );
-  const [screen, setScreen] = useState<V28ScreenState>({
-    result: "idle",
-    runs: 0,
-  });
+  const [screen, setScreen] = useState<V28ScreenState>(() =>
+    readV28Screen(unit.id, work.id),
+  );
   const [handedOff, setHandedOff] = useState(false);
-  const v37 = usesV37Cut(useLocation().pathname);
+  const pathname = useLocation().pathname;
+  const navigate = useNavigate();
+  const v37 = usesV37Cut(pathname);
+  const v41 = usesV41Cut(pathname);
+  const zipKey = `tempo:v41:zip:${unit.id}:${work.id}`;
+  const [zipTaken, setZipTaken] = useState(
+    () => window.localStorage.getItem(zipKey) === "1",
+  );
   const [savedAt, setSavedAt] = useState(work.createdAt);
 
   useEffect(() => {
@@ -134,6 +141,7 @@ export function WorksV28Screener({
       setAttachments(readV28Attachments(unit.id, work.id));
       setScreen(readV28Screen(unit.id, work.id));
       setHandedOff(readV28Submitted(unit.id, work.id));
+      setZipTaken(window.localStorage.getItem(zipKey) === "1");
       setChecklistSeen(
         window.localStorage.getItem(`tempo:v28:checklist:${unit.id}:${work.id}`) === "1",
       );
@@ -145,7 +153,7 @@ export function WorksV28Screener({
       window.removeEventListener(V28_SCREEN_EVENT, refresh);
       window.removeEventListener("storage", refresh);
     };
-  }, [unit.id, work.id]);
+  }, [unit.id, work.id, zipKey]);
 
   const slots = edition === "v35" ? v35DocumentSlots(docs) : null;
   const requiredRows = docs.filter((row) => row.need === "Required");
@@ -167,16 +175,18 @@ export function WorksV28Screener({
 
   useEffect(() => {
     if (step !== "screen") return;
-    if (screen.result === "pass" || screen.result === "issues") {
+    const stored = readV28Screen(unit.id, work.id);
+    if (stored.result === "pass" || stored.result === "issues") {
       onStep("results");
       return;
     }
     const retrying = screenRetry > screenRetryHandled.current;
-    if (edition === "v35" && screen.result === "error" && !retrying) return;
+    if (edition === "v35" && stored.result === "running" && !retrying) return;
+    if (edition === "v35" && stored.result === "error" && !retrying) return;
     if (retrying) screenRetryHandled.current = screenRetry;
-    writeV28Screen(unit.id, work.id, { ...screen, result: "running" });
+    writeV28Screen(unit.id, work.id, { ...stored, result: "running" });
     const wait = window.setTimeout(() => {
-      const nextRuns = screen.runs;
+      const nextRuns = stored.runs;
       const atts = readV28Attachments(unit.id, work.id);
       const result = v28DecideResult({
         workId: work.id,
@@ -214,6 +224,19 @@ export function WorksV28Screener({
       workTitle: v26WorkListTitle(work),
       files,
     });
+    if (v41) {
+      window.localStorage.setItem(zipKey, "1");
+      setZipTaken(true);
+    }
+  };
+  const v41Passed = v41 && step === "results" && screen.result === "pass";
+  const markDoneHintId = useId();
+  const [doneOpen, setDoneOpen] = useState(false);
+  // Writing "submitted" swaps this page for the project summary, so it waits until the modal closes.
+  const viewPast = () => {
+    writeV28Submitted(unit.id, work.id, true);
+    setDoneOpen(false);
+    navigate(`${cutWorksHref(pathname)}?list=past&done=${encodeURIComponent(work.id)}`);
   };
   const confirmHandoff = () => {
     writeV28Submitted(unit.id, work.id, true);
@@ -299,7 +322,7 @@ export function WorksV28Screener({
         target="_blank"
         rel="noreferrer"
         onClick={() => {
-          writeV28Submitted(unit.id, work.id, true);
+          if (!v41) writeV28Submitted(unit.id, work.id, true);
         }}
         className={cn(PRIMARY, "w-full desktop:w-auto")}
       >
@@ -472,6 +495,7 @@ export function WorksV28Screener({
 
       {step !== "screen" ? (
         <ScreenFooter bleed={edition === "v35"}>
+          {v41Passed ? null : (
           <p className="text-xs leading-4 text-grey-400 desktop:hidden">
             {v37
               ? `Last saved: ${formatSavedAt(savedAt)}`
@@ -483,7 +507,35 @@ export function WorksV28Screener({
                     : "Draft on this work"
                 }`}
           </p>
-          {edition === "v35" && !v37 && step === "results" && screen.result === "pass" ? (
+          )}
+          {v41Passed ? (
+            <div className="flex w-full flex-col gap-2 desktop:flex-row desktop:items-center desktop:justify-end">
+              <div className="w-full desktop:order-3 desktop:w-auto">{nextAction}</div>
+              <button
+                type="button"
+                onClick={() => setDoneOpen(true)}
+                disabled={!zipTaken}
+                aria-describedby={zipTaken ? undefined : markDoneHintId}
+                className={cn(
+                  QUIET,
+                  "w-full desktop:order-2 desktop:w-auto disabled:cursor-default disabled:border-grey-200 disabled:bg-grey-100 disabled:text-grey-400 disabled:hover:bg-grey-100",
+                )}
+              >
+                Mark As Done
+              </button>
+              {zipTaken ? null : (
+                <div className="flex items-center justify-center gap-1 desktop:order-1 desktop:mr-2 desktop:justify-start">
+                  <DlsTooltipTip
+                    label="Why Mark As Done is greyed out"
+                    text="Select Download ZIP in step 2 of Next Steps above. Mark As Done then unlocks."
+                  />
+                  <p id={markDoneHintId} className="text-xs leading-4 text-grey-500">
+                    Download the ZIP to mark this project as done.
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : edition === "v35" && !v37 && step === "results" && screen.result === "pass" ? (
             <div className="flex flex-col gap-2 desktop:flex-row desktop:items-center desktop:justify-end">
               <div className="order-1 w-full desktop:order-2 desktop:w-auto">{nextAction}</div>
               <div className="order-2 flex gap-2 desktop:order-1">
@@ -585,6 +637,13 @@ export function WorksV28Screener({
       ) : null}
 
       {help ? <PackHowItWorks onClose={() => setHelp(false)} /> : null}
+      {doneOpen ? (
+        <MarkedDoneModal
+          title={v31ProjectTitle(work, unit)}
+          onViewPast={viewPast}
+          onUndo={() => setDoneOpen(false)}
+        />
+      ) : null}
       {sample ? (
         <SamplesModal doc={sample} onClose={() => setSample(null)} />
       ) : null}
@@ -1687,6 +1746,43 @@ function V37PassSummary({
         </div>
       </div>
     </div>
+  );
+}
+
+function MarkedDoneModal({
+  title,
+  onViewPast,
+  onUndo,
+}: {
+  title: string;
+  onViewPast: () => void;
+  onUndo: () => void;
+}) {
+  const titleId = useId();
+  return createPortal(
+    <SheetFrame onClose={onViewPast} closeLabel="Close and view past projects" titleId={titleId}>
+      <div className="flex flex-col items-center gap-4 px-6 pt-8 pb-6 text-center tablet:px-8">
+        <img src={checkCompleteIcon} alt="" width={56} height={56} />
+        <div className="flex flex-col gap-2">
+          <h2 id={titleId} className="text-[20px] leading-7 font-bold text-black">
+            Project Marked as Done
+          </h2>
+          <p className="text-sm leading-5 text-grey-600">
+            <span className="font-bold text-black">{title}</span> has moved to Past projects. You can
+            still open it there and download the package.
+          </p>
+        </div>
+        <div className="mt-2 flex w-full flex-col gap-2 tablet:flex-row-reverse">
+          <button type="button" onClick={onViewPast} className={cn(PRIMARY, "w-full tablet:flex-1")}>
+            View Past Projects
+          </button>
+          <button type="button" onClick={onUndo} className={cn(QUIET, "w-full tablet:flex-1")}>
+            Undo
+          </button>
+        </div>
+      </div>
+    </SheetFrame>,
+    document.body,
   );
 }
 

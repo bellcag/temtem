@@ -1,4 +1,5 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useApp, type Role } from "@/lib/app-state";
 import { DEMO_EMAILS } from "@/lib/auth-accounts";
@@ -71,6 +72,12 @@ import {
   isV38Path,
   isV39Path,
   isV40Path,
+  isV41Path,
+  isV42Path,
+  isV43Path,
+  isV44Path,
+  isV45Path,
+  isV46Path,
   usesV31Nav,
   usesV35Flow,
   usesV36Chrome,
@@ -83,11 +90,26 @@ import {
   V39_HOME_HREF,
   V39_SETTINGS_HREF,
   V40_SETTINGS_HREF,
+  V41_HOME_HREF,
+  V41_SETTINGS_HREF,
+  V42_HOME_HREF,
+  V42_SETTINGS_HREF,
+  V43_HOME_HREF,
+  V43_SETTINGS_HREF,
+  V44_CHAT_HREF,
+  V45_CHAT_HREF,
+  V45_HOME_HREF,
+  V45_SETTINGS_HREF,
+  V46_CHAT_HREF,
+  V46_HOME_HREF,
+  V46_SETTINGS_HREF,
   worksV34Href,
 } from "@/lib/process-v31-preview";
-import { v37SignedInLabel } from "@/lib/process-v37";
+import { V37_CHANGED, v37SignedInLabel } from "@/lib/process-v37";
 import { cn } from "@/lib/utils";
 import { V35SidebarUnit } from "@/components/v35/SidebarUnit";
+import { clearV41OfficerUnit } from "@/lib/v41-officer-units";
+import { resetAskLanding, seedAskClarify, seedAskConflict, seedAskConflicts, seedAskDlsStates, seedAskMonths, seedAskNotFound, seedAskOffTopic, seedAskSources } from "@/pages/ChatV42";
 
 import logo from "@/assets/figma-setup/logo.svg";
 import collapseIcon from "@/assets/figma-setup/collapse.svg";
@@ -101,6 +123,7 @@ import projectsIcon from "@/assets/figma-setup/projects.svg";
 import usefulLinksIcon from "@/assets/figma-setup/useful-links.svg";
 import contactsIcon from "@/assets/figma-setup/contacts.svg";
 import chatIcon from "@/assets/figma-setup/chat.svg";
+import messageChatIcon from "@/assets/figma-setup/message-chat.svg";
 import settingsIcon from "@/assets/figma-setup/settings.svg";
 import logoutIcon from "@/assets/figma-setup/logout.svg";
 
@@ -198,6 +221,7 @@ const NAV_V28: NavItem[] = [
 const ICONS: Record<string, string> = {
   home: homeIcon,
   chat: chatIcon,
+  "message-chat": messageChatIcon,
   process: processIcon,
   documents: documentsIcon,
   permit: permitIcon,
@@ -211,6 +235,7 @@ const ICONS: Record<string, string> = {
 const ICON_LEAF: Record<string, { w: number; h: number }> = {
   home: { w: 15.19, h: 16.67 },
   chat: { w: 16.67, h: 16.67 },
+  "message-chat": { w: 16.67, h: 16.67 },
   process: { w: 16.67, h: 16.67 },
   documents: { w: 15, h: 16.67 },
   permit: { w: 15, h: 16.67 },
@@ -285,11 +310,16 @@ function MenuRow({
     "flex w-full items-center rounded-[var(--radius-sm)] px-3 py-1 text-left",
     nested && "pl-8",
     active && (v36 ? "bg-grey-50" : "bg-purple-100"),
-    collapsed && "desktop:justify-center desktop:px-0",
+    collapsed && "desktop:mx-auto desktop:w-11 desktop:justify-center desktop:px-0",
     disabled && "cursor-not-allowed opacity-40",
   );
   const inner = (
-    <span className="flex h-9 flex-1 items-center gap-3">
+    <span
+      className={cn(
+        "flex h-9 flex-1 items-center gap-3",
+        collapsed && "desktop:flex-none desktop:justify-center",
+      )}
+    >
       <Glyph src={ICONS[icon]} box={20} leaf={ICON_LEAF[icon]} />
       <span
         className={cn(
@@ -335,10 +365,16 @@ function V36JourneyGroup({
   item,
   collapsed,
   onNavigate,
+  separateCaret = false,
+  labelsFromItem = false,
 }: {
   item: NavItem;
   collapsed?: boolean;
   onNavigate?: () => void;
+  /** v41: the row is the group. Journey and Projects are the pages under it. */
+  separateCaret?: boolean;
+  /** v45: the parent and each child keep the labels they were given. */
+  labelsFromItem?: boolean;
 }) {
   const location = useLocation();
   const children = item.children ?? [];
@@ -354,6 +390,92 @@ function V36JourneyGroup({
   useEffect(() => {
     if (sectionActive) setOpen(true);
   }, [sectionActive]);
+
+  if (separateCaret) {
+    const pages = labelsFromItem
+      ? children.map((child) => ({
+          to: child.to,
+          label: child.label,
+          active: child.match ? child.match(location.pathname) : location.pathname === child.to,
+        }))
+      : [
+          { to: item.to, label: "Journey", active: parentActive },
+          ...children.map((child) => ({
+            to: child.to,
+            label: child.label,
+            active: activeChild?.to === child.to,
+          })),
+        ];
+    return (
+      <div className="flex flex-col">
+        <button
+          type="button"
+          className={cn(
+            "group flex h-11 w-full items-center rounded-[var(--radius-sm)] px-3 text-left",
+            open || sectionActive ? "bg-grey-50" : "hover:bg-grey-25",
+            collapsed && "desktop:hidden",
+          )}
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span className="flex h-9 min-w-0 flex-1 items-center gap-3">
+            <Glyph src={ICONS[item.icon]} box={20} leaf={ICON_LEAF[item.icon]} />
+            <span
+              className={cn(
+                "min-w-0 flex-1 text-base leading-5",
+                open || sectionActive ? "font-bold text-grey-900" : "text-grey-900",
+              )}
+            >
+              {labelsFromItem ? item.label : "Tenancy"}
+            </span>
+          </span>
+          <Glyph
+            src={open ? caretUp : caretDown}
+            box={20}
+            leaf={open ? { w: 12, h: 7 } : { w: 10, h: 6 }}
+          />
+        </button>
+        <NavLink
+          to={item.to}
+          title={labelsFromItem ? item.label : "Journey"}
+          onClick={onNavigate}
+          className={cn(
+            "hidden h-11 items-center justify-center rounded-[var(--radius-sm)]",
+            collapsed && "desktop:mx-auto desktop:flex desktop:w-11",
+            sectionActive ? "bg-grey-50" : "hover:bg-grey-25",
+          )}
+        >
+          <Glyph src={ICONS[item.icon]} box={20} leaf={ICON_LEAF[item.icon]} />
+        </NavLink>
+        {open ? (
+          <div
+            className={cn(
+              "mt-3 flex items-stretch gap-3 pl-[18px]",
+              collapsed && "desktop:hidden",
+            )}
+          >
+            <span className="w-0.5 shrink-0 self-stretch bg-grey-200" aria-hidden />
+            <div className="flex min-w-0 flex-1 flex-col gap-1 pl-1.5">
+              {pages.map((page) => (
+                <NavLink
+                  key={page.to}
+                  to={page.to}
+                  onClick={onNavigate}
+                  className={cn(
+                    "rounded-[var(--radius-sm)] px-2 py-2 text-sm leading-[18px] text-grey-700",
+                    page.active ? "bg-grey-50 font-bold" : "hover:bg-grey-25",
+                  )}
+                  aria-current={page.active ? "page" : undefined}
+                >
+                  {page.label}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -392,7 +514,11 @@ function V36JourneyGroup({
           )}
           aria-expanded={open}
           aria-label={open ? "Hide projects" : "Show projects"}
-          onClick={() => setOpen((value) => !value)}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen((value) => !value);
+          }}
         >
           <Glyph
             src={open ? caretUp : caretDown}
@@ -500,12 +626,33 @@ export function SideNav({
   const onV38 = isV38Path(location.pathname);
   const onV39 = isV39Path(location.pathname);
   const onV40 = isV40Path(location.pathname);
-  const onSettings = onV39 || onV40;
-  const settingsHref = onV40 ? V40_SETTINGS_HREF : V39_SETTINGS_HREF;
   const v35Chrome = usesV35Flow(location.pathname);
   const cutHome = cutHomeHref(location.pathname);
   const cutProcess = cutProcessHref(location.pathname);
   const cutWorks = cutWorksHref(location.pathname);
+  const onV41 = isV41Path(location.pathname) || cutHome === V41_HOME_HREF;
+  const onV42 = isV42Path(location.pathname) || cutHome === V42_HOME_HREF;
+  const onV43 = isV43Path(location.pathname) || cutHome === V43_HOME_HREF;
+  const onV44 = isV44Path(location.pathname);
+  const onV45 = isV45Path(location.pathname) || cutHome === V45_HOME_HREF;
+  const onV46 = isV46Path(location.pathname) || cutHome === V46_HOME_HREF;
+  const v45Shell = onV45 || onV46;
+  const askNav = onV43 || v45Shell;
+  const onLatest = onV41 || onV42 || onV43 || v45Shell;
+  const onSettings = onV39 || onV40 || onLatest;
+  const settingsHref = onV46
+    ? V46_SETTINGS_HREF
+    : onV45
+    ? V45_SETTINGS_HREF
+    : onV43
+    ? V43_SETTINGS_HREF
+    : onV42
+    ? V42_SETTINGS_HREF
+    : onV41
+    ? V41_SETTINGS_HREF
+    : onV40
+      ? V40_SETTINGS_HREF
+      : V39_SETTINGS_HREF;
   const onHomeV30 = location.pathname.startsWith("/home-v30");
   const onHomeV29 =
     location.pathname.startsWith("/home-v29") ||
@@ -549,6 +696,22 @@ export function SideNav({
             match: (path: string) =>
               path === cutWorks || path.startsWith(`${cutWorks}/`),
           };
+          if (v45Shell) {
+            return [{
+              ...journey,
+              match: (path: string) =>
+                path.startsWith(cutProcess) || path === cutWorks || path.startsWith(`${cutWorks}/`),
+              children: [
+                {
+                  to: cutProcess,
+                  label: "Journey guide",
+                  icon: "process",
+                  match: (path: string) => path.startsWith(cutProcess),
+                },
+                projects,
+              ],
+            }];
+          }
           return [{ ...journey, children: [projects] }];
         }
         return [item];
@@ -583,10 +746,29 @@ export function SideNav({
     icon: "chat",
     match: (path) => path.startsWith("/chat-v29"),
   };
-  const navItems =
+  const chatHref = onV46 ? V46_CHAT_HREF : onV45 ? "/chat-v45" : onV43 ? "/chat-v43" : onV42 ? "/chat-v42" : "/chat-v41";
+  const navItems = (
     homeTo === "/home-v29"
       ? [baseNav[0], chatItem, ...baseNav.slice(1)]
-      : baseNav;
+      : baseNav
+  ).flatMap((item) => {
+    const rows =
+      onLatest && item.label === "Documents"
+        ? [
+            item,
+            {
+              to: chatHref,
+              label: askNav ? "Ask TeMPo AI" : "Chat",
+              icon: askNav ? "message-chat" : "chat",
+              match: (path: string) => path.startsWith(chatHref),
+            },
+          ]
+        : [item];
+    if (!onV43) return rows;
+    return rows.flatMap((row) =>
+      row.children?.length ? [{ ...row, children: undefined }, ...row.children] : [row],
+    );
+  });
 
   const demoUnit = () => {
     if (role === "officer") return effectiveUnit ?? unit;
@@ -621,6 +803,10 @@ export function SideNav({
     setV31Story(story);
     setRoleOpen(false);
     onNavigate?.();
+    const open = (to: string) => {
+      navigate(to);
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent(V37_CHANGED)));
+    };
     if (
       onV34 &&
       workId &&
@@ -628,7 +814,7 @@ export function SideNav({
         story === "scope-mixed" ||
         story === "scope-none")
     ) {
-      navigate(worksV34Href({ work: workId, result: "scope" }));
+      open(worksV34Href({ work: workId, result: "scope" }));
       return;
     }
     if (
@@ -638,18 +824,18 @@ export function SideNav({
         story === "scope-full" ||
         story === "scope-mixed")
     ) {
-      navigate(`${cutWorks}?work=${workId}&tab=answers&result=scope`);
+      open(`${cutWorks}?work=${workId}&tab=answers&result=scope`);
       return;
     }
     if (story === "archive") {
-      navigate(`${cutWorks}?list=archived`);
+      open(`${cutWorks}?list=archived`);
       return;
     }
     if (story === "past") {
-      navigate(`${cutWorks}?list=past`);
+      open(`${cutWorks}?list=past`);
       return;
     }
-    navigate(cutWorks);
+    open(cutWorks);
   };
 
   const applyV28Story = (story: V28WorksStory) => {
@@ -703,9 +889,18 @@ export function SideNav({
 
   return (
     <aside
+      data-figma-component="Navigation Header"
+      data-figma-node="199:12006"
+      data-figma-url="https://www.figma.com/design/3su4ZawztoMfpioxXkgZP8/?node-id=2547-3294"
       className={cn(
         "flex h-full shrink-0 flex-col justify-between border-r border-grey-100 bg-white py-5 pl-3 pr-[13px] transition-[width] duration-200",
-        collapsed ? "w-72 desktop:w-[72px] desktop:px-2" : "w-[288px]",
+        onLatest
+          ? collapsed
+            ? "w-full desktop:w-[72px] desktop:px-2"
+            : "w-full desktop:w-[288px]"
+          : collapsed
+            ? "w-72 desktop:w-[72px] desktop:px-2"
+            : "w-[288px]",
       )}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-8">
@@ -723,6 +918,16 @@ export function SideNav({
               collapsed && "desktop:hidden",
             )}
           />
+          {onLatest && (
+            <button
+              type="button"
+              onClick={onNavigate}
+              className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-sm)] text-black hover:bg-grey-50 desktop:hidden"
+              aria-label="Close menu"
+            >
+              <X className="size-6" aria-hidden />
+            </button>
+          )}
           {onToggleCollapse && (
             <button
               type="button"
@@ -744,7 +949,7 @@ export function SideNav({
           )}
         </div>
 
-        {v35Chrome && !onV36 && !onV37 && !onV38 && !onV39 && !onV40 ? (
+        {v35Chrome && !onV36 && !onV37 && !onV38 && !onV39 && !onV40 && !onLatest ? (
           <V35SidebarUnit collapsed={collapsed} />
         ) : null}
 
@@ -753,13 +958,15 @@ export function SideNav({
             const active = item.match
               ? item.match(location.pathname)
               : location.pathname === item.to;
-            if (item.children?.length && (onV36 || onV37 || onV38 || onV39 || onV40)) {
+            if (item.children?.length && (onV36 || onV37 || onV38 || onV39 || onV40 || (onLatest && !onV43))) {
               return (
                 <V36JourneyGroup
                   key={item.to}
                   item={item}
                   collapsed={collapsed}
                   onNavigate={onNavigate}
+                  separateCaret={onLatest}
+                  labelsFromItem={onV45}
                 />
               );
             }
@@ -828,6 +1035,7 @@ export function SideNav({
             icon="logout"
             onClick={() => {
               signOut();
+              clearV41OfficerUnit();
               navigate("/login");
             }}
           />
@@ -863,6 +1071,157 @@ export function SideNav({
               aria-label="Prototype demo"
               className="absolute bottom-full left-0 z-40 mb-1 max-h-[calc(100vh-8rem)] w-full min-w-[220px] overflow-y-auto rounded-[var(--radius-sm)] border border-grey-200 bg-white py-1 shadow-[var(--shadow-light-bg)]"
             >
+              {onV44 || onV45 || onV46 ? (
+                <>
+                  <li className="px-3 pt-2 pb-1 text-xs leading-4 font-bold tracking-[0.08em] text-grey-400 uppercase">
+                    Key screens
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      role="option"
+                      onClick={() => {
+                        const cut = onV46 ? "v46" as const : onV45 ? "v45" as const : "v44" as const;
+                        resetAskLanding(cut);
+                        setRoleOpen(false);
+                        onNavigate?.();
+                        navigate(cut === "v46" ? V46_CHAT_HREF : cut === "v45" ? V45_CHAT_HREF : V44_CHAT_HREF, { state: { empty: true } });
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                    >
+                      Ask TeMPo AI · first visit
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      role="option"
+                      onClick={() => {
+                        const cut = onV46 ? "v46" as const : onV45 ? "v45" as const : "v44" as const;
+                        seedAskMonths(cut);
+                        setRoleOpen(false);
+                        onNavigate?.();
+                        navigate(cut === "v46" ? V46_CHAT_HREF : cut === "v45" ? V45_CHAT_HREF : V44_CHAT_HREF, { state: { open: "ask-across-months" } });
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                    >
+                      Ask TeMPo AI · across months
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      role="option"
+                      onClick={() => {
+                        const cut = onV46 ? "v46" as const : onV45 ? "v45" as const : "v44" as const;
+                        seedAskOffTopic(cut);
+                        setRoleOpen(false);
+                        onNavigate?.();
+                        navigate(cut === "v46" ? V46_CHAT_HREF : cut === "v45" ? V45_CHAT_HREF : V44_CHAT_HREF, { state: { open: "ask-off-topic" } });
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                    >
+                      Ask TeMPo AI · off-topic
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      role="option"
+                      onClick={() => {
+                        const cut = onV46 ? "v46" as const : onV45 ? "v45" as const : "v44" as const;
+                        seedAskNotFound(cut);
+                        setRoleOpen(false);
+                        onNavigate?.();
+                        navigate(cut === "v46" ? V46_CHAT_HREF : cut === "v45" ? V45_CHAT_HREF : V44_CHAT_HREF, { state: { open: "ask-not-found" } });
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                    >
+                      Ask TeMPo AI · not in the library
+                    </button>
+                  </li>
+                  {onV46 ? (
+                    <>
+                      <li>
+                        <button
+                          type="button"
+                          role="option"
+                          onClick={() => {
+                            seedAskSources("v46");
+                            setRoleOpen(false);
+                            onNavigate?.();
+                            navigate(V46_CHAT_HREF, { state: { open: "ask-sources" } });
+                          }}
+                          className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                        >
+                          Ask TeMPo AI · multiple sources
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          role="option"
+                          onClick={() => {
+                            seedAskClarify("v46");
+                            setRoleOpen(false);
+                            onNavigate?.();
+                            navigate(V46_CHAT_HREF, { state: { open: "ask-clarify" } });
+                          }}
+                          className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                        >
+                          Ask TeMPo AI · clarification
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          role="option"
+                          onClick={() => {
+                            seedAskConflict("v46");
+                            setRoleOpen(false);
+                            onNavigate?.();
+                            navigate(V46_CHAT_HREF, { state: { open: "ask-conflict" } });
+                          }}
+                          className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                        >
+                          Ask TeMPo AI · conflicting sources
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          role="option"
+                          onClick={() => {
+                            seedAskConflicts("v46");
+                            setRoleOpen(false);
+                            onNavigate?.();
+                            navigate(V46_CHAT_HREF, { state: { open: "ask-conflicts" } });
+                          }}
+                          className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                        >
+                          Ask TeMPo AI · several conflicts
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          role="option"
+                          onClick={() => {
+                            seedAskDlsStates("v46");
+                            setRoleOpen(false);
+                            onNavigate?.();
+                            navigate(V46_CHAT_HREF, { state: { open: "ask-dls-states" } });
+                          }}
+                          className="w-full px-3 py-2 text-left text-sm leading-[18px] text-grey-900 hover:bg-grey-50"
+                        >
+                          Ask TeMPo AI · DLS message states
+                        </button>
+                      </li>
+                    </>
+                  ) : null}
+                  <li className="mx-3 my-1 h-px bg-grey-100" aria-hidden />
+                </>
+              ) : null}
               {onV37 || onV38 || onV39 ? (
                 <>
                   <li className="px-3 pb-1 pt-2 text-xs leading-4 font-bold uppercase tracking-[0.08em] text-grey-400">
@@ -1196,7 +1555,7 @@ export function SideNav({
               )}
               {onV31 ? (
                 <>
-                  {onV35 || onV37 || onV38 || onV39 || onV40 ? null : (
+                  {onV35 || onV37 || onV38 || onV39 || onV40 || onLatest ? null : (
                   <>
                   <li className="mx-3 my-1 h-px bg-grey-100" aria-hidden />
                   <li className="px-3 pb-1 pt-1 text-xs leading-4 font-bold uppercase tracking-[0.08em] text-grey-400">
@@ -1308,7 +1667,7 @@ export function SideNav({
                   <li className="px-3 pb-1 pt-1 text-xs leading-4 font-bold uppercase tracking-[0.08em] text-grey-400">
                     Project story
                   </li>
-                  {(onV37 || onV38 || onV39 || onV40
+                  {(onV37 || onV38 || onV39 || onV40 || onLatest
                     ? V37_WORKS_STORIES
                     : v35Chrome
                     ? V35_WORKS_STORIES
@@ -1317,10 +1676,10 @@ export function SideNav({
                       : V31_WORKS_STORIES
                   ).flatMap((story) => {
                     const row =
-                      (onV37 || onV38 || onV39 || onV40) && story.id === "exit"
+                      (onV37 || onV38 || onV39 || onV40 || onLatest) && story.id === "exit"
                         ? { ...story, label: "Outgoing handover" }
                         : story;
-                    return (onV37 || onV38 || onV39 || onV40) && story.id === "busy"
+                    return (onV37 || onV38 || onV39 || onV40 || onLatest) && story.id === "busy"
                       ? [row, { id: "past" as const, label: "Past projects" }]
                       : [row];
                   }).map(

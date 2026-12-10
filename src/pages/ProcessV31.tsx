@@ -8,6 +8,8 @@ import {
 import { createPortal } from "react-dom";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { LmsJourneyNote } from "@/components/v31/LmsJourneyNote";
+import { JourneyStepV50 } from "@/components/v50/JourneyStep";
+import { StageField } from "@/components/v50/StageField";
 import { useApp, type Role } from "@/lib/app-state";
 import { DOCUMENTS, UNITS, type Unit } from "@/lib/tenancy-data";
 import {
@@ -16,6 +18,14 @@ import {
   LS_OUTLET,
 } from "@/lib/process-job-context";
 import { UnitSelection } from "@/components/dls/UnitSelection";
+import {
+  clearV41OfficerUnit,
+  pickV41OfficerUnit,
+  useV41OfficerUnit,
+  v41UnitLabel,
+  V41_OFFICER_UNITS,
+} from "@/lib/v41-officer-units";
+import { SearchSelect } from "@/components/dls/SearchSelect";
 import {
   filterV26Chapters,
   filterV26ChaptersByWho,
@@ -39,9 +49,10 @@ import { Button } from "@/components/Button/Button";
 import {
   V31PhaseCards,
   V31_PHASE_NAME,
+  type SectionMenuRow,
 } from "@/components/v31/PhaseGuide";
 import { PossibleWorks } from "@/components/v31/PossibleWorks";
-import { isV34Path, isV35Path, isV36Path, isV37Path, isV40Path, processV31Href, usesV35Flow, usesV36Chrome, usesV37Cut, usesV38Modules, worksV31Href } from "@/lib/process-v31-preview";
+import { isV34Path, isV35Path, isV36Path, isV37Path, isV47Path, isV48Path, isV49Path, isV50Path, usesV41Cut, processV31Href, usesV35Flow, usesV36Chrome, usesV37Cut, usesV38Modules, usesV40Cut, worksV31Href } from "@/lib/process-v31-preview";
 import { v38JourneyAsks, v38JourneyPhases } from "@/lib/process-v38-guide";
 import { v40JourneyAsks, v40JourneyPhases } from "@/lib/process-v40-guide";
 import { v35FreshSteps } from "@/lib/process-v35-updates";
@@ -258,8 +269,16 @@ function useV26Unit() {
     effectiveUnit,
     isUnscoped,
     setOfficerSelection,
+    setOfficerScope,
   } = useApp();
   const [jobId, setJobId] = useState(CONTRACTOR_JOBS[0].id);
+  const v41OfficerUnit = useV41OfficerUnit();
+  const v41Officer = usesV41Cut(location.pathname) && role === "officer";
+  const pickedUnit = v41Officer ? v41OfficerUnit : null;
+  useEffect(() => {
+    if (!v41Officer) return;
+    setOfficerScope(pickedUnit ? { tenant: null, unit: pickedUnit } : null);
+  }, [v41Officer, pickedUnit, setOfficerScope]);
   const [outletStory, setOutletStory] = useState(readV26OutletStory);
   const tenantUnits = useMemo(
     () => (v37 ? v37UnitsForTenant() : v26UnitsForStory(outletStory)),
@@ -301,18 +320,30 @@ function useV26Unit() {
         CONTRACTOR_JOBS[0].unit
       );
     }
-    if (role === "officer") return effectiveUnit ?? unit;
+    if (role === "officer") return pickedUnit ?? effectiveUnit ?? unit;
     return unit;
-  }, [role, jobId, effectiveUnit, unit]);
+  }, [role, jobId, effectiveUnit, unit, pickedUnit]);
 
   return {
     role,
     ctxUnit,
+    v41Officer,
+    pickedUnitId: pickedUnit?.id ?? null,
     units: role === "tenant" ? tenantUnits : units,
     showOutletPicker:
       role !== "tenant" || v26TenantShowsOutletPicker(outletStory),
     jobId,
-    isUnscoped: role === "officer" && isUnscoped,
+    isUnscoped: v41Officer ? !pickedUnit : role === "officer" && isUnscoped,
+    pickV41Unit: (id: string) => {
+      const hit = V41_OFFICER_UNITS.find((row) => row.id === id);
+      if (hit) {
+        pickV41OfficerUnit(hit);
+        setOfficerScope({ tenant: null, unit: hit });
+      } else {
+        clearV41OfficerUnit();
+        setOfficerScope(null);
+      }
+    },
     pickJob: (id: string) => {
       setJobId(id);
       window.localStorage.setItem(LS_JOB, id);
@@ -333,6 +364,53 @@ function useV26Unit() {
 
 function outletLabel(row: Unit) {
   return `${row.company.replace(/\s+Pte Ltd$/i, "")} · ${row.unitNo}`;
+}
+
+const V41_UNIT_OPTIONS = [
+  { value: "all", label: "All units" },
+  ...V41_OFFICER_UNITS.map((row) => ({
+    value: row.id,
+    label: v41UnitLabel(row),
+    keywords: `${row.terminal} ${row.zone} ${row.tenancyType}`,
+  })),
+];
+
+/** v41 project officer. No officer-to-unit mapping exists, so the field searches every unit. */
+function V41OfficerUnitField({
+  value,
+  unit,
+  onChange,
+}: {
+  value: string | null;
+  unit: Unit | null;
+  onChange: (id: string) => void;
+}) {
+  const chips = unit ? [unit.terminal, unit.zone, unit.tenancyType] : ["All Terminals", "All Zones"];
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-2 desktop:w-[259px] desktop:shrink-0">
+      <SearchSelect
+        label="For"
+        value={value ?? "all"}
+        options={V41_UNIT_OPTIONS}
+        onChange={onChange}
+        matchTrigger
+        searchLabel="Search units"
+        placeholder="Tenant name or unit number"
+        labelClassName="font-bold text-grey-500"
+        triggerClassName="h-9 flex-1 text-sm leading-[18px]"
+      />
+      <div className="flex flex-wrap gap-1 desktop:justify-end">
+        {chips.map((chip) => (
+          <span
+            key={chip}
+            className="inline-flex h-[22px] w-fit shrink-0 items-center rounded-[6px] border border-grey-300 px-2 text-[11px] leading-[14px] font-bold text-grey-700"
+          >
+            {chip}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function UnitPicker({
@@ -953,7 +1031,12 @@ function v40SheetSystems(
 export function ProcessV31Page() {
   const ctx = useV26Unit();
   const location = useLocation();
-  const v40 = isV40Path(location.pathname);
+  const v40 = usesV40Cut(location.pathname);
+  const v41 = usesV41Cut(location.pathname);
+  const v48 = isV48Path(location.pathname);
+  const v50 = isV50Path(location.pathname);
+  const v49 = isV49Path(location.pathname) || v50;
+  const fieldCut = v48 || v49;
   const v38 = usesV38Modules(location.pathname) && !v40;
   const v36 = usesV36Chrome(location.pathname);
   const v34 = isV34Path(location.pathname) || usesV35Flow(location.pathname);
@@ -1103,6 +1186,7 @@ export function ProcessV31Page() {
     if (desktopLayout()) return 32;
     const sticky = document.querySelector<HTMLElement>("[data-v31-sticky]");
     if (!sticky || sticky.offsetParent === null) return 16;
+    if (isV48Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname)) return 16 + sticky.offsetHeight;
     return 56 + sticky.offsetHeight + 12;
   };
 
@@ -1226,6 +1310,25 @@ export function ProcessV31Page() {
     return () => main.removeEventListener("scroll", sync);
   }, [panelChapters, phase.id, setParams]);
 
+  const sectionRows = useMemo((): SectionMenuRow[] | undefined => {
+    if (!isV47Path(location.pathname)) return undefined;
+    return V26_PHASES.flatMap((row, index) => {
+      const chapters = filterV26ChaptersByWho(
+        filterV26Chapters(v26PhaseById(row.id), false),
+        ctx.ctxUnit,
+        ctx.role,
+        whoParam,
+      );
+      return chapters.map((chapter) => ({
+        id: chapter.id,
+        phaseId: row.id,
+        title: chapter.title,
+        support: `Phase ${index + 1} · ${V31_PHASE_NAME[row.id]}`,
+        href: processV31Href({ phase: row.id, chapter: chapter.id }),
+      }));
+    });
+  }, [location.pathname, ctx.ctxUnit, ctx.role, whoParam]);
+
   const phaseSections = (id: V26PhaseId, flush = false) => {
     const row = v26PhaseById(id);
     const chapters = filterV26ChaptersByWho(
@@ -1256,35 +1359,48 @@ export function ProcessV31Page() {
     const main = document.querySelector("main");
     if (!(main instanceof HTMLElement)) return;
     const sync = () => {
-      setShowToTop(main.scrollHeight > main.clientHeight + 48);
+      const pastFold = main.scrollTop > main.clientHeight;
+      setShowToTop(
+        v50 ? pastFold : main.scrollHeight > main.clientHeight + 48,
+      );
     };
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(main);
+    main.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
     return () => {
       ro.disconnect();
+      main.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
     };
-  }, [phase.id, chapter?.id, panelChapters.length]);
+  }, [phase.id, chapter?.id, panelChapters.length, v50]);
 
   const backToTop = () => {
     scrollMainTo(0, true);
   };
 
   return (
-    <div className={cn("process-v31 dls-page dls-grid-12 !pt-5 tablet:!pt-8 desktop:!pb-8", v36 ? "desktop:max-w-[1088px]" : "desktop:max-w-[var(--container-tempo-desktop)]")}>
+    <div className={cn("process-v31 dls-page dls-grid-12 tablet:!pt-8 desktop:!pb-8", v50 ? "!pt-[138px]" : "!pt-5", v50 ? "" : v49 ? "desktop:!max-w-[1184px]" : v36 ? "desktop:max-w-[1088px]" : "desktop:max-w-[var(--container-tempo-desktop)]")}>
       <header className="col-span-full flex min-w-0 flex-col gap-4">
         <div className={cn("flex flex-col gap-3 desktop:flex-row desktop:items-start desktop:justify-between", v36 && "desktop:gap-2")}>
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <h1 className="text-[28px] leading-9 font-bold text-black">
-              Tenancy Journey
-            </h1>
+          <div className={cn("flex min-w-0 flex-1 flex-col", v50 ? "gap-1.5 tablet:gap-2" : "gap-2")}>
+            <div className="flex min-w-0 flex-col gap-1">
+              <h1 className={cn("font-bold text-black", v50 ? "text-[20px] leading-7 tablet:text-[28px] tablet:leading-9" : "text-[28px] leading-9")}>
+                {v50 ? "Tenancy Journey" : v41 ? "Tenancy" : "Tenancy Journey"}
+              </h1>
+            </div>
             <p className="text-sm leading-[18px] text-grey-500">
-              {v28PhaseIntro(ctx.role)}
+              {v50 ? "The steps for this unit." : v41 ? "The journey guide for this unit." : v28PhaseIntro(ctx.role)}
             </p>
           </div>
-          {usesV35Flow(location.pathname) && !v36 ? null : (
+          {ctx.v41Officer ? (
+            <V41OfficerUnitField
+              value={ctx.pickedUnitId}
+              unit={ctx.isUnscoped ? null : ctx.ctxUnit}
+              onChange={ctx.pickV41Unit}
+            />
+          ) : usesV35Flow(location.pathname) && !v36 ? null : (
           <UnitPicker
             role={ctx.role}
             jobId={ctx.jobId}
@@ -1308,24 +1424,32 @@ export function ProcessV31Page() {
           v36 ? "gap-6" : usesV35Flow(location.pathname) ? "gap-3" : "gap-6",
         )}
       >
+        {v50 ? null : (
         <div
           data-v31-sticky
           className={cn(
-            "sticky top-14 z-20 -mx-4 px-4 tablet:hidden",
-            v36 ? "bg-grey-25" : "bg-grey-50",
-            usesV35Flow(location.pathname) ? "py-1" : "py-2",
+            "sticky z-20 tablet:hidden",
+            fieldCut
+              ? "top-4 bg-grey-25 pb-5 -mb-5 shadow-[0_-16px_0_0_var(--color-grey-25)]"
+              : "-mx-4 px-4 top-14",
+            !fieldCut && (v36 ? "bg-grey-25" : "bg-grey-50"),
+            !fieldCut && (usesV35Flow(location.pathname) ? "py-1" : "py-2"),
           )}
         >
           <V31PhaseCards
             currentId={phase.id}
+            chapterId={chapter?.id}
             chapterTitle={chapter?.title}
             compact
             mode="field"
             sectionsFor={(id) => phaseSections(id, true)}
+            sectionRows={sectionRows}
             onPickPhase={pickPhase}
+            onPickSection={pickChapter}
           />
         </div>
-        <div className="hidden tablet:block">
+        )}
+        <div className={cn(v50 ? "fixed top-[68px] right-0 left-0 z-20 bg-grey-25 px-4 pt-2 pb-3 tablet:static tablet:z-auto tablet:bg-transparent tablet:px-0 tablet:pt-0 tablet:pb-0" : "block")}>
           <V31PhaseCards
             currentId={phase.id}
             chapterTitle={chapter?.title}
@@ -1334,9 +1458,26 @@ export function ProcessV31Page() {
             layout="row"
             onPickPhase={pickPhase}
           />
+          {v50 ? (
+            <StageField
+              value={chapter?.id ?? ""}
+              options={phaseGroups.flatMap((group) => {
+                const index = V26_PHASES.findIndex((row) => row.id === group.id);
+                return group.chapters
+                  .filter((section) => section.cards.length > 0)
+                  .map((section) => ({
+                    id: section.id,
+                    title: section.title,
+                    support: `Phase ${index + 1} · ${V31_PHASE_NAME[group.id]}`,
+                    label: `Stage ${stageByChapter.get(section.id) ?? 1}: ${section.title}`,
+                  }));
+              })}
+              onPick={pickChapter}
+            />
+          ) : null}
         </div>
 
-      <div className={cn("flex min-w-0 flex-col pb-28 desktop:pb-24", v36 ? "gap-6" : "gap-3")}>
+      <div className={cn("flex min-w-0 flex-col pb-28 desktop:pb-24", v50 || v36 ? "gap-6" : "gap-3")}>
         {panelChapters.length === 0 ? (
           <p className="text-sm leading-[18px] text-grey-600">
             {whoParam
@@ -1350,7 +1491,7 @@ export function ProcessV31Page() {
             <section
               key={group.id}
               id={`v31-phase-${group.id}`}
-              className={cn("flex min-w-0 scroll-mt-8 flex-col", v36 ? "gap-6" : "gap-3")}
+              className={cn("flex min-w-0 scroll-mt-8 flex-col", v50 || v36 ? "gap-6" : "gap-3")}
             >
               {group.chapters.map((section) => {
               const doorCards = section.cards;
@@ -1380,10 +1521,14 @@ export function ProcessV31Page() {
                 className="scroll-mt-[8rem] tablet:scroll-mt-10"
                 bare
                 well={v36}
+                stageHeader={v49}
+                releaseCard={v50}
                 open={chapterIsOpen(section.id)}
                 onToggle={() => toggleChapter(section.id)}
                 title={
-                  isV37Path(location.pathname) &&
+                  v50
+                    ? `Stage ${stageByChapter.get(section.id) ?? 1}: ${section.title}`
+                    : isV37Path(location.pathname) &&
                   (section.id === "opening-works" ||
                     section.id === "lease-works" ||
                     section.id === "exit-works")
@@ -1391,12 +1536,16 @@ export function ProcessV31Page() {
                     : section.title
                 }
                 mark={
-                  usesV35Flow(location.pathname)
+                  v50
+                    ? undefined
+                    : usesV35Flow(location.pathname)
                     ? `Stage ${stageByChapter.get(section.id) ?? 1}`
                     : undefined
                 }
                 lead={
-                  isV37Path(location.pathname) &&
+                  v50
+                    ? undefined
+                    : isV37Path(location.pathname) &&
                   (section.id === "exit-works" || section.id === "lease-works")
                     ? "The renovation permit is in Projects."
                     : (V31_CHAPTER_LEAD[section.id] ??
@@ -1442,6 +1591,49 @@ export function ProcessV31Page() {
                       : worksSitting
                         ? v33ProcessBecause(card.id)
                         : [];
+                    const stepLines = (resolved.steps?.[ctx.role] ?? []).filter((line) => {
+                      if (!line) return false;
+                      return !v50 || line.trim() !== (card.sheetSla || "").trim();
+                    });
+                    if (v50) {
+                      return (
+                        <StepInset
+                          key={card.id}
+                          id={`v31-card-${card.id}`}
+                          inset
+                          focus={Boolean(focusId)}
+                          className="!rounded-[var(--radius-2xl)] !border-grey-200 !bg-white !p-0 !shadow-none tablet:!p-0"
+                        >
+                          <JourneyStepV50
+                            stepNo={doorCards.findIndex((row) => row.id === card.id) + 1}
+                            title={resolved.title}
+                            lines={stepLines}
+                            people={card.sheetPeople ?? []}
+                            systems={(card.sheetSystemLinks ?? []).map((system) => ({
+                              label: system.label,
+                              href: system.href,
+                            }))}
+                            timing={card.sheetSla || undefined}
+                            conditions={card.sheetConditions}
+                            banner={
+                              resolved.kind === "works-door"
+                                ? {
+                                    title: door.title,
+                                    hint: door.hint,
+                                    label: door.label,
+                                    href: resolved.href,
+                                  }
+                                : undefined
+                            }
+                            ahead={
+                              resolved.kind === "works-door" ? (
+                                <PossibleWorks cardId={resolved.id} unit={ctx.ctxUnit} mark="banner" />
+                              ) : undefined
+                            }
+                          />
+                        </StepInset>
+                      );
+                    }
                     const guide = (
                       <V26GuideCard
                         card={resolved}
@@ -1452,10 +1644,12 @@ export function ProcessV31Page() {
                           doorCards.findIndex((row) => row.id === card.id) + 1
                         }
                         titleBelow={
-                          v34 && becauseTags.length > 0 ? (
+                          !v50 && v34 && becauseTags.length > 0 ? (
                             <BecauseTitleHint tags={becauseTags} />
                           ) : undefined
                         }
+                        conditionChips={v50 ? resolved.sheetConditions : undefined}
+                        timingChip={v50 && card.sheetSla ? card.sheetSla : undefined}
                         updateNotes={
                           isV35Path(location.pathname)
                             ? v35StepUpdates(card.id)
@@ -1474,24 +1668,34 @@ export function ProcessV31Page() {
                         doorTitle={resolved.kind === "works-door" ? door.title : undefined}
                         doorHint={
                           resolved.kind === "works-door"
-                            ? v40 && card.sheetBanner
-                              ? card.sheetBanner
-                              : door.hint
+                            ? v49
+                              ? door.hint
+                              : v40 && card.sheetBanner
+                                ? card.sheetBanner
+                                : door.hint
                             : undefined
                         }
                         doorLabel={resolved.kind === "works-door" ? door.label : undefined}
+                        doorAhead={
+                          v49 && resolved.kind === "works-door" ? (
+                            <PossibleWorks cardId={resolved.id} unit={ctx.ctxUnit} mark="lg" />
+                          ) : undefined
+                        }
                         linkFact={v28LinkedFact}
                         filterSystems={v40 ? v40SheetSystems : v28SystemsNotInFact}
                         timingNote
                         linkResources
                         readerActions
                         stepsAside
-                        metaBeside
+                        readFlow={v49}
+                        metaBeside={v50 || !v49}
                         compact={resolved.kind === "works-door"}
                         footer={
-                          v40 && card.sheetSla ? (
+                          v50
+                            ? null
+                            : v40 && card.sheetSla ? (
                             <p className="text-sm leading-[18px] text-grey-600">{card.sheetSla}</p>
-                          ) : resolved.kind === "works-door" ? (
+                          ) : v49 ? null : resolved.kind === "works-door" ? (
                             <PossibleWorks cardId={resolved.id} unit={ctx.ctxUnit} />
                           ) : null
                         }
@@ -1505,6 +1709,7 @@ export function ProcessV31Page() {
                         focus={Boolean(focusId)}
                         className={cn(
                           v36 ? "border-grey-200" : "border-grey-100",
+                          card.sheetOfficerOnly && "relative",
                           worksSitting
                             ? "overflow-hidden bg-white p-0 shadow-none tablet:!p-0"
                             : "bg-white shadow-none tablet:px-8 tablet:py-6",
@@ -1567,11 +1772,17 @@ export function ProcessV31Page() {
       </div>
       </div>
       {showToTop ? (
-        <div className="fixed right-4 bottom-6 z-30 tablet:right-8 tablet:bottom-8">
-          <Button type="Secondary (Mono)" size="lg" aria-label="Back to top" onClick={backToTop}>
+        <div className={cn("fixed z-30", v50 ? "right-8 bottom-8 tablet:hidden" : "right-4 bottom-6 tablet:right-8 tablet:bottom-8")}>
+          <Button
+            type="Secondary (Colored)"
+            size="lg"
+            aria-label="Back to top"
+            onClick={backToTop}
+            className={v50 ? "rounded-full border-0 bg-white text-purple-600 shadow-[var(--shadow-light-bg)] hover:bg-purple-200 hover:text-purple-600" : undefined}
+          >
             <span
               aria-hidden
-              className="block size-6 bg-grey-700"
+              className="block size-6 bg-current"
               style={{
                 WebkitMaskImage: `url("${arrowTop}")`,
                 maskImage: `url("${arrowTop}")`,

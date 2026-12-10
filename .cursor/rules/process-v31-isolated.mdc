@@ -1,0 +1,14 @@
+---
+description: Isolate Process v31 from live Process and Process v16–v28
+globs: src/pages/ProcessV31.tsx,src/lib/process-v31-preview.ts
+alwaysApply: false
+---
+
+# Process v31 is a side cut
+
+This chat / these files are **only** the local Process v31 preview.
+
+- Edit `src/pages/ProcessV31.tsx` and `src/lib/process-v31-preview.ts`. Preview at `/process-v31`.
+- Do **not** change `ProcessV16`–`ProcessV28`, `/process`, or `/works-v28`.
+- Do **not** push `gh-pages` root. When asked to publish, add a **new folder only**.
+- Do not fold v31 into `/process` unless the user explicitly ships it as the live guide.

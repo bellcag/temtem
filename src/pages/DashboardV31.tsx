@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import caretDown from "@/assets/figma/caret-down.svg";
+import towerIcon from "@/assets/figma/icon-control-tower.svg";
+import sparkleIcon from "@/assets/figma/icon-ai-sparkle.svg";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
@@ -8,7 +10,6 @@ import {
   ArrowUpRight,
   BadgeCheck,
   ChevronDown,
-  ChevronRight,
   ClipboardCheck,
   FileText,
   Flame,
@@ -47,7 +48,16 @@ import {
   isV34Path,
   isV35Path,
   isV36Path,
+  isV44Path,
+  isV45Path,
+  isV46Path,
+  isV47Path,
+  isV48Path,
+  isV49Path,
+  isV50Path,
   usesV37Cut,
+  askChatHref,
+  usesAskCut,
   processV31Href,
   remapV31Href,
   usesV36Chrome,
@@ -57,7 +67,19 @@ import {
 } from "@/lib/process-v31-preview";
 import { V31_PHASE_NAME } from "@/components/v31/PhaseGuide";
 import { V31ProjectCardLink } from "@/components/v31/ProjectCard";
-import { v37SignedInLabel, v37VisibleWorks } from "@/lib/process-v37";
+import { AskContextFields, OPEN_CONTEXT, examplesFor, type AskContext } from "@/pages/ChatV42";
+import { V41_OFFICER_UNITS } from "@/lib/v41-officer-units";
+import {
+  v37SignedInLabel,
+  v37VisibleWorks,
+  v37ListStatus,
+  v37UnitById,
+  V37_CHANGED,
+  V37_CHIP_TONE,
+} from "@/lib/process-v37";
+import { readV31Archived, V31_ARCHIVED_CHANGED } from "@/lib/process-v31-works";
+import { V48_DASH_EVENT, v48DashFrom, v50DashFrom } from "@/lib/dashboard-v48-screens";
+import { V47_DASH_EVENT, readV47DashEmpty } from "@/lib/dashboard-v47-preview";
 import {
   readV26Works,
   seedV26Works,
@@ -80,13 +102,13 @@ import {
   v34OpensPermit,
   v31WaitingChipTone,
 } from "@/lib/process-v31-cue";
-import { v35IsPast, v35StatusOf, v35WorkHref, v35WorkVisible } from "@/lib/process-v35";
+import { v35FormatDate, v35IsPast, v35StatusOf, v35WorkHref, v35WorkVisible } from "@/lib/process-v35";
 import { readV28Submitted } from "@/lib/process-v28-screener";
 import {
   readV28WorksStory,
   V28_WORKS_STORY_CHANGED,
 } from "@/lib/process-v28-seed";
-import { ensureV31WorksStory } from "@/lib/process-v31-seed";
+import { ensureV31WorksStory, syncV48DashProjects } from "@/lib/process-v31-seed";
 import {
   CONTRACTOR_JOBS,
   jobById,
@@ -95,6 +117,7 @@ import {
   writeSavedJobId,
 } from "@/lib/process-job-context";
 import fileIcon from "@/assets/figma/file.svg";
+import externalLinkIcon from "@/assets/figma/external-link.svg";
 import { SearchField } from "@/components/dls/SearchField";
 import { AskChatSheet, type AskChatMessage } from "@/components/v34/AskChatSheet";
 import { V37Conversation, V37HomeComposer } from "@/components/v37/V37Chat";
@@ -103,6 +126,8 @@ import { v35FreshDocIds, v35FreshDocRows } from "@/lib/process-v35-updates";
 import { SearchHitRow } from "@/components/dls/SearchHitRow";
 import permitIcon from "@/assets/figma-setup/permit.svg";
 import projectsIcon from "@/assets/figma-setup/projects.svg";
+import projectsIllustration from "@/assets/figma/illustration-projects.svg";
+import updatesIllustration from "@/assets/figma/illustration-updates.svg";
 import announcementIcon from "@/assets/figma-setup/announcement.svg";
 
 const ASK: Record<Role, { title: string; body: string }> = {
@@ -170,6 +195,119 @@ const ASK_STARTERS = [
   "How do I book the joint site inspection?",
 ];
 
+function V43DashAsk({ entrySeed = "" }: { entrySeed?: string }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [draft, setDraft] = useState("");
+  const [context, setContext] = useState<AskContext>(OPEN_CONTEXT);
+  const unit = context.mode === "unit" && context.unitId !== "all"
+    ? V41_OFFICER_UNITS.find((item) => item.id === context.unitId)
+    : undefined;
+  const examples = examplesFor(
+    unit,
+    context.mode === "attributes"
+      ? {
+          terminal: context.terminal === "all" ? undefined : context.terminal,
+          tenancyType: context.tenancyType === "F&B" || context.tenancyType === "Retail" ? context.tenancyType : undefined,
+        }
+      : undefined,
+  );
+  const [entry, setEntry] = useState(entrySeed);
+  useEffect(() => setEntry(entrySeed), [entrySeed]);
+  const open = (question?: string) => {
+    const text = question?.trim() ?? "";
+    navigate(askChatHref(location.pathname), text ? { state: { question: text, context } } : undefined);
+  };
+  const showAskSub = isV46Path(location.pathname) || isV47Path(location.pathname) || isV48Path(location.pathname) || isV50Path(location.pathname);
+  if (isV44Path(location.pathname) || isV45Path(location.pathname) || showAskSub) {
+    const ready = entry.trim().length > 0;
+    return (
+      <div
+        className="flex w-full flex-col gap-4 overflow-hidden rounded-[var(--radius-md)] p-6 desktop:flex-row desktop:items-center desktop:gap-6"
+        style={{
+          background: "linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%)",
+          border: "1px solid rgba(255,255,255,0.3)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 30px rgba(40,0,90,0.18)",
+          backdropFilter: "blur(16px)",
+          WebkitBackdropFilter: "blur(16px)",
+        }}
+      >
+        <div className="flex items-start gap-2 desktop:shrink-0 desktop:gap-3">
+          <img src={sparkleIcon} alt="" className="size-5 shrink-0 brightness-0 invert" />
+          <span className="flex flex-col gap-1">
+            <span className="text-lg leading-[22px] font-bold text-white">Ask TeMPo AI</span>
+            <span className={cn("text-sm leading-[18px] text-white", showAskSub ? "block" : "hidden desktop:block")}>Get a clear answer, with the document it came from.</span>
+          </span>
+        </div>
+        <SearchField
+          id="dash-ask-entry"
+          label="Ask TeMPo AI"
+          placeholder="Ask about permits, hoarding, fire safety…"
+          value={entry}
+          onChange={(event) => setEntry(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            if (ready) open(entry);
+          }}
+          action={{ label: "Send", disabled: !ready, onClick: () => open(entry) }}
+          className="min-w-0 desktop:flex-1"
+        />
+      </div>
+    );
+  }
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap justify-center gap-2">
+        {examples.map((example) => (
+          <button
+            key={example.label}
+            type="button"
+            onClick={() => open(example.prompt)}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-sm)] border border-grey-100 bg-white px-3 py-2 text-left text-sm leading-[18px] font-bold text-grey-700 hover:border-purple-600 hover:bg-purple-100 hover:text-purple-700"
+          >
+            <img src={sparkleIcon} alt="" className="size-4 shrink-0" />
+            {example.label}
+          </button>
+        ))}
+      </div>
+      <div className="rounded-[var(--radius-md)] border border-grey-100 bg-white p-4 shadow-[var(--shadow-light-bg)]">
+        <div className="flex items-start gap-2">
+          <img src={towerIcon} alt="" className="mt-0.5 size-5 shrink-0" />
+          <label className="sr-only" htmlFor="v43-dash-ask">Ask TeMPo AI</label>
+          <textarea
+            id="v43-dash-ask"
+            rows={2}
+            value={draft}
+            placeholder="Ask about this tenancy"
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                if (draft.trim()) open(draft);
+              }
+            }}
+            className="min-h-10 w-full resize-none bg-transparent text-base leading-5 text-black outline-none placeholder:text-grey-400"
+          />
+        </div>
+        <div className="mt-4 flex flex-wrap items-end justify-end gap-3">
+          <AskContextFields context={context} onChange={setContext} side="bottom" />
+          <button
+            type="button"
+            aria-label="Send"
+            disabled={draft.trim().length === 0}
+            onClick={() => open(draft)}
+            className="ml-auto grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)] bg-purple-600 text-white disabled:bg-grey-100 disabled:text-grey-400"
+          >
+            <ArrowUp className="size-4" aria-hidden />
+          </button>
+        </div>
+      </div>
+      <p className="mt-2 text-center text-xs leading-4 text-grey-500">Answers come from the Document Library.</p>
+    </div>
+  );
+}
+
 function useJourneyEdition(): "v31" | "v33" | "v34" | "v35" {
   const path = useLocation().pathname;
   if (isV35Path(path) || isV36Path(path) || usesV37Cut(path)) return "v35";
@@ -203,6 +341,16 @@ export function DashboardV31Page() {
   const [chat, setChat] = useState<{ seed: string } | null>(null);
   const [chatMessages, setChatMessages] = useState<AskChatMessage[]>([]);
   const [v37Seed, setV37Seed] = useState("");
+  const [dashTick, setDashTick] = useState(0);
+  useEffect(() => {
+    const refresh = () => setDashTick((n) => n + 1);
+    window.addEventListener(V48_DASH_EVENT, refresh);
+    window.addEventListener(V47_DASH_EVENT, refresh);
+    return () => {
+      window.removeEventListener(V48_DASH_EVENT, refresh);
+      window.removeEventListener(V47_DASH_EVENT, refresh);
+    };
+  }, []);
   useEffect(() => {
     const refresh = () => setJobId(readSavedJobId());
     window.addEventListener("storage", refresh);
@@ -387,13 +535,46 @@ export function DashboardV31Page() {
     navigate({ pathname: location.pathname, search: `?${next.toString()}` });
   };
 
-  if (usesV37Cut(location.pathname) && new URLSearchParams(location.search).get("chat") === "1") {
+  const onV48 = isV48Path(location.pathname);
+  const onV50 = isV50Path(location.pathname);
+  const dash = onV48 ? v48DashFrom(location.state) : onV50 ? v50DashFrom(location.state) : null;
+  const freshDocs = v35FreshDocIds().flatMap((id) => updated.filter((doc) => doc.id === id));
+  const withheld = updated.filter((doc) => doc.changelog.startsWith("Not shared"));
+  const v47Empty = isV47Path(location.pathname) ? readV47DashEmpty() : "filled";
+  const recentItems =
+    v47Empty === "documents" || v47Empty === "both" || dash?.id === "no-documents"
+      ? []
+      : dash?.id === "not-shared"
+        ? [...withheld, ...freshDocs.filter((doc) => !doc.changelog.startsWith("Not shared"))]
+        : freshDocs;
+  const dashProjects = onV48 || (onV50 && dash != null);
+  /** The "N New" count on Recently Updated is not in MVP 1, so v47 and later hide it. */
+  const mvp1 = isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname);
+  const updatedCountLabel = mvp1 ? undefined : "New";
+  const v48Ongoing = useV48OngoingWorks(dashProjects, dash?.id ?? "");
+
+  if (usesV37Cut(location.pathname) && !usesAskCut(location.pathname) && new URLSearchParams(location.search).get("chat") === "1") {
     return <V37Conversation seed={v37Seed} name={firstName} />;
   }
+  void dashTick;
+  const dashCompact = dash?.frame === "mobile";
+
+  const askHero = isV44Path(location.pathname) || isV45Path(location.pathname) || isV46Path(location.pathname) || isV47Path(location.pathname) || isV48Path(location.pathname) || isV50Path(location.pathname);
 
   return (
     <div className="dls-page relative flex flex-col !pt-5 tablet:!pt-8">
-      {journeyEdition === "v35" ? (
+      {askHero ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-0 left-1/2 h-[30rem] w-screen -translate-x-1/2 desktop:h-[26rem]"
+          style={{
+            background:
+              "radial-gradient(80% 100% at 100% 0%, rgba(240,140,200,0.45) 0%, rgba(240,140,200,0) 70%), radial-gradient(70% 90% at 0% 70%, rgba(200,165,240,0.55) 0%, rgba(200,165,240,0) 70%), linear-gradient(120deg, #6a35cf 0%, #7d4bdb 50%, #9562d8 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 40%, rgba(0,0,0,0.55) 65%, transparent 100%)",
+            maskImage: "linear-gradient(to bottom, #000 0%, #000 40%, rgba(0,0,0,0.55) 65%, transparent 100%)",
+          }}
+        />
+      ) : journeyEdition === "v35" ? (
         <div
           aria-hidden
           className="pointer-events-none absolute top-0 left-1/2 h-[40rem] w-screen -translate-x-1/2 bg-[linear-gradient(186deg,var(--color-purple-100)_30%,var(--color-purple-200)_100%)]"
@@ -413,13 +594,15 @@ export function DashboardV31Page() {
       <div className="relative z-[1] flex flex-col">
       <header className="flex flex-col gap-3 tablet:flex-row tablet:items-start tablet:justify-between">
         <div className="shrink-0">
-          <h1 className="text-[28px] leading-9 font-bold">
-            <span className="tablet:hidden">Hello, {firstName}</span>
-            <span className="hidden tablet:inline">Hello {firstName}</span>
+          <h1 className={cn("text-[28px] leading-9 font-bold", askHero && "text-white")}>
+            <span className={dashCompact ? undefined : "tablet:hidden"}>Hello, {firstName}</span>
+            <span className={dashCompact ? "hidden" : "hidden tablet:inline"}>Hello {firstName}</span>
           </h1>
-          <p className="mt-1 hidden text-sm leading-[18px] text-grey-500 tablet:block">
-            Showing documents relevant to all units.
-          </p>
+          {askHero ? null : (
+            <p className={cn("mt-1 text-sm leading-[18px]", dashCompact ? "hidden" : "hidden tablet:block", "text-grey-500")}>
+              Showing documents relevant to all units.
+            </p>
+          )}
         </div>
         {journeyEdition === "v35" ? null : (
         <V31UnitField
@@ -436,8 +619,8 @@ export function DashboardV31Page() {
           <div ref={askRef}>
           <DashboardSearch
             embedded
-            title={ASK[role].title}
-            body={ASK[role].body}
+            title={usesAskCut(location.pathname) ? "Ask TeMPo AI" : ASK[role].title}
+            body={usesAskCut(location.pathname) ? "Get answers on permits, renovation rules, and documents." : ASK[role].body}
             suggested="Ask or search"
             shortcuts={[]}
             askSeed={askSeed}
@@ -456,6 +639,7 @@ export function DashboardV31Page() {
               setAskSeed(query);
               setAskOpen(false);
             }}
+            askDraft={dash?.ask ?? ""}
           />
           {askOpen && !asked ? (
             <div className={cn(
@@ -514,26 +698,28 @@ export function DashboardV31Page() {
             />
           ) : null}
           {asked || journeyEdition === "v35" ? null : (
-            <V31ProcessSection />
+            <V31ProcessSection compact={dashCompact} />
           )}
         </HelpBand>
 
       {asked ? null : journeyEdition === "v35" ? (
-        <div className="mt-8 grid items-stretch gap-6 tablet:grid-cols-2">
-          <V31ProcessSection boxed className="tablet:col-span-2" />
+        <div className={cn("mt-8 grid items-stretch gap-6", !dashCompact && "tablet:grid-cols-2")}>
+          <V31ProcessSection boxed compact={dashCompact} className={dashCompact ? undefined : "tablet:col-span-2"} />
           <HomeProjects
-            works={scopedUnit ? openWorks : []}
+            works={v47Empty === "projects" || v47Empty === "both" ? [] : dashProjects ? v48Ongoing : scopedUnit ? openWorks : []}
             unit={scopedUnit ?? unit}
             role={role}
-            className={recentDocs ? undefined : "tablet:col-span-2"}
+            className={recentDocs && !dashCompact ? undefined : dashCompact ? undefined : "tablet:col-span-2"}
+            statusList={dashProjects}
+            focus={dash?.focus}
           />
           {recentDocs ? (
           <DocBlock
             title="Recently Updated"
-            countLabel="New"
+            countLabel={updatedCountLabel}
             icon={<UpdatesGlyph />}
             action={{ to: "/documents", label: "See All" }}
-            items={v35FreshDocIds().flatMap((id) => updated.filter((doc) => doc.id === id))}
+            items={recentItems}
             empty="No guidelines have changed recently."
             change
             stepTag={(id) => {
@@ -544,25 +730,31 @@ export function DashboardV31Page() {
                 ? `Changes ${steps[0]} and ${rest} more`
                 : `Changes ${steps[0]}`;
             }}
+            hideChangeLine={mvp1}
+            libraryMeta={isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname)}
             limit={HOME_GLANCE}
           />
           ) : null}
         </div>
       ) : (
-        <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2">
+        <div className={cn("mt-8 grid items-stretch gap-6", !dashCompact && "md:grid-cols-2")}>
           <HomeProjects
-            works={scopedUnit ? openWorks : []}
+            works={v47Empty === "projects" || v47Empty === "both" ? [] : dashProjects ? v48Ongoing : scopedUnit ? openWorks : []}
             unit={scopedUnit ?? unit}
             role={role}
+            statusList={dashProjects}
+            focus={dash?.focus}
           />
           <DocBlock
             title="Recently Updated"
-            countLabel="New"
+            countLabel={updatedCountLabel}
             icon={<UpdatesGlyph />}
             action={{ to: "/documents", label: "See All" }}
             items={updated}
             empty="No guidelines have changed recently."
             change
+            hideChangeLine={mvp1}
+            libraryMeta={isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname)}
             limit={HOME_GLANCE}
           />
         </div>
@@ -581,6 +773,41 @@ function shortcutsFor(role: Role, showWorksChip: boolean): DashboardSearchHit[] 
     .filter((hit): hit is DashboardSearchHit => Boolean(hit))
     .filter((hit) => showWorksChip || hit.id !== "works-teaser")
     .map((hit) => ({ ...hit, to: remapV31Href(hit.to) }));
+}
+
+/** Same Ongoing tab the Projects module opens: this role, not archived, not past. */
+function useV48OngoingWorks(enabled: boolean, screenId: string): V26Work[] {
+  const { role } = useApp();
+  const [works, setWorks] = useState<V26Work[]>([]);
+  useEffect(() => {
+    if (!enabled) {
+      setWorks([]);
+      return;
+    }
+    const refresh = () => {
+      syncV48DashProjects(role, screenId);
+      const archived = new Set(readV31Archived("v37"));
+      setWorks(
+        v37VisibleWorks(role).filter((work) => {
+          if (archived.has(work.id)) return false;
+          const home = v37UnitById(work.unitId);
+          if (!home) return false;
+          const ready = v28WorkReadiness(work, home, role, "v35");
+          return !v37ListStatus(work, ready, role, home).past;
+        }),
+      );
+    };
+    refresh();
+    window.addEventListener(V37_CHANGED, refresh);
+    window.addEventListener(V31_ARCHIVED_CHANGED, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(V37_CHANGED, refresh);
+      window.removeEventListener(V31_ARCHIVED_CHANGED, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [enabled, role, screenId]);
+  return works;
 }
 
 function useOpenV26Works(unit: Unit | null, role: Role, enabled: boolean): V26Work[] {
@@ -1270,15 +1497,23 @@ function HomeProjects({
   unit,
   role,
   className,
+  focus = null,
+  statusList = false,
 }: {
   works: V26Work[];
   unit: Unit;
   role: Role;
   className?: string;
+  /** Bring a real project with this status into the three rows. The count stays the full list. */
+  focus?: string | null;
+  /** Keep the Ongoing list order so a status key screen can move one project forward. */
+  statusList?: boolean;
 }) {
   const journeyEdition = useJourneyEdition();
   const location = useLocation();
   const worksHref = cutWorksHref(location.pathname);
+  const orderList = isV48Path(location.pathname) || statusList;
+  const moduleStatus = usesV37Cut(location.pathname);
   const workLink =
     journeyEdition === "v35"
       ? (id: string) =>
@@ -1291,36 +1526,55 @@ function HomeProjects({
       : (id: string) => worksV31Href({ work: id });
   const rows = works
     .map((work) => {
-      const ready = v28WorkReadiness(work, unit, role, journeyEdition);
-      const cue = v31ProjectCue(work, ready, role, unit);
+      const home = moduleStatus ? (v37UnitById(work.unitId) ?? unit) : unit;
+      const ready = v28WorkReadiness(work, home, role, journeyEdition);
+      const cue = v31ProjectCue(work, ready, role, home);
       const v35 = v35StatusOf(ready, role);
-      return { work, ready, cue, v35 };
+      return { work, ready, cue, v35, home };
     })
-    .filter((row) =>
-      journeyEdition === "v35"
+    .filter((row) => {
+      if (moduleStatus) return !v37ListStatus(row.work, row.ready, role, row.home).past;
+      return journeyEdition === "v35"
         ? v35WorkVisible(row.work, role) && !v35IsPast(row.ready, role)
-        : !v31IsPast(row.ready),
-    )
+        : !v31IsPast(row.ready);
+    })
     .sort((a, b) => {
+      if (orderList) return 0;
       const rank = v31UrgencyRank(a.ready, a.cue) - v31UrgencyRank(b.ready, b.cue);
       if (rank !== 0) return rank;
       return a.ready.title.localeCompare(b.ready.title);
     });
-  const glance = rows.slice(0, HOME_GLANCE);
+  const ordered =
+    orderList && focus
+      ? [
+          ...rows.filter((row) => v37ListStatus(row.work, row.ready, role, row.home).label === focus),
+          ...rows.filter((row) => v37ListStatus(row.work, row.ready, role, row.home).label !== focus),
+        ]
+      : rows;
+  const glance = ordered.slice(0, HOME_GLANCE);
+  const projectCount = rows.length;
 
   return (
     <section className={cn("flex h-full min-w-0 flex-col overflow-hidden rounded-[8px] border border-grey-100 bg-white", className)}>
       <HomeSectionHeader
         icon={<ProjectsGlyph />}
         title="Projects"
-        count={rows.length > 0 ? rows.length : undefined}
+        count={projectCount > 0 ? projectCount : undefined}
         countLabel="Ongoing"
         action={{ to: worksHref, label: "See All" }}
       />
       {rows.length === 0 ? (
-        <p className="px-5 py-6 text-sm text-grey-400">
-          No project is open on this unit.
-        </p>
+        orderList || isV47Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname) ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-5 py-8 text-center">
+            <img src={projectsIllustration} alt="" width={96} height={96} className="size-24" />
+            <p className="text-lg leading-[22px] font-bold text-black">No project is open</p>
+            <p className="max-w-[280px] text-sm leading-[18px] text-grey-500">No project is open on this unit.</p>
+          </div>
+        ) : (
+          <p className="px-5 py-6 text-sm text-grey-400">
+            No project is open on this unit.
+          </p>
+        )
       ) : (
         <ul
           className={cn(
@@ -1328,12 +1582,16 @@ function HomeProjects({
             glance.length < HOME_GLANCE && "border-b border-grey-75",
           )}
         >
-            {glance.map((row) => (
+            {glance.map((row) => {
+              const listed = moduleStatus ? v37ListStatus(row.work, row.ready, role, row.home) : null;
+              return (
               <li key={row.work.id}>
                 <V31ProjectCardLink
                   title={row.ready.title}
                   action={
-                    journeyEdition === "v35"
+                    listed
+                      ? listed.label
+                      : journeyEdition === "v35"
                       ? row.v35.label
                       : row.cue.action.startsWith("Waiting") &&
                           row.cue.detail &&
@@ -1341,6 +1599,9 @@ function HomeProjects({
                         ? row.cue.detail
                         : row.cue.action
                   }
+                  toneClass={listed ? V37_CHIP_TONE[listed.tone] : undefined}
+                  statusVariant={listed ? "module" : "pill"}
+                  showDot={!listed}
                   tone={
                     journeyEdition === "v35"
                       ? row.v35.tone
@@ -1365,7 +1626,8 @@ function HomeProjects({
                   flush
                 />
               </li>
-            ))}
+              );
+            })}
           </ul>
       )}
     </section>
@@ -1383,6 +1645,7 @@ function DashboardSearch({
   onFocusAsk,
   onOpenChat,
   askSeed = "",
+  askDraft = "",
 }: {
   title: string;
   body: string;
@@ -1394,6 +1657,7 @@ function DashboardSearch({
   /** v34: the bar opens the chat instead of asking in place. */
   onOpenChat?: (seed?: string) => void;
   askSeed?: string;
+  askDraft?: string;
   unit?: {
     value: string;
     options: { value: string; label: string }[];
@@ -1495,7 +1759,9 @@ function DashboardSearch({
             ) : null}
           </div>
         ) : embedded && v35 ? (
-          usesV37Cut(location.pathname) ? (
+          usesAskCut(location.pathname) ? (
+            <V43DashAsk entrySeed={askDraft} />
+          ) : usesV37Cut(location.pathname) ? (
             <V37HomeComposer
               value={query}
               onChange={(next) => {
@@ -1762,6 +2028,8 @@ function DocBlock({
   action,
   limit,
   stepTag,
+  hideChangeLine = false,
+  libraryMeta = false,
 }: {
   title: string;
   countLabel?: string;
@@ -1771,6 +2039,10 @@ function DocBlock({
   change?: boolean;
   /** Tag naming how many journey steps this document change revises. */
   stepTag?: (docId: string) => string | undefined;
+  /** MVP 1 shows the document name only, with no change line under it. */
+  hideChangeLine?: boolean;
+  /** Type and version under the title, as on the library document row. */
+  libraryMeta?: boolean;
   pin?: { title: string; meta: string; onOpen: () => void };
   action?: { to: string; label: string };
   limit?: number;
@@ -1791,7 +2063,15 @@ function DocBlock({
         }
       />
       {items.length === 0 && !pin ? (
-        <p className="px-5 py-6 text-sm text-grey-400">{empty}</p>
+        libraryMeta ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-5 py-8 text-center">
+            <img src={updatesIllustration} alt="" width={96} height={96} className="size-24" />
+            <p className="text-lg leading-[22px] font-bold text-black">No recent updates</p>
+            <p className="max-w-[280px] text-sm leading-[18px] text-grey-500">{empty}</p>
+          </div>
+        ) : (
+          <p className="px-5 py-6 text-sm text-grey-400">{empty}</p>
+        )
       ) : (
         <ul
           className={cn(
@@ -1819,6 +2099,39 @@ function DocBlock({
             if (!change && !lib) return null;
             return (
             <li key={lib?.id ?? doc.id}>
+              {libraryMeta ? (
+                <div className="flex items-start gap-4 p-5 hover:bg-grey-50">
+                  <Link
+                    to={`/documents/${doc.id}`}
+                    className="flex min-w-0 flex-1 items-start gap-4"
+                  >
+                    <img src={fileIcon} alt="" width={24} height={24} className="size-6 shrink-0" />
+                    <span className="flex min-w-0 flex-1 flex-col gap-2">
+                      <span className="block truncate text-base leading-5 font-bold text-black">
+                        {doc.name}
+                      </span>
+                      <span className="flex flex-wrap items-center gap-1 text-xs leading-4 text-grey-600">
+                        <span>{doc.type}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{doc.version}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{v35FormatDate(`${doc.effective}T00:00:00`)}</span>
+                      </span>
+                    </span>
+                  </Link>
+                  {doc.externalUrl ? (
+                    <a
+                      href={doc.externalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${doc.name} in a new tab`}
+                      className="shrink-0"
+                    >
+                      <img src={externalLinkIcon} alt="" width={20} height={20} className="size-5" />
+                    </a>
+                  ) : null}
+                </div>
+              ) : (
               <Link
                 to={`/documents/${lib?.id ?? doc.id}`}
                 className="flex min-h-16 items-center gap-2 px-5 py-3 hover:bg-grey-50"
@@ -1828,13 +2141,16 @@ function DocBlock({
                   <span className="block text-sm leading-[18px] font-bold text-black">
                     {lib?.name ?? doc.name}
                   </span>
-                  <span className="mt-0.5 block overflow-hidden text-sm leading-[18px] text-ellipsis whitespace-nowrap text-grey-600">
-                    {change
-                      ? (stepTag?.(doc.id) ?? V31_UPDATE_LINE[doc.id] ?? doc.changelog)
-                      : `${plainDocType(lib?.type ?? doc.type)} · ${plainTeam(lib?.owner ?? doc.owner)}`}
-                  </span>
+                  {change && hideChangeLine ? null : (
+                    <span className="mt-0.5 block overflow-hidden text-sm leading-[18px] text-ellipsis whitespace-nowrap text-grey-600">
+                      {change
+                        ? (stepTag?.(doc.id) ?? V31_UPDATE_LINE[doc.id] ?? doc.changelog)
+                        : `${plainDocType(lib?.type ?? doc.type)} · ${plainTeam(lib?.owner ?? doc.owner)}`}
+                    </span>
+                  )}
                 </span>
               </Link>
+              )}
             </li>
             );
           })}

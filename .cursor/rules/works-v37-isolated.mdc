@@ -1,0 +1,9 @@
+# Works v37 is a side cut
+
+This chat / these files are **only** the local v37 preview.
+
+- Preview at `/works-v37`, `/home-v37`, and `/process-v37`.
+- v37 uses the v36 chrome and the v35 project flow. Shared files may grow a v37 branch; the v36 branch stays the current behaviour.
+- Do **not** change what `/works-v36`, `/home-v36`, `/process-v36`, or earlier routes render.
+- Do **not** push `gh-pages` root. When asked to publish, add a **new folder only** (`/v37/`).
+- Do not fold v37 into `/works` unless the user explicitly ships it as the live project page.

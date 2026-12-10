@@ -1,0 +1,20 @@
+---
+description: When a Figma component the prototype uses has changed, update the current cut in the same pass
+alwaysApply: true
+---
+
+# A Figma component change updates the prototype
+
+A node id or a checklist row is the last place someone looked. It is not the design.
+
+When you build, show, or refresh a screen that uses a Figma component:
+
+1. Open the component set, not only the pinned variant. Read every variant: what is visible, which controls are on, and the colours of text, icons, and fills.
+2. Open the instance on the current key screen. A swapped row or a new sub-item there is part of the design, even when the older shell component still shows the old label.
+3. Diff that against the React component. If they differ, update the current cut in the same pass. Do not leave the old control because a skill still names it.
+4. Measure padding and gap the same way, on the instance, before the cut is updated. For every divider, record the pixels from its edge to the next text. Add the parent `itemSpacing` and the child `paddingTop` (or `paddingBottom`). Both count. `pt-0` is wrong when those two numbers add up to something else.
+5. Then replace the pinned id and the checklist row, so the next pass cannot restore the old component.
+
+The side nav is the case this rule exists for. `_Components/Navigation` `73:1219` still says “Process”. The Tenancy Journey row on the key screen is `_Menu tabs`, with a caret and a Level-2 Projects item. Build that row. Do not copy the old shell.
+
+The Steps and Permits modal is the spacing case. On `TenancyJourney/WhatsAheadPermits/Desktop` the tab rule and “Every renovation is filed…” are 32px apart: the content frame’s gap is 16, and `_Components/TenancyJourney/AheadList` adds `paddingTop` 16. The same 32px is on the mobile sheet. Shipping `pt-0` on that panel fails this rule.

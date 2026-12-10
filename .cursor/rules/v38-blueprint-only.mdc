@@ -1,0 +1,14 @@
+---
+description: v38 project pages render blueprint rows only
+globs: src/**/*.{ts,tsx}
+alwaysApply: true
+---
+
+# A v38 project renders the blueprint only
+
+v38 project pages (`/works-v38`, and the published cut where `VITE_TEMPO_CUT` is `v38`) render blueprint rows only.
+
+- Never copy `TENANT_PROCESS_STEPS` or `tenancy-data` `PHASES` into a v38 project. That includes `before-pack`, `before-opening`, `later`, and catalogue permits.
+- A one-id skip list is a bug. `v33ProjectOutcome` returns no catalogue steps and no catalogue permits when `isV38Path` is true.
+- A title that is not a blueprint step must not render. High-Level Design Review, Set Up WebEpic Account, Check Change of Use with URA, Confirm Fire Safety Submission Route, and Joint Site Inspection are catalogue steps.
+- v37 and older cuts keep the catalogue merge.

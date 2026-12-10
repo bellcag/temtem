@@ -1,9 +1,30 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, FileText, X } from "lucide-react";
+import knowledge from "@/lib/ask-next-knowledge.json" with { type: "json" };
 import { DOCUMENTS, type DocItem } from "@/lib/tenancy-data";
 import { useApp } from "@/lib/app-state";
 import { publicUrl } from "@/lib/public-url";
+
+type GuideRow = { document: string; docType: string; text: string };
+
+const GUIDE_ROWS = [...(knowledge.faq as GuideRow[]), ...(knowledge.ptw as GuideRow[])];
+
+/** The cited line sits inside its section. The rest of that document stays on the page unmarked. */
+function guideAround(passage: string) {
+  const hit = GUIDE_ROWS.findIndex((row) => row.text === passage);
+  if (hit < 0) return null;
+  const document = GUIDE_ROWS[hit].document;
+  const rows = GUIDE_ROWS.filter((row) => row.document === document);
+  const sections: { title: string; lines: { text: string; marked: boolean }[] }[] = [];
+  for (const row of rows) {
+    const marked = row.text === passage;
+    const last = sections[sections.length - 1];
+    if (last?.title === row.docType) last.lines.push({ text: row.text, marked });
+    else sections.push({ title: row.docType, lines: [{ text: row.text, marked }] });
+  }
+  return { document, sections };
+}
 
 function pdfSrcFor(doc: DocItem) {
   // Prototype PDFs live in /public/docs/{id}.pdf
@@ -14,18 +35,27 @@ export function DocumentPreviewDrawer({
   docId,
   citation,
   onClose,
+  pdfOnly = false,
 }: {
   docId: string | null;
   citation?: { page: string; clause: string; passage: string } | null;
   onClose: () => void;
+  /** Chat preview: one action, the file in a new tab. The header X and the backdrop close the drawer. */
+  pdfOnly?: boolean;
 }) {
   const { trackDoc } = useApp();
   const doc = docId ? DOCUMENTS.find((d) => d.id === docId) : undefined;
+  const marked = useRef<HTMLElement>(null);
+  const guide = citation ? guideAround(citation.passage) : null;
 
   useEffect(() => {
     if (!docId) return;
     trackDoc(docId);
   }, [docId, trackDoc]);
+
+  useEffect(() => {
+    marked.current?.scrollIntoView({ block: "center" });
+  }, [docId, citation?.passage]);
 
   useEffect(() => {
     if (!docId) return;
@@ -93,12 +123,33 @@ export function DocumentPreviewDrawer({
           {doc && citation ? (
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               <article className="mx-auto flex min-h-full max-w-[640px] flex-col bg-white px-8 py-10 text-black shadow-[0_1px_2px_0_#1212120d]">
-                <p className="text-xs leading-4 text-grey-500">{doc.name}</p>
-                <h3 className="mt-6 text-base leading-5 font-bold">{citation.page}</h3>
-                <p className="mt-4 text-sm leading-5 font-bold">{citation.clause}</p>
-                <p className="mt-2 text-sm leading-6">
-                  <mark className="bg-purple-100 px-0.5 text-black">{citation.passage}</mark>
-                </p>
+                <p className="text-xs leading-4 text-grey-500">{guide?.document ?? doc.name}</p>
+                {guide ? (
+                  guide.sections.map((section) => (
+                    <section key={section.title} className="mt-6">
+                      <h3 className="text-base leading-5 font-bold">{section.title}</h3>
+                      <div className="mt-3 flex flex-col gap-3">
+                        {section.lines.map((line) => (
+                          <p key={line.text} className="text-sm leading-6 text-black">
+                            {line.marked ? (
+                              <mark ref={marked} className="bg-purple-200 px-0.5 text-black">{line.text}</mark>
+                            ) : (
+                              line.text
+                            )}
+                          </p>
+                        ))}
+                      </div>
+                    </section>
+                  ))
+                ) : (
+                  <>
+                    <h3 className="mt-6 text-base leading-5 font-bold">{citation.page}</h3>
+                    <p className="mt-4 text-sm leading-5 font-bold">{citation.clause}</p>
+                    <p className="mt-2 text-sm leading-6">
+                      <mark ref={marked} className="bg-purple-200 px-0.5 text-black">{citation.passage}</mark>
+                    </p>
+                  </>
+                )}
               </article>
             </div>
           ) : doc && pdfSrc ? (
@@ -121,6 +172,17 @@ export function DocumentPreviewDrawer({
               <p className="line-clamp-2 text-xs leading-relaxed text-grey-500">
                 {doc.changelog}
               </p>
+              {pdfOnly ? (
+                <a
+                  href={pdfSrcFor(doc)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-purple-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-purple-700"
+                >
+                  Open PDF
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              ) : (
               <div className="flex flex-col gap-2 tablet:flex-row">
                 <Link
                   to={`/documents/${doc.id}`}
@@ -140,8 +202,10 @@ export function DocumentPreviewDrawer({
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
+              )}
             </>
           )}
+          {pdfOnly ? null : (
           <button
             type="button"
             onClick={onClose}
@@ -149,6 +213,7 @@ export function DocumentPreviewDrawer({
           >
             Close
           </button>
+          )}
         </footer>
       </aside>
     </div>

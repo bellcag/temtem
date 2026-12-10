@@ -1,23 +1,28 @@
-import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { Fragment, cloneElement, isValidElement, type ButtonHTMLAttributes, type ReactElement, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, ArrowRight, ArrowUp, Check, Copy, Download, FileSearch, FileText, Flag, History, MessageSquare, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Pencil, Plus, RefreshCw, Square, SquarePen, Trash2, X } from "lucide-react";
 import { FilterChip } from "@/components/dls/Chip";
+import { DlsTable, DlsTableBody, DlsTableHead, DlsTd, DlsTh, DlsTr } from "@/components/dls/Table";
 import { DlsTooltip } from "@/components/dls/Tooltip";
 import { SearchField } from "@/components/dls/SearchField";
 import { SearchSelect } from "@/components/dls/SearchSelect";
 import { useApp } from "@/lib/app-state";
 import { DOCUMENTS, type DocItem, type Unit } from "@/lib/tenancy-data";
 import { cn } from "@/lib/utils";
-import { isV43Path, isV44Path, isV45Path, isV46Path, isV47Path } from "@/lib/process-v31-preview";
-import { answerAsk, clarifyStep, debugMarkdown, ESCALATE, NEXT_PROMPTS, replyPlain, REPORT_REASONS, shortDocument, stripCites, type AskBlock, type AskClarify, type AskLayout, type AskReply, type AskReport } from "@/lib/ask-next";
-import { JourneyDialog } from "@/components/dls/SheetFrame";
+import { cutWorksHref, isV43Path, isV44Path, isV45Path, isV46Path, isV47Path, isV48Path, isV49Path, isV50Path } from "@/lib/process-v31-preview";
+import { answerAsk, clarifyStep, clarifySteps, ESCALATE, ESCALATE_SOURCED, NEXT_PROMPTS, TOPICS_LEAD, TOPICS_NEXT, NOT_FOUND_NEXT, replyPlain, REPORT_REASONS, shortDocument, stripCites, thinkingMs, type AskBlock, type AskClarify, type AskLayout, type AskReply, type AskReport } from "@/lib/ask-next";
+import { DlsCheckboxModal, MODAL_BUTTON, ModalActions, TempoModal } from "@/components/dls/SheetFrame";
 import { Banner } from "@/components/dls/Banner";
 import { V41_OFFICER_UNITS, v41UnitLabel } from "@/lib/v41-officer-units";
 import chatIllustration from "@/assets/figma/illustration-chat.svg";
 import searchIllustration from "@/assets/figma/illustration-search.svg";
 import sourcesIllustration from "@/assets/figma/illustration-sources.svg";
+import searchIcon from "@/assets/figma/search.svg";
 import towerIcon from "@/assets/figma/icon-control-tower.svg";
 import sparkleIcon from "@/assets/figma/icon-ai-sparkle.svg";
+import thinkingSparkles from "@/assets/figma/ce-sparkles.svg";
+import thinkingCaretDown from "@/assets/figma/ce-caret-down.svg";
+import thinkingCaretRight from "@/assets/figma/ce-caret-right.svg";
+import thinkingDot from "@/assets/figma/ce-hollow-dot.svg";
 function SidebarToggleIcon({ className, flip = false }: { className?: string; flip?: boolean }) {
   return (
     <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden className={cn("size-5 shrink-0", flip && "-scale-x-100", className)}>
@@ -25,9 +30,44 @@ function SidebarToggleIcon({ className, flip = false }: { className?: string; fl
     </svg>
   );
 }
+
+function NavPlusIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden className={cn("size-5 shrink-0", className)}>
+      <path fill="currentColor" d="M10.75 4.25a.75.75 0 0 0-1.5 0V9.5H4.25a.75.75 0 0 0 0 1.5H9.25v5.25a.75.75 0 0 0 1.5 0V11h5a.75.75 0 0 0 0-1.5h-5V4.25Z" />
+    </svg>
+  );
+}
+
+function NavFolderIcon({ className }: { className?: string }) {
+  return <img src={singleFolderIcon} alt="" className={cn("size-5 shrink-0", className)} />;
+}
 import closeIcon from "@/assets/figma/close.svg";
-import { ActionButton, ActionButtonIcon, IconFullRoundedButton } from "@/components/dls/ActionButton";
+import { ActionButton, ActionButtonIcon, IconFullRoundedButton, IconSemiMonoButton, IconSemiPrimaryButton } from "@/components/dls/ActionButton";
+import { DlsCheckbox } from "@/components/dls/Checkbox";
+import plus16Icon from "@/assets/figma/plus-16.svg";
+import { TempoLogo } from "@/components/TempoLogo";
 import editIcon from "@/assets/figma/edit.svg";
+import refreshRestartIcon from "@/assets/figma/refresh-restart.svg";
+import actionCopyIcon from "@/assets/figma/action-copy.svg";
+import actionVolumeIcon from "@/assets/figma/action-volume.svg";
+import actionRefreshIcon from "@/assets/figma/action-refresh.svg";
+import arrowTopIcon from "@/assets/figma/arrow-top-icon.svg";
+import stopActionIcon from "@/assets/figma/stop-action.svg";
+import tickIcon from "@/assets/figma/tick-icon.svg";
+import closeGlyph from "@/assets/figma/close-icon.svg";
+import historyIcon from "@/assets/figma/history.svg";
+import fileOutlineIcon from "@/assets/figma/file-outline.svg";
+import singleFolderIcon from "@/assets/figma/single-folder.svg";
+import fileSearchIcon from "@/assets/figma/file-search.svg";
+import sidebarToggleGlyph from "@/assets/figma/sidebar-toggle-icon.svg";
+import exclamationAlertIcon from "@/assets/figma/exclamation-alert.svg";
+import deleteBinIcon from "@/assets/figma/delete-bin.svg";
+import flagIcon from "@/assets/figma/flag-icon.svg";
+import thumbsUpOutline from "@/assets/figma/thumbs-up-outline.svg";
+import thumbsUpSolid from "@/assets/figma/thumbs-up-solid.svg";
+import thumbsDownOutline from "@/assets/figma/thumbs-down-outline.svg";
+import thumbsDownSolid from "@/assets/figma/thumbs-down-solid.svg";
 import { RowMenu } from "@/components/dls/RowMenu";
 import { DocumentPreviewDrawer } from "@/components/DocumentPreviewDrawer";
 import { PROJECT_OFFICER } from "@/lib/portal-contacts";
@@ -48,10 +88,18 @@ const V46_LIST_KEY = "tempo:v46-chat-list";
 const V47_THREADS_KEY = "tempo:v47-chats";
 const V47_INSPECTOR_KEY = "tempo:v47-search-inspector";
 const V47_LIST_KEY = "tempo:v47-chat-list";
+const V48_THREADS_KEY = "tempo:v48-chats";
+const V48_INSPECTOR_KEY = "tempo:v48-search-inspector";
+const V48_LIST_KEY = "tempo:v48-chat-list";
+const V50_THREADS_KEY = "tempo:v50-chats";
+const V50_INSPECTOR_KEY = "tempo:v50-search-inspector";
+const V50_LIST_KEY = "tempo:v50-chat-list";
 
-type AskCut = "v44" | "v45" | "v46" | "v47";
+type AskCut = "v44" | "v45" | "v46" | "v47" | "v48" | "v49" | "v50";
 
 function threadKeys(cut: AskCut) {
+  if (cut === "v50") return { threads: V50_THREADS_KEY, list: V50_LIST_KEY, inspector: V50_INSPECTOR_KEY };
+  if (cut === "v48" || cut === "v49") return { threads: V48_THREADS_KEY, list: V48_LIST_KEY, inspector: V48_INSPECTOR_KEY };
   if (cut === "v47") return { threads: V47_THREADS_KEY, list: V47_LIST_KEY, inspector: V47_INSPECTOR_KEY };
   if (cut === "v46") return { threads: V46_THREADS_KEY, list: V46_LIST_KEY, inspector: V46_INSPECTOR_KEY };
   if (cut === "v45") return { threads: V45_THREADS_KEY, list: V45_LIST_KEY, inspector: V45_INSPECTOR_KEY };
@@ -59,7 +107,7 @@ function threadKeys(cut: AskCut) {
 }
 
 function nextCut(cut: AskCut) {
-  return cut === "v46" || cut === "v47";
+  return cut === "v46" || cut === "v47" || cut === "v48" || cut === "v49" || cut === "v50";
 }
 const ESCALATION = { name: "Gary Ong", email: "gary.ong@cag.com.sg" };
 
@@ -118,7 +166,7 @@ export function seedAskOffTopic(cut: AskCut) {
 
 /** An on-topic question the Document Library has no answer for: escalates to the Project Officer. */
 export function seedAskNotFound(cut: AskCut) {
-  const question = cut === "v46" || cut === "v47"
+  const question = nextCut(cut)
     ? "Is there overnight parking near our shop?"
     : "Where can our contractor park overnight during the night works?";
   seedOneQuestion(cut, "ask-not-found", question);
@@ -130,6 +178,16 @@ export function seedAskClarify(cut: AskCut) {
 
 export function seedAskConflict(cut: AskCut) {
   seedOneQuestion(cut, "ask-conflict", "How long do approvals take?");
+}
+
+/** One answer that cites the FAQ and the permit documents behind the checklist. */
+export function seedAskSources(cut: AskCut) {
+  seedOneQuestion(cut, "ask-sources", "What do I submit for design and works-permit approval?");
+}
+
+/** One answer with a separate disagreement in each of several documents. */
+export function seedAskConflicts(cut: AskCut) {
+  seedOneQuestion(cut, "ask-conflicts", "How long do approvals take, are as-built drawings required, and how much notice is needed for loading-bay access?");
 }
 
 export const ASK_DLS_STATES_ID = "ask-dls-states";
@@ -150,16 +208,6 @@ export function seedAskDlsStates(cut: AskCut) {
     { id: "dls-a-default", role: "assistant", ...reply, at: yAt, demoLabel: "AI · Default" },
     { id: "dls-u-hover", role: "user", text: "When are noisy works allowed?", at: tAt, userState: "hover", demoLabel: "User · Hover" },
     { id: "dls-u-error", role: "user", text: "Do hot works need a permit?", at: tAt, userState: "error", demoLabel: "User · Error" },
-    { id: "dls-u-edit", role: "user", text: "What hoarding do I need at T3?", at: tAt, userState: "edit", demoLabel: "User · Edit" },
-    {
-      id: "dls-u-edited",
-      role: "user",
-      text: "Who should I contact for QSM at T3?",
-      at: tAt,
-      userState: "hover-edited",
-      editedLabel: "Edited 2 mins ago",
-      demoLabel: "User · Hover · Edited",
-    },
     {
       id: "dls-a-cut",
       role: "assistant",
@@ -206,7 +254,7 @@ export function seedAskDlsStates(cut: AskCut) {
 
 function seedOneQuestion(cut: AskCut, id: string, text: string) {
   const at = new Date().toISOString();
-  const messages = monthsVisit(text, at, undefined, cut, id === "ask-conflict");
+  const messages = monthsVisit(text, at, undefined, cut, id === "ask-conflict" || id === "ask-conflicts");
   const thread: Thread = {
     id,
     title: threadTitle(text),
@@ -229,7 +277,7 @@ function seedOneQuestion(cut: AskCut, id: string, text: string) {
 /** Clears saved chats so the page shows the first-visit empty state. */
 export function resetAskLanding(cut: AskCut) {
   const keys = threadKeys(cut);
-  if (cut === "v45" || cut === "v46" || cut === "v47") {
+  if (cut !== "v44") {
     localStorage.removeItem(keys.threads);
     localStorage.removeItem(keys.list);
     localStorage.removeItem(keys.inspector);
@@ -264,6 +312,8 @@ export function examplesFor(unit?: Unit, scope?: { terminal?: string; tenancyTyp
   return rows;
 }
 
+type ReportedReply = Pick<AskReply, "text" | "kind" | "sources" | "contextLabel" | "contextTitle" | "blocks" | "layout">;
+
 type Source = {
   id: string;
   name: string;
@@ -287,40 +337,40 @@ type Message = {
   layout?: AskLayout;
   blocks?: AskBlock[];
   followUps?: string[];
+  conflicts?: { label: string; detail: string; sources: Source[] }[];
+  topics?: string[];
   userState?: "default" | "hover" | "error" | "edit" | "hover-edited";
   editedLabel?: string;
   demoLabel?: string;
+  feedback?: {
+    vote?: "up" | "down";
+    reason?: string;
+    note?: string;
+    up?: { reason?: string; note?: string };
+    down?: { reason?: string; note?: string };
+  };
+  /** Officer flag on this reply. Sources name which citations were flagged. */
+  flagged?: boolean;
+  flaggedSources?: string[];
+  /** Clarification picks, shown back as the user's own message. */
+  choices?: { question: string; answer: string }[];
+  /** Whole seconds the reply was prepared, kept when the wait passed 3 seconds. */
+  thoughtSeconds?: number;
+  /** Stages that actually ran. A short wait does not list all four. */
+  thoughtSteps?: string[];
 };
 
 function UserMessageBubble({
   message,
   onRetry,
-  onSave,
 }: {
   message: Message;
   onRetry: () => void;
-  onSave: (text: string) => void;
 }) {
   const state = message.userState ?? "default";
-  const pinned = state === "hover" || state === "hover-edited" || state === "edit" || state === "error";
+  const pinned = state === "hover" || state === "hover-edited" || state === "error";
   const [hover, setHover] = useState(state === "hover" || state === "hover-edited");
-  const [editing, setEditing] = useState(state === "edit");
-  const [editDraft, setEditDraft] = useState(message.text);
-  const editField = useRef<HTMLTextAreaElement>(null);
-  const showActions = !editing && state !== "error" && (pinned ? state === "hover" || state === "hover-edited" : hover);
-
-  useEffect(() => {
-    setEditing(state === "edit");
-    setEditDraft(message.text);
-    if (state === "hover" || state === "hover-edited") setHover(true);
-  }, [state, message.text]);
-
-  useEffect(() => {
-    const field = editField.current;
-    if (!editing || !field) return;
-    field.style.height = "0px";
-    field.style.height = `${Math.max(field.scrollHeight, 38)}px`;
-  }, [editing, editDraft]);
+  const showActions = state !== "error" && (pinned ? state === "hover" || state === "hover-edited" : hover);
 
   return (
     <div
@@ -332,83 +382,56 @@ function UserMessageBubble({
         if (!pinned) setHover(false);
       }}
       onClick={() => {
-        if (!pinned && !editing) setHover(true);
+        if (!pinned) setHover(true);
       }}
     >
       {message.demoLabel ? (
         <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-grey-400">{message.demoLabel}</p>
       ) : null}
       <div className="flex min-w-0 flex-col gap-2 rounded-[var(--radius-md)] bg-purple-100 p-4">
-          {editing ? (
-            <>
-              <textarea
-                ref={editField}
-                rows={1}
-                aria-label="Edit message"
-                className="box-border w-full min-h-[38px] resize-none overflow-hidden rounded-[var(--radius-md)] border border-grey-200 bg-white px-3 py-[9px] text-base leading-5 text-black outline-none"
-                value={editDraft}
-                onChange={(event) => setEditDraft(event.target.value)}
-              />
-              <div className="flex justify-end gap-3">
-                <ActionButton
-                  variant="tertiary"
-                  size="sm"
-                  onClick={() => {
-                    setEditDraft(message.text);
-                    if (state !== "edit") setEditing(false);
-                  }}
-                >
-                  Cancel
-                </ActionButton>
-                <ActionButton
-                  variant="tertiary"
-                  size="sm"
-                  onClick={() => {
-                    onSave(editDraft.trim() || message.text);
-                    if (state !== "edit") setEditing(false);
-                  }}
-                >
-                  Save
-                </ActionButton>
+        {message.choices?.length ? (
+          <div className="flex flex-col gap-4">
+            <p className="text-base leading-5 text-black">Here are my choices:</p>
+            {message.choices.map((choice) => (
+              <div key={choice.question}>
+                <p className="text-base leading-5 text-black">Q: "{choice.question}"</p>
+                <p className="text-base leading-5 text-black">A: {choice.answer === "Skip" ? "[ Skipped ]" : `"${choice.answer}"`}</p>
               </div>
-            </>
-          ) : (
-            <p className="text-base leading-5 text-black">{message.text}</p>
-          )}
-          {!editing && messageTime(message.at) ? <p className="text-right text-xs leading-4 text-grey-500">{messageTime(message.at)}</p> : null}
+            ))}
+          </div>
+        ) : (
+          <p className="text-base leading-5 text-black">{message.text}</p>
+        )}
+        {messageTime(message.at) ? <p className="text-right text-xs leading-4 text-grey-500">{messageTime(message.at)}</p> : null}
       </div>
       {showActions ? (
         <div className="flex items-center gap-3">
-          <button type="button" aria-label="Retry" className="grid size-4 place-items-center text-grey-700" onClick={onRetry}>
-            <RefreshCw className="size-4" aria-hidden />
-          </button>
-          <button type="button" aria-label="Edit" className="grid size-4 place-items-center text-grey-700" onClick={() => setEditing(true)}>
-            <Pencil className="size-4" aria-hidden />
-          </button>
           <button
             type="button"
             aria-label="Copy"
             className="grid size-4 place-items-center text-grey-700"
-            onClick={() => void navigator.clipboard.writeText(message.text)}
+            onClick={() => void navigator.clipboard.writeText(message.choices?.length ? formatChoices(message.choices) : message.text)}
           >
-            <Copy className="size-4" aria-hidden />
+            <ActionButtonIcon src={actionCopyIcon} />
           </button>
-          {state === "hover-edited" && message.editedLabel ? (
-            <p className="text-xs leading-4 text-grey-500">{message.editedLabel}</p>
-          ) : null}
         </div>
       ) : null}
       {state === "error" ? (
         <p className="flex items-center gap-1 text-sm leading-4 text-red-600">
-          <AlertCircle className="size-4 shrink-0" aria-hidden />
+          <ActionButtonIcon src={exclamationAlertIcon} className="shrink-0" />
           Error sending message. Try again
           <button type="button" aria-label="Retry" className="grid size-4 place-items-center text-red-600" onClick={onRetry}>
-            <RefreshCw className="size-4" aria-hidden />
+            <ActionButtonIcon src={actionRefreshIcon} />
           </button>
         </p>
       ) : null}
     </div>
   );
+}
+
+function formatChoices(choices: { question: string; answer: string }[]) {
+  const pairs = choices.map((choice) => `Q: "${choice.question}"\nA: ${choice.answer === "Skip" ? "[ Skipped ]" : `"${choice.answer}"`}`);
+  return `Here are my choices:\n\n${pairs.join("\n\n")}`;
 }
 
 function messageTime(iso?: string) {
@@ -445,6 +468,7 @@ type Thread = {
   terminal?: string;
   zone?: string;
   tenancyType?: string;
+  pinned?: boolean;
 };
 
 export type AskContext = {
@@ -507,6 +531,16 @@ function drawerStamp(iso: string) {
   const day = date.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
   const time = date.toLocaleTimeString("en-SG", { hour: "2-digit", minute: "2-digit", hour12: false });
   return `${day}, ${time}`;
+}
+
+/** Navigation Header chat row: “Thu, 1 Oct, 2:49PM”. */
+function navStamp(iso: string) {
+  const date = new Date(iso);
+  const weekday = date.toLocaleDateString("en-GB", { weekday: "short" });
+  const day = date.toLocaleDateString("en-GB", { day: "numeric" });
+  const month = date.toLocaleDateString("en-GB", { month: "short" });
+  const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s/g, "");
+  return `${weekday}, ${day} ${month}, ${time}`;
 }
 
 const MORE_SKIP = new Set(["what", "which", "when", "where", "should", "could", "would", "about", "with", "from", "this", "that", "your", "our", "have", "has", "does", "use", "used", "using"]);
@@ -653,38 +687,63 @@ function replyFor(query: string, scoped = false, scope?: AnswerScope): Omit<Mess
   };
 }
 
+/** Older replies saved “For T4, Retail only.” Show the same guiding line. */
+function scopeCopy(title?: string, label?: string) {
+  const saved = label?.match(/^For (.+) only\.$/);
+  if (saved && !title) {
+    return `This answer is for ${saved[1]}. If your unit is different, tell me and I’ll adjust it.`;
+  }
+  if (title && label) return `${title.replace(/\.$/, "")}. ${label}`;
+  return label || title || "";
+}
+
 export function ChatV42Page() {
   const { role } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
-  const askNext = isV46Path(location.pathname) || isV47Path(location.pathname);
+  const askV47 = isV47Path(location.pathname);
+  const askV49 = isV49Path(location.pathname);
+  const askV50 = isV50Path(location.pathname);
+  /** Navigation Header sidebar. v48, v49, and v50. v47 keeps the TeMPo wordmark list. */
+  const navRail = isV48Path(location.pathname) || askV49 || askV50;
+  /** v47 chat behaviour, also on v48, v49, and v50. v46 keeps the earlier wait and the Submit on clarification. */
+  const askLatest = askV47 || isV48Path(location.pathname) || askV49 || askV50;
+  const askNext = isV46Path(location.pathname) || askV47 || isV48Path(location.pathname) || askV49 || askV50;
   const ask = isV43Path(location.pathname) || isV44Path(location.pathname) || isV45Path(location.pathname) || askNext;
   const drawer = isV44Path(location.pathname) || isV45Path(location.pathname) || askNext;
   const pageHeader = isV45Path(location.pathname) || isV46Path(location.pathname);
   const chat45 = drawer;
-  const listStorageKey = isV47Path(location.pathname) ? V47_LIST_KEY : isV46Path(location.pathname) ? V46_LIST_KEY : isV45Path(location.pathname) ? V45_LIST_KEY : drawer ? V44_LIST_KEY : V43_LIST_KEY;
-  const inspectorStorageKey = isV47Path(location.pathname) ? V47_INSPECTOR_KEY : isV46Path(location.pathname) ? V46_INSPECTOR_KEY : isV45Path(location.pathname) ? V45_INSPECTOR_KEY : drawer ? V44_INSPECTOR_KEY : V43_INSPECTOR_KEY;
+  const listStorageKey = askV50 ? V50_LIST_KEY : askV49 || isV48Path(location.pathname) ? V48_LIST_KEY : isV47Path(location.pathname) ? V47_LIST_KEY : isV46Path(location.pathname) ? V46_LIST_KEY : isV45Path(location.pathname) ? V45_LIST_KEY : drawer ? V44_LIST_KEY : V43_LIST_KEY;
+  const inspectorStorageKey = askV50 ? V50_INSPECTOR_KEY : askV49 || isV48Path(location.pathname) ? V48_INSPECTOR_KEY : isV47Path(location.pathname) ? V47_INSPECTOR_KEY : isV46Path(location.pathname) ? V46_INSPECTOR_KEY : isV45Path(location.pathname) ? V45_INSPECTOR_KEY : drawer ? V44_INSPECTOR_KEY : V43_INSPECTOR_KEY;
   const [inspectorHidden, setInspectorHidden] = useState(() => ask && localStorage.getItem(inspectorStorageKey) === "hidden");
   const isOfficer = role === "officer";
   const showInspector = isOfficer && !inspectorHidden;
   const [citedSources, setCitedSources] = useState<Source[] | null>(null);
   const [sourcePane, setSourcePane] = useState<"sources" | "accuracy">("sources");
-  const sourcesOpen = Boolean(pageHeader && citedSources);
+  const sourcesOpen = Boolean((pageHeader || askNext) && citedSources);
   const [listHidden, setListHidden] = useState(() => ask && localStorage.getItem(listStorageKey) === "hidden");
   const railOutside = chat45 && listHidden;
-  const inspectorColumn = showInspector && !pageHeader;
-  const rightRailOutside = chat45 && isOfficer && !inspectorColumn && !sourcesOpen;
-  const v45Tracks = railOutside
+  const inspectorColumn = showInspector && !pageHeader && !askNext;
+  const rightRailOutside = chat45 && isOfficer && !inspectorColumn && !sourcesOpen && !askNext;
+  const v45Tracks = navRail
+    ? listHidden
+      ? "desktop:grid-cols-[56px_minmax(0,1fr)]"
+      : "desktop:grid-cols-[267px_minmax(0,1fr)]"
+    : railOutside
     ? rightRailOutside
       ? "desktop:grid-cols-[56px_repeat(12,minmax(0,1fr))_56px]"
       : "desktop:grid-cols-[56px_repeat(12,minmax(0,1fr))]"
     : rightRailOutside
       ? "desktop:grid-cols-[repeat(12,minmax(0,1fr))_56px]"
       : "desktop:grid-cols-12";
-  const v45PaneSpan = railOutside
+  const v45PaneSpan = navRail
+    ? "desktop:col-span-1"
+    : railOutside
     ? rightRailOutside ? "desktop:col-span-13" : "desktop:col-span-12"
     : rightRailOutside ? "desktop:col-span-11" : "desktop:col-span-10";
-  const v45ChatSpan = inspectorColumn || sourcesOpen
+  const v45ChatSpan = navRail
+    ? "desktop:col-span-1"
+    : inspectorColumn || sourcesOpen
     ? listHidden ? "desktop:col-span-8" : "desktop:col-span-6"
     : listHidden ? "desktop:col-span-12" : "desktop:col-span-10";
   function toggleList(hidden: boolean) {
@@ -719,7 +778,7 @@ export function ChatV42Page() {
       setMobileSearchOpen(true);
     }
   }
-  const storeKey = isV47Path(location.pathname) ? V47_THREADS_KEY : isV46Path(location.pathname) ? V46_THREADS_KEY : isV45Path(location.pathname) ? V45_THREADS_KEY : drawer ? V44_THREADS_KEY : ask ? V43_THREADS_KEY : V42_THREADS_KEY;
+  const storeKey = askV50 ? V50_THREADS_KEY : askV49 || isV48Path(location.pathname) ? V48_THREADS_KEY : isV47Path(location.pathname) ? V47_THREADS_KEY : isV46Path(location.pathname) ? V46_THREADS_KEY : isV45Path(location.pathname) ? V45_THREADS_KEY : drawer ? V44_THREADS_KEY : ask ? V43_THREADS_KEY : V42_THREADS_KEY;
   const [threads, setThreads] = useState<Thread[]>(() => loadThreads(storeKey));
   const [activeId, setActiveId] = useState<string | null>(null);
   const seed = location.state as { question?: string; context?: AskContext; focus?: boolean } | null;
@@ -736,10 +795,18 @@ export function ChatV42Page() {
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [freshUserId, setFreshUserId] = useState<string | null>(null);
   const thinkingTimer = useRef<number | null>(null);
+  const thinkingStarted = useRef(0);
+  const clarifyPicks = useRef(new Map<string, string[]>());
+  const clarifySent = useRef(new Set<string>());
+  const liveReply = useRef<{ threadId: string; answerId: string; plain: string; inserted: boolean } | null>(null);
+  const shownReply = useRef("");
+  const [renaming, setRenaming] = useState(false);
+  const [titleDraft, setTitleDraft] = useState("");
+  const renameCancel = useRef(false);
   const busy = thinking || streamingId !== null;
   const active = threads.find((thread) => thread.id === activeId);
   const messages = active?.messages ?? [];
-  const generating = Boolean(askNext && (thinking || messages.some((message) => message.kind === "loading")));
+  const generating = Boolean(askNext && (thinking || streamingId || messages.some((message) => message.kind === "loading")));
   const replySources = askNext
     ? [...messages].reverse().find((message) => message.role === "assistant" && message.kind !== "clarify")?.sources ?? []
     : [];
@@ -842,12 +909,22 @@ export function ChatV42Page() {
     setCitedSources(null);
   }
 
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+
   function deleteThread(id: string) {
     setThreads((current) => current.filter((thread) => thread.id !== id));
     if (id === activeId) {
       setActiveId(null);
       setSearchQuery("");
     }
+  }
+
+  function requestDelete(id: string) {
+    if (!askNext) {
+      deleteThread(id);
+      return;
+    }
+    setPendingDelete(id);
   }
 
   useEffect(() => {
@@ -867,17 +944,26 @@ export function ChatV42Page() {
 
   const [spokenContext, setSpokenContext] = useState("");
 
-  const [report, setReport] = useState<{ question: string; reply: ReportedReply; flagged: string[] } | null>(null);
+  function latestReply() {
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const message = messages[index];
+      if (message.role === "assistant" && message.kind !== "clarify") return message;
+    }
+    return undefined;
+  }
+
+  const [report, setReport] = useState<{ index: number; question: string; reply: ReportedReply; flagged: string[] } | null>(null);
 
   function openReport(index: number, flagged: string[] = []) {
     const message = messages[index];
     if (!message) return;
     const question = messages.slice(0, index).reverse().find((item) => item.role === "user")?.text ?? "";
     setReport({
+      index,
       question,
       reply: {
         text: officerNote(message) ? `${visibleReply(message)}\n\nOfficer note: ${message.text}` : visibleReply(message),
-        kind: message.kind ?? "answer",
+        kind: message.kind === "conflict" || message.kind === "notfound" || message.kind === "offtopic" || message.kind === "cannot" ? message.kind : "answer",
         sources: message.sources,
         contextLabel: message.contextLabel,
         contextTitle: message.contextTitle,
@@ -888,35 +974,47 @@ export function ChatV42Page() {
     });
   }
 
-  function reportLatest(sourceId: string) {
-    for (let index = messages.length - 1; index >= 0; index -= 1) {
-      if (messages[index].role === "assistant" && messages[index].kind !== "clarify") {
-        openReport(index, [sourceId]);
-        return;
-      }
-    }
+  function flagReply(index: number) {
+    openReport(index);
   }
 
-  function downloadDebug(question: string, reply: ReportedReply, filed?: AskReport) {
-    const file = new Blob([debugMarkdown(question, reply, filed)], { type: "text/markdown" });
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "ask-tempo-debug.md";
-    link.click();
-    URL.revokeObjectURL(url);
+  function beginThinking() {
+    thinkingStarted.current = Date.now();
+    setThinking(true);
+  }
+
+  /** Latest chat keeps a "Thought for" line only once the wait has passed 3 seconds. */
+  function waitedSeconds() {
+    const seconds = Math.round((Date.now() - thinkingStarted.current) / 1000);
+    return askLatest && seconds > 3 ? seconds : undefined;
+  }
+
+  /** v50: after 3 seconds, keep the clock and only the stages that ran. */
+  function thoughtFields(): { thoughtSeconds?: number; thoughtSteps?: string[] } {
+    const elapsed = Date.now() - thinkingStarted.current;
+    if (askV50) {
+      if (elapsed < 3000) return {};
+      const count = Math.min(THINKING_STEPS.length, Math.floor(elapsed / 700) + 1);
+      return {
+        thoughtSeconds: Math.max(3, Math.round(elapsed / 1000)),
+        thoughtSteps: THINKING_STEPS.slice(0, count),
+      };
+    }
+    const thoughtSeconds = waitedSeconds();
+    return thoughtSeconds ? { thoughtSeconds } : {};
   }
 
   function pushExchange(threadId: string, userMessage: Message, answer: Omit<Message, "id" | "role" | "at">) {
     const answerId = crypto.randomUUID();
     const finish = () => {
       const repliedAt = new Date().toISOString();
+      const thought = thoughtFields();
       setThreads((current) =>
         current.map((thread) =>
           thread.id === threadId
             ? {
                 ...thread,
-                messages: [...thread.messages, { id: answerId, role: "assistant" as const, ...answer, at: repliedAt }],
+                messages: [...thread.messages, { id: answerId, role: "assistant" as const, ...answer, ...thought, at: repliedAt }],
                 updatedAt: repliedAt,
               }
             : thread,
@@ -928,39 +1026,80 @@ export function ChatV42Page() {
       return;
     }
     setFreshUserId(userMessage.id);
-    setThinking(true);
+    beginThinking();
     if (thinkingTimer.current) window.clearTimeout(thinkingTimer.current);
     thinkingTimer.current = window.setTimeout(() => {
       setStreamingId(answerId);
       finish();
       setThinking(false);
       thinkingTimer.current = null;
-    }, 900);
+    }, askNext ? thinkingMs(answer) : 1400);
   }
 
-  function pickClarify(message: Message, choice: string) {
-    if (!active || !message.clarify) return;
-    const step = message.clarify;
-    const nextContext = choice === "Skip" ? spokenContext : [spokenContext, choice].filter(Boolean).join(" · ");
+  function clarifyAnswers(message: Message) {
+    const steps = clarifySteps();
+    const saved = clarifyPicks.current.get(message.id) ?? steps.map((_, index) => message.clarify?.answers?.[index] ?? "");
+    return steps.map((_, index) => saved[index] ?? "");
+  }
+
+  /** Keep one answer on the card. The latest chat sends as soon as the last answer is in. */
+  function stageClarify(message: Message, stepIndex: number, choice: string) {
+    if (!active || !message.clarify || message.clarify.submitted || clarifySent.current.has(message.id)) return;
+    const steps = clarifySteps();
+    const answers = clarifyAnswers(message);
+    answers[stepIndex] = choice;
+    clarifyPicks.current.set(message.id, answers);
+    const cursor = stepIndex < steps.length - 1 ? stepIndex + 1 : stepIndex;
+    patchMessage(message.id, { clarify: { ...message.clarify, answers, cursor } });
+  }
+
+  function moveClarify(message: Message, cursor: number) {
+    if (!message.clarify || message.clarify.submitted || clarifySent.current.has(message.id)) return;
+    const answers = clarifyAnswers(message);
+    clarifyPicks.current.set(message.id, answers);
+    patchMessage(message.id, { clarify: { ...message.clarify, answers, cursor } });
+  }
+
+  /** Send every clarification answer in one pass. */
+  function submitClarify(message: Message) {
+    if (!active || !message.clarify || message.clarify.submitted || clarifySent.current.has(message.id)) return;
+    const steps = clarifySteps();
+    const answers = clarifyAnswers(message);
+    if (answers.length < steps.length || answers.some((item) => !item)) return;
+    clarifySent.current.add(message.id);
+    clarifyPicks.current.set(message.id, answers);
+    patchMessage(message.id, { clarify: { ...message.clarify, answers, submitted: true } });
+    const skipped = answers.flatMap((item, index) => (item === "Skip" ? [steps[index].field] : []));
+    const nextContext = [spokenContext, ...answers.filter((item) => item !== "Skip")].filter(Boolean).join(" · ");
     setSpokenContext(nextContext);
+    const question = message.clarify.question ?? "";
+    const follow = answerAsk(question, isOfficer, nextContext || undefined, skipped);
     const now = new Date().toISOString();
-    const userMessage: Message = { id: crypto.randomUUID(), role: "user", text: choice, at: now };
-    setThreads((current) =>
-      current.map((thread) =>
-        thread.id === active.id ? { ...thread, messages: [...thread.messages, userMessage], updatedAt: now } : thread,
-      ),
-    );
-    const question = step.question ?? choice;
-    const skipped = choice === "Skip" ? [...(step.skipped ?? []), step.field ?? clarifyStep(step.index).field] : step.skipped ?? [];
-    const follow: Omit<Message, "id" | "role" | "at"> = step.index + 1 < step.total
-      ? { kind: "clarify", text: "Thanks! Just one more detail, and we’ll have your answer.", clarify: { ...clarifyStep(step.index + 1), question, skipped } }
-      : answerAsk(question, isOfficer, nextContext || undefined, skipped);
+    const choices = askLatest
+      ? steps.map((step, index) => ({ question: step.prompt, answer: answers[index] }))
+      : undefined;
+    const userMessage: Message = {
+      id: crypto.randomUUID(),
+      role: "user",
+      text: choices ? formatChoices(choices) : nextContext || "Skip",
+      choices,
+      at: now,
+    };
+    if (choices) {
+      setThreads((current) =>
+        current.map((thread) =>
+          thread.id === active.id ? { ...thread, messages: [...thread.messages, userMessage], updatedAt: now } : thread,
+        ),
+      );
+    }
     pushExchange(active.id, userMessage, follow);
   }
 
   function visibleReply(message: Message) {
-    if (askNext && (message.kind === "conflict" || message.kind === "notfound")) {
-      return ESCALATE;
+    if (askNext && message.kind === "notfound") return NOT_FOUND_NEXT;
+    if (askNext && message.kind === "conflict") {
+      if (!isOfficer && message.topics?.length) return TOPICS_LEAD;
+      return message.sources?.length ? ESCALATE_SOURCED : ESCALATE;
     }
     return replyText(message, isOfficer, pageHeader);
   }
@@ -970,7 +1109,15 @@ export function ChatV42Page() {
     return (indices: number[]) => {
       const list = indices.flatMap((index) => (message.sources?.[index] ? [message.sources[index]] : []));
       if (list.length === 0) return null;
-      return <SourcePill sources={list} onOpen={() => (list.length > 1 && pageHeader ? showSources(list) : openPreview(list[0].id, list[0]))} />;
+      return (
+        <SourcePill
+          sources={list}
+          preview={askNext}
+          flow1={askV50}
+          onOpen={() => (list.length > 1 && (pageHeader || askNext) ? showSources(list) : openPreview(list[0].id, list[0]))}
+          onOpenOne={(source) => openPreview(source.id, source)}
+        />
+      );
     };
   }
 
@@ -984,14 +1131,20 @@ export function ChatV42Page() {
     if (!query || !ready || busy) return;
     if (askNext && active) {
       const pending = [...active.messages].reverse().find((message) => message.role === "assistant");
-      if (pending?.kind === "clarify") {
-        pickClarify(pending, query);
+      if (pending?.kind === "clarify" && pending.clarify && !pending.clarify.submitted) {
+        const index = pending.clarify.cursor ?? clarifySteps().findIndex((_, step) => !pending.clarify?.answers?.[step]);
+        if (index >= 0) stageClarify(pending, index, query);
         setDraft("");
         return;
       }
     }
     setSearchQuery(query);
-    const raw = askNext ? answerAsk(query, isOfficer, spokenContext || undefined) : replyFor(query, chat45, pageHeader ? answerScope(context) : undefined);
+    const unreachable = askNext && /couldn.?t reach|cannot reach|can.?t reach|library is down/i.test(query);
+    const raw = unreachable
+      ? { kind: "reply-error" as const, text: "Couldn't reach the Document Library." }
+      : askNext
+        ? answerAsk(query, isOfficer, spokenContext || undefined)
+        : replyFor(query, chat45, pageHeader ? answerScope(context) : undefined);
     const answer = raw.kind === "clarify" && raw.clarify
       ? { ...raw, clarify: { ...raw.clarify, question: query } }
       : raw;
@@ -1022,12 +1175,13 @@ export function ChatV42Page() {
     const answerId = crypto.randomUUID();
     const finish = () => {
       const repliedAt = new Date().toISOString();
+      const thought = thoughtFields();
       setThreads((current) =>
         current.map((thread) =>
           thread.id === threadId
             ? {
                 ...thread,
-                messages: [...thread.messages, { id: answerId, role: "assistant" as const, ...answer, at: repliedAt }],
+                messages: [...thread.messages, { id: answerId, role: "assistant" as const, ...answer, ...thought, at: repliedAt }],
                 updatedAt: repliedAt,
               }
             : thread,
@@ -1039,21 +1193,133 @@ export function ChatV42Page() {
       return;
     }
     setFreshUserId(userMessage.id);
-    setThinking(true);
+    beginThinking();
+    shownReply.current = "";
+    liveReply.current = askNext ? { threadId, answerId, plain: replyPlain(answer), inserted: false } : null;
     if (thinkingTimer.current) window.clearTimeout(thinkingTimer.current);
     thinkingTimer.current = window.setTimeout(() => {
-      setStreamingId(answerId);
+      const stream = answer.kind !== "reply-error";
+      if (liveReply.current?.answerId === answerId) {
+        if (stream) liveReply.current.inserted = true;
+        else liveReply.current = null;
+      }
+      if (stream) setStreamingId(answerId);
       finish();
       setThinking(false);
       thinkingTimer.current = null;
-    }, 1400);
+    }, askNext ? thinkingMs(answer) : 1400);
+  }
+
+  function pinThread(id: string) {
+    setThreads((current) => current.map((thread) => (thread.id === id ? { ...thread, pinned: !thread.pinned } : thread)));
+  }
+
+  function renameThread(id: string, title: string) {
+    const next = title.trim();
+    if (!next) return;
+    setThreads((current) => current.map((thread) => (thread.id === id ? { ...thread, title: next } : thread)));
   }
 
   function stopGenerating() {
     if (thinkingTimer.current) window.clearTimeout(thinkingTimer.current);
     thinkingTimer.current = null;
+    const live = liveReply.current;
     setThinking(false);
     setStreamingId(null);
+    if (!live) return;
+    const words = live.plain.split(/\s+/).filter(Boolean);
+    const revealed = shownReply.current.trim();
+    const partial = (revealed || words.slice(0, 14).join(" ")).trim();
+    const clipped = revealed && revealed.length >= live.plain.trim().length ? revealed : partial;
+    const at = new Date().toISOString();
+    setThreads((current) =>
+      current.map((thread) => {
+        if (thread.id !== live.threadId) return thread;
+        if (live.inserted) {
+          return {
+            ...thread,
+            updatedAt: at,
+            messages: thread.messages.map((message) =>
+              message.id === live.answerId ? { ...message, kind: "interrupted" as const, text: clipped, blocks: undefined } : message,
+            ),
+          };
+        }
+        return {
+          ...thread,
+          updatedAt: at,
+          messages: [...thread.messages, { id: live.answerId, role: "assistant" as const, kind: "interrupted" as const, text: clipped, at }],
+        };
+      }),
+    );
+    liveReply.current = null;
+    shownReply.current = "";
+  }
+
+  function retryAnswer(answerId: string) {
+    if (!active || !ready || busy) return;
+    const index = active.messages.findIndex((message) => message.id === answerId);
+    const query = [...active.messages.slice(0, index)].reverse().find((message) => message.role === "user")?.text.trim();
+    if (!query) return;
+    const unreachable = askNext && /couldn.?t reach|cannot reach|can.?t reach|library is down/i.test(query);
+    const raw = unreachable
+      ? { kind: "reply-error" as const, text: "Couldn't reach the Document Library." }
+      : askNext
+        ? answerAsk(query, isOfficer, spokenContext || undefined)
+        : replyFor(query, chat45, pageHeader ? answerScope(context) : undefined);
+    const answer = raw.kind === "clarify" && raw.clarify
+      ? { ...raw, clarify: { ...raw.clarify, question: query } }
+      : raw;
+    const threadId = active.id;
+    setSearchQuery(query);
+    const finish = () => {
+      const repliedAt = new Date().toISOString();
+      const thought = thoughtFields();
+      setThreads((current) =>
+        current.map((thread) =>
+          thread.id === threadId
+            ? {
+                ...thread,
+                updatedAt: repliedAt,
+                messages: thread.messages.map((message) =>
+                  message.id === answerId
+                    ? { id: answerId, role: "assistant" as const, ...answer, ...thought, at: repliedAt }
+                    : message,
+                ),
+              }
+            : thread,
+        ),
+      );
+    };
+    if (!drawer) {
+      finish();
+      return;
+    }
+    setThreads((current) =>
+      current.map((thread) =>
+        thread.id === threadId
+          ? {
+              ...thread,
+              messages: thread.messages.map((message) =>
+                message.id === answerId ? { id: answerId, role: "assistant" as const, kind: "loading" as const, text: "Dreams are taking shape" } : message,
+              ),
+            }
+          : thread,
+      ),
+    );
+    beginThinking();
+    shownReply.current = "";
+    liveReply.current = askNext ? { threadId, answerId, plain: replyPlain(answer), inserted: true } : null;
+    if (thinkingTimer.current) window.clearTimeout(thinkingTimer.current);
+    thinkingTimer.current = window.setTimeout(() => {
+      const stream = answer.kind !== "reply-error";
+      if (liveReply.current?.answerId === answerId) {
+        if (!stream) liveReply.current = null;
+      }
+      if (stream) setStreamingId(answerId);
+      finish();
+      setThinking(false);
+      thinkingTimer.current = null;
+    }, askNext ? thinkingMs(answer) : 1400);
   }
 
   function patchMessage(id: string, patch: Partial<Message>) {
@@ -1188,7 +1454,10 @@ export function ChatV42Page() {
             threads={threads}
             activeId={activeId}
             onOpen={openThread}
-            onDelete={deleteThread}
+            onDelete={requestDelete}
+            onPin={askNext ? pinThread : undefined}
+            onRename={askNext ? renameThread : undefined}
+            searchable={askNext}
             ask={ask}
             onHide={ask ? () => toggleList(true) : undefined}
             onDismiss={ask ? () => setShowList(false) : undefined}
@@ -1199,17 +1468,20 @@ export function ChatV42Page() {
             drawer={drawer}
             libraryToggle={chat45}
             dlsToggle={askNext}
+            navHeader={navRail}
+            projectsHref={navRail ? cutWorksHref(location.pathname) : undefined}
+            generatingId={generating && activeId ? activeId : null}
             className={cn(
               showList
                 ? drawer
                   ? "fixed inset-y-0 left-0 z-50 flex w-[min(320px,86vw)] flex-col bg-white shadow-[0px_6px_20px_rgba(18,18,18,0.08)]"
                   : ask
-                    ? "fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-4.5rem)] min-h-[50dvh] flex-col overflow-hidden rounded-t-[12px] border border-grey-100 bg-white shadow-[0px_6px_20px_rgba(18,18,18,0.08)]"
+                    ? "fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-4.5rem)] min-h-[50dvh] flex-col overflow-hidden rounded-t-[var(--radius-2xl)] bg-white shadow-[var(--shadow-light-bg)]"
                     : "fixed inset-x-0 top-14 bottom-0 z-50 flex flex-col bg-white"
                 : "hidden",
               "desktop:static desktop:inset-auto desktop:z-auto desktop:flex desktop:h-auto desktop:max-h-none desktop:min-h-0 desktop:w-auto desktop:overflow-visible desktop:rounded-none desktop:shadow-none",
               chat45 ? "desktop:h-full desktop:border-y-0 desktop:border-r desktop:border-l-0 desktop:border-grey-200 desktop:bg-white" : "desktop:border-0 desktop:bg-grey-50",
-              listHidden ? (drawer ? "desktop:col-span-1 desktop:w-full" : "desktop:w-20") : drawer ? "desktop:col-span-2 desktop:w-auto desktop:min-w-0" : "desktop:w-[232px]",
+              listHidden ? (drawer ? "desktop:col-span-1 desktop:w-full" : "desktop:w-20") : drawer ? navRail ? "desktop:col-span-1 desktop:w-[267px] desktop:max-w-[267px] desktop:min-w-[267px]" : "desktop:col-span-2 desktop:w-auto desktop:min-w-0" : "desktop:w-[232px]",
             )}
           />
           {ask && showList ? (
@@ -1217,7 +1489,7 @@ export function ChatV42Page() {
               type="button"
               aria-label="Close chats"
               tabIndex={-1}
-              className="fixed inset-0 z-40 bg-[rgba(18,18,18,0.4)] desktop:hidden"
+              className="fixed inset-0 z-40 bg-[rgba(18,18,18,0.6)] backdrop-blur-[16px] desktop:hidden"
               onClick={() => setShowList(false)}
             />
           ) : null}
@@ -1234,8 +1506,19 @@ export function ChatV42Page() {
             drawer && !chat45 && !showInspector && isOfficer && (listHidden ? "desktop:col-span-10" : "desktop:col-span-9"),
             drawer && !chat45 && !showInspector && !isOfficer && (listHidden ? "desktop:col-span-11" : "desktop:col-span-10"),
           )}>
-          <header className={cn("flex items-center gap-3 px-4 py-4 desktop:px-5", !ask && "border-b border-grey-100", centeredEmpty && "desktop:hidden")}>
+          <header className={cn("flex items-center gap-3 px-4 py-4", askV50 ? "desktop:px-6" : "desktop:px-5", !ask && "border-b border-grey-100", centeredEmpty && "desktop:hidden")}>
             {chat45 ? (
+              askV50 ? (
+                <IconSemiMonoButton
+                  aria-label="Chats"
+                  title="Chats"
+                  aria-expanded={showList}
+                  onClick={() => setShowList(true)}
+                  className="desktop:hidden"
+                >
+                  <ActionButtonIcon src={sidebarToggleGlyph} />
+                </IconSemiMonoButton>
+              ) : (
               <IconFullRoundedButton
                 aria-label="Chats"
                 title="Chats"
@@ -1245,13 +1528,52 @@ export function ChatV42Page() {
               >
                 <SidebarToggleIcon className="size-5" />
               </IconFullRoundedButton>
+              )
             ) : null}
-            <span className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-600", chat45 && "hidden desktop:grid", centeredEmpty && "desktop:hidden")}>
-              {ask ? <MessageChatIcon className={askNext ? "size-5" : "size-4"} /> : <MessageSquare className="size-4" aria-hidden />}
+            <span className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-600", chat45 && !askV50 && "hidden desktop:grid", askV50 && "hidden", centeredEmpty && "desktop:hidden")}>
+              <MessageChatIcon className={askNext ? "size-5" : "size-4"} />
             </span>
             <div className={cn("min-w-0 flex-1", centeredEmpty && "invisible")} aria-hidden={centeredEmpty || undefined}>
-              <h2 className="truncate text-base font-bold">{active?.title ?? (ask ? "New chat" : "AI Assistant")}</h2>
-              <p className="truncate text-xs text-grey-500">
+              {renaming && active ? (
+                <span className="inline-grid max-w-full">
+                  <span aria-hidden className="invisible col-start-1 row-start-1 h-7 border border-transparent px-2 text-base leading-5 font-bold whitespace-pre">{titleDraft || "Chat name"}</span>
+                  <input
+                    id="chat-rename"
+                    aria-label="Chat name"
+                    ref={(node) => {
+                      if (node && document.activeElement !== node) {
+                        node.focus();
+                        node.select();
+                      }
+                    }}
+                    value={titleDraft}
+                    onChange={(event) => setTitleDraft(event.target.value)}
+                    onBlur={() => {
+                      if (renameCancel.current) {
+                        renameCancel.current = false;
+                        return;
+                      }
+                      renameThread(active.id, titleDraft);
+                      setRenaming(false);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        renameThread(active.id, titleDraft);
+                        setRenaming(false);
+                      }
+                      if (event.key === "Escape") {
+                        renameCancel.current = true;
+                        setRenaming(false);
+                      }
+                    }}
+                    className="col-start-1 row-start-1 h-7 w-0 min-w-full rounded-[8px] border border-purple-600 bg-white px-2 text-base leading-5 font-bold text-black outline-none"
+                  />
+                </span>
+              ) : (
+                <h2 className="truncate text-base font-bold">{active?.title ?? (ask ? "New chat" : "AI Assistant")}</h2>
+              )}
+              <p className={cn("truncate text-xs text-grey-500", askV50 && "desktop:hidden")}>
                 {ask
                   ? active
                     ? askNext
@@ -1263,24 +1585,37 @@ export function ChatV42Page() {
                   : "Answers come from the Document Library."}
               </p>
             </div>
-            {chat45 ? (
-              messages.length > 0 || (isOfficer && !askNext) ? (
-              <div className="flex shrink-0 items-center gap-1 desktop:hidden">
-                {messages.length > 0 ? (
-                  <IconFullRoundedButton aria-label="New chat" title="New chat" onClick={() => openThread(null)}>
-                    <Plus className="size-5" aria-hidden />
-                  </IconFullRoundedButton>
-                ) : null}
-                {isOfficer && !askNext ? (
-                  <RowMenu
-                    iconFullRounded
-                    label="More chat actions"
-                    items={[{ id: "search-accuracy", label: "Document Search Accuracy", onSelect: pageHeader ? () => openAccuracy() : () => setMobileSearchOpen(true) }]}
-                  />
-                ) : null}
+            {askNext && active ? (
+              <div className="flex shrink-0 items-center gap-1">
+              <IconSemiMonoButton aria-label="New chat" title="New chat" onClick={() => openThread(null)}>
+                <ActionButtonIcon src={plus16Icon} className="size-4" />
+              </IconSemiMonoButton>
+              <RowMenu
+                semiRounded
+                label="Chat actions"
+                items={[
+                  { id: "pin", label: active.pinned ? "Unpin" : "Pin", onSelect: () => pinThread(active.id) },
+                  {
+                    id: "rename",
+                    label: "Rename",
+                    onSelect: () => {
+                      setTitleDraft(active.title);
+                      setRenaming(true);
+                    },
+                  },
+                ]}
+              />
               </div>
-              ) : null
-            ) : drawer ? (
+            ) : null}
+            {chat45 && isOfficer && !askNext ? (
+              <div className="flex shrink-0 items-center gap-1 desktop:hidden">
+                <RowMenu
+                  iconFullRounded
+                  label="More chat actions"
+                  items={[{ id: "search-accuracy", label: "Document Search Accuracy", onSelect: pageHeader ? () => openAccuracy() : () => setMobileSearchOpen(true) }]}
+                />
+              </div>
+            ) : chat45 ? null : drawer ? (
               <div className="flex shrink-0 items-center gap-1 desktop:hidden">
                 {isOfficer ? (
                   <button
@@ -1292,7 +1627,7 @@ export function ChatV42Page() {
                     onClick={() => setMobileSearchOpen(true)}
                     className="grid size-9 shrink-0 place-items-center rounded-full text-grey-900 hover:bg-grey-50"
                   >
-                    <FileSearch className="size-5" aria-hidden />
+                    <ActionButtonIcon src={fileSearchIcon} className="size-5" />
                   </button>
                 ) : null}
                 <button
@@ -1303,7 +1638,7 @@ export function ChatV42Page() {
                   onClick={() => setShowList(true)}
                   className="grid size-9 shrink-0 place-items-center rounded-full text-grey-900 hover:bg-grey-50"
                 >
-                  <PanelLeftOpen className="size-5" aria-hidden />
+                  <ActionButtonIcon src={sidebarToggleGlyph} className="size-5" />
                 </button>
               </div>
             ) : ask ? (
@@ -1318,7 +1653,7 @@ export function ChatV42Page() {
                     onClick={() => setMobileSearchOpen(true)}
                     className="grid size-9 shrink-0 place-items-center rounded-full text-grey-900 hover:bg-grey-50"
                   >
-                    <FileSearch className="size-5" aria-hidden />
+                    <ActionButtonIcon src={fileSearchIcon} className="size-5" />
                   </button>
                 ) : null}
                 <button
@@ -1330,7 +1665,7 @@ export function ChatV42Page() {
                   onClick={() => setShowList(true)}
                   className="grid size-9 shrink-0 place-items-center rounded-full text-grey-900 hover:bg-grey-50"
                 >
-                  <History className="size-5" aria-hidden />
+                  <ActionButtonIcon src={historyIcon} className="size-5" />
                 </button>
                 {active ? (
                   <button
@@ -1340,7 +1675,7 @@ export function ChatV42Page() {
                     onClick={() => openThread(null)}
                     className="grid size-9 shrink-0 place-items-center rounded-full text-grey-900 hover:bg-grey-50"
                   >
-                    <SquarePen className="size-5" aria-hidden />
+                    <ActionButtonIcon src={plus16Icon} className="size-5" />
                   </button>
                 ) : null}
               </div>
@@ -1353,20 +1688,20 @@ export function ChatV42Page() {
               onClick={() => setShowList((open) => !open)}
               className="grid size-8 shrink-0 place-items-center rounded-[8px] border border-grey-200 bg-white text-grey-900 hover:bg-grey-50 desktop:hidden"
             >
-              <PanelLeftOpen className="size-4" aria-hidden />
+              <ActionButtonIcon src={sidebarToggleGlyph} />
             </button>
             <button
               type="button"
               onClick={() => openThread(null)}
               className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border border-grey-200 px-3 text-sm font-bold text-grey-900 hover:bg-grey-50"
             >
-              <SquarePen className="size-4" aria-hidden />
+              <ActionButtonIcon src={plus16Icon} />
               New chat
             </button>
             </div>
             )}
           </header>
-          <div ref={scroller} className={cn("flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-6", centeredEmpty && "hidden")}>
+          <div ref={scroller} className={cn("flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-6", askNext && "desktop:px-20 desktop:pt-4 desktop:pb-0", centeredEmpty && "hidden")}>
         {centeredEmpty ? null : messages.length === 0 && !thinking ? (
           <EmptySpot
             image={chatIllustration}
@@ -1380,6 +1715,7 @@ export function ChatV42Page() {
         ) : (
           <>
           {messages.map((message, index) => {
+            if (askNext && message.kind === "clarify" && (message.clarify?.index ?? 0) > 0) return null;
             const showDay = chat45 && Boolean(message.at) && dayKey(message.at) !== dayKey(messages[index - 1]?.at);
             const previous = messages[index - 1];
             const hideClarifyPick =
@@ -1395,9 +1731,11 @@ export function ChatV42Page() {
                     message={message}
                     onRetry={() => {
                       if (message.userState === "error") patchMessage(message.id, { userState: "default" });
-                      else send(message.text);
+                      else if (message.choices) {
+                        const asked = [...messages.slice(0, index)].reverse().find((earlier) => earlier.kind === "clarify");
+                        send(asked?.clarify?.question || message.text);
+                      } else send(message.text);
                     }}
-                    onSave={(text) => patchMessage(message.id, { text, userState: "hover-edited", editedLabel: "Edited 2 mins ago" })}
                   />
                 </div>
               ) : ask ? (
@@ -1423,12 +1761,16 @@ export function ChatV42Page() {
                 {message.demoLabel ? (
                   <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-grey-400">{message.demoLabel}</p>
                 ) : null}
+                {askLatest && message.thoughtSeconds ? <ThoughtSummary seconds={message.thoughtSeconds} steps={message.thoughtSteps} /> : null}
                 {askNext && (message.contextTitle || message.contextLabel) ? (
-                  <Banner tone="info" title={message.contextTitle} className="mb-3">
-                    {message.contextLabel}
-                  </Banner>
+                  <p className="mb-3 text-base leading-5 text-black">{scopeCopy(message.contextTitle, message.contextLabel)}</p>
                 ) : null}
                 {message.kind === "loading" ? (
+                  askV50 && !message.demoLabel ? (
+                    <div className="ask-enter-delayed" role="status" aria-live="polite">
+                      <ThinkingNow paced />
+                    </div>
+                  ) : (
                   <div role="status" aria-live="polite">
                     <p className="ask-shimmer w-fit text-base leading-5">Dreams are taking shape</p>
                     <span className="mt-2 flex h-[43px] w-[137px] items-start justify-between" aria-hidden>
@@ -1439,44 +1781,76 @@ export function ChatV42Page() {
                       ))}
                     </span>
                   </div>
+                  )
                 ) : message.kind === "interrupted" ? (
+                  askV50 ? (
+                    <div className="flex w-full flex-col gap-2">
+                      {message.text ? (
+                        <p className="border-b border-error-600 pb-4 text-base leading-5 text-black">{message.text}</p>
+                      ) : null}
+                      <div className="flex w-full items-center justify-between gap-3">
+                        <p className="flex min-w-0 items-center gap-1 text-xs leading-4 text-error-600">
+                          <ActionButtonIcon src={exclamationAlertIcon} />
+                          Response was cut off
+                        </p>
+                        <ActionButton
+                          variant="secondaryMono"
+                          size="sm"
+                          className="h-7 shrink-0 rounded-[var(--radius-md)] px-3"
+                          onClick={() => retryAnswer(message.id)}
+                        >
+                          Regenerate
+                        </ActionButton>
+                      </div>
+                    </div>
+                  ) : (
                   <div className="flex flex-col gap-3">
-                    <p className="text-base leading-5 text-black">{message.text}</p>
-                    <p className="flex items-center gap-1 text-sm leading-[18px] text-grey-700">
-                      <AlertCircle className="size-4 shrink-0" aria-hidden />
-                      Response was cut off
-                    </p>
-                    <ActionButton
-                      variant="tertiary"
-                      size="sm"
-                      className="self-start"
-                      onClick={() => {
-                        const previous = messages[index - 1];
-                        if (previous?.role === "user") send(previous.text);
-                      }}
+                    {message.text ? <p className="text-base leading-5 text-black">{message.text}</p> : null}
+                    <Banner
+                      tone="warning"
+                      title="Response was cut off"
+                      action={
+                        <ActionButton
+                          variant="tertiary"
+                          size="sm"
+                          onClick={() => retryAnswer(message.id)}
+                        >
+                          Try again
+                        </ActionButton>
+                      }
                     >
-                      Try again
-                    </ActionButton>
+                      The reply stopped before it finished.
+                    </Banner>
                   </div>
+                  )
                 ) : message.kind === "reply-error" ? (
-                  <div className="flex flex-col gap-3">
-                    <p className="text-base leading-5 text-black">{message.text}</p>
-                    <ActionButton
-                      variant="tertiary"
-                      size="sm"
-                      className="self-start"
-                      onClick={() => {
-                        const previous = messages[index - 1];
-                        if (previous?.role === "user") send(previous.text);
-                      }}
-                    >
-                      Try again
-                    </ActionButton>
-                  </div>
+                  <Banner
+                    tone="warning"
+                    action={
+                      <ActionButton
+                        variant="tertiary"
+                        size="sm"
+                        onClick={() => retryAnswer(message.id)}
+                      >
+                        Try again
+                      </ActionButton>
+                    }
+                  >
+                    {message.text}
+                  </Banner>
                 ) : (
                 <p className={cn("text-base text-black", ask ? "leading-5" : "leading-6")}>
                   {message.id === streamingId ? (
-                    <StreamText text={spokenLead(stripCites(visibleReply(message)), message.blocks)} onDone={() => setStreamingId(null)} />
+                    <StreamText
+                      text={spokenLead(stripCites(visibleReply(message)), message.blocks)}
+                      onProgress={(value) => {
+                        shownReply.current = value;
+                      }}
+                      onDone={() => {
+                        if (liveReply.current?.answerId === message.id) liveReply.current = null;
+                        setStreamingId(null);
+                      }}
+                    />
                   ) : askNext ? (
                     <Rich text={spokenLead(visibleReply(message), message.blocks, true)} cite={message.kind === "answer" ? citeFor(message) : undefined} />
                   ) : chat45 && message.sources?.length && !(askNext && message.kind === "conflict") ? (
@@ -1500,7 +1874,7 @@ export function ChatV42Page() {
                           key={example.label}
                           type="button"
                           onClick={() => setDraft(example.prompt)}
-                          className="inline-flex h-[30px] items-center gap-0.5 rounded-full border border-grey-100 bg-white px-2.5 py-1.5 text-sm leading-[18px] font-bold text-grey-700 hover:border-purple-600 hover:bg-purple-100 hover:text-purple-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+                          className={askNext ? SMALL_CHIP : "inline-flex h-[30px] items-center gap-0.5 rounded-full border border-grey-100 bg-white px-2.5 py-1.5 text-sm leading-[18px] font-bold text-grey-700 hover:border-purple-600 hover:bg-purple-100 hover:text-purple-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"}
                         >
                           <img src={sparkleIcon} alt="" className="size-4 shrink-0" />
                           {example.label}
@@ -1512,32 +1886,36 @@ export function ChatV42Page() {
                 {!askNext && message.contextLabel ? (
                   <p className="mt-3 text-sm leading-5 text-grey-700">{message.contextLabel}</p>
                 ) : null}
-                {officerNote(message) ? (
-                  <Banner
-                    tone="info"
-                    title={message.kind === "conflict" ? "These Sources Disagree" : "No Matching Document"}
-                    className="mt-3"
-                    action={
-                      pageHeader && message.sources?.length ? (
-                        <SourcesButton
-                          sources={message.sources}
-                          open={citedSources === message.sources}
-                          onOpen={() => showSources(message.sources ?? null)}
-                          chip={askNext}
-                        />
-                      ) : undefined
-                    }
-                  >
-                    {officerNote(message)}
-                  </Banner>
+                {askNext && isOfficer && (message.kind === "conflict" || message.kind === "notfound") && message.text ? (
+                  <div className="mt-3 flex flex-col gap-3">
+                    {message.conflicts?.length ? (
+                      message.conflicts.map((group) => (
+                        <div key={group.label} className="flex flex-col gap-1">
+                          <p className="text-base leading-6 font-bold text-black">{group.label}</p>
+                          <p className="text-base leading-6 text-black">{group.detail}</p>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-base leading-6 text-black">{message.text}</p>
+                    )}
+                  </div>
+                ) : null}
+                {askNext && !isOfficer && message.kind === "conflict" && message.topics?.length ? (
+                  <div className="mt-3 flex flex-col gap-3">
+                    <ListBlock items={message.topics} />
+                    <p className="text-base leading-6 text-black">{TOPICS_NEXT}</p>
+                  </div>
                 ) : null}
                 {message.kind === "clarify" && message.clarify ? (
                   <ClarificationCard
                     clarify={message.clarify}
-                    answered={!message.demoLabel && index < messages.length - 1}
-                    choice={messages[index + 1]?.role === "user" ? messages[index + 1].text : undefined}
-                    onPick={(choice) => pickClarify(message, choice)}
-                    onElse={() => setDraft("")}
+                    settled={Boolean(message.clarify.submitted) || messages.slice(index + 1).some((later) => later.role === "assistant" && later.kind !== "clarify")}
+                    hideSettled={askLatest}
+                    autoSend={askLatest}
+                    library={askV50}
+                    onStage={(stepIndex, choice) => stageClarify(message, stepIndex, choice)}
+                    onMove={(cursor) => moveClarify(message, cursor)}
+                    onSubmit={() => submitClarify(message)}
                   />
                 ) : null}
                 {message.kind === "notfound" && !isOfficer && !askNext ? (
@@ -1558,7 +1936,7 @@ export function ChatV42Page() {
                     ))}
                   </ul>
                 ) : null}
-                {pageHeader && message.sources && message.sources.length > 0 && !(askNext && message.kind === "conflict") ? (
+                {(pageHeader || askNext) && message.sources && message.sources.length > 0 ? (
                   <div className="mt-3">
                     <SourcesButton
                       sources={message.sources}
@@ -1616,14 +1994,21 @@ export function ChatV42Page() {
                     text={
                       message.kind === "notfound" && !isOfficer && !askNext
                         ? `${replyText(message, isOfficer, pageHeader)}\n\n${PROJECT_OFFICER.name}\n${PROJECT_OFFICER.role}\n${PROJECT_OFFICER.email}`
-                        : askNext && message.blocks?.length
+                        : askNext && !isOfficer && message.topics?.length
+                          ? [TOPICS_LEAD, ...message.topics.map((topic) => `- ${topic}`), TOPICS_NEXT].join("\n")
+                          : askNext && message.blocks?.length
                           ? replyPlain(message)
                           : replyText(message, isOfficer, pageHeader)
                     }
                     time={messageTime(message.at)}
-                    onReport={askNext && isOfficer && message.kind !== "clarify" ? () => openReport(index) : undefined}
+                    feedback={message.feedback}
+                    independent={askV50}
+                    onFeedback={askNext && message.kind !== "clarify" ? (feedback) => patchMessage(message.id, { feedback }) : undefined}
+                    onReport={(askNext || isV44Path(location.pathname)) && isOfficer && message.kind !== "clarify" ? () => flagReply(index) : undefined}
+                    flagged={message.flagged}
+                    onRetry={askNext ? () => retryAnswer(message.id) : undefined}
                     checkSearch={
-                      chat45 && !pageHeader && isOfficer && message.kind !== "offtopic" && messages[index - 1]?.role === "user"
+                      chat45 && !pageHeader && !askNext && isOfficer && message.kind !== "offtopic" && messages[index - 1]?.role === "user"
                         ? {
                             onOpen: () => checkSearch(messages[index - 1].text, message.sources),
                           }
@@ -1633,7 +2018,7 @@ export function ChatV42Page() {
                   </div>
                 ) : null}
                 {askNext && message.id !== streamingId && index === messages.length - 1 && message.followUps?.length ? (
-                  <FollowUps asks={message.followUps} disabled={busy} onAsk={send} />
+                  <FollowUps asks={message.followUps} disabled={busy} onAsk={askV50 ? (ask) => setDraft(ask) : send} />
                 ) : null}
               </article>
             );
@@ -1652,6 +2037,10 @@ export function ChatV42Page() {
           })}
           {drawer && thinking && !messages.some((item) => item.kind === "loading") ? (
             <div className="ask-enter-delayed flex flex-col gap-2" role="status" aria-live="polite">
+              {askNext ? (
+                askLatest ? <ThinkingNow paced={askV50} /> : <ExtendedThinking />
+              ) : (
+              <>
               <p className="ask-shimmer w-fit text-base leading-5">Dreams are taking shape</p>
               {!pageHeader ? (
                 <ThinkingButterfly />
@@ -1669,6 +2058,8 @@ export function ChatV42Page() {
                 ))}
               </span>
               )}
+              </>
+              )}
             </div>
           ) : null}
           </>
@@ -1678,6 +2069,7 @@ export function ChatV42Page() {
           <form
             className={cn(
               "px-5 pt-2 pb-4",
+              askNext && "pt-8 desktop:px-20",
               centeredEmpty && "mx-auto flex w-full max-w-[975px] flex-1 flex-col justify-center overflow-y-auto py-8",
             )}
             onSubmit={(event) => {
@@ -1697,17 +2089,29 @@ export function ChatV42Page() {
                       : "Pick a unit in For, then ask your question."
                   }
                 />
-                <div className="flex flex-wrap justify-center gap-1">
+                <div className={cn("flex flex-wrap justify-center", askNext ? "gap-4" : "gap-2")}>
                   {examples.map((example) => (
+                    askV50 ? (
+                      <ActionButton
+                        key={example.label}
+                        variant="secondaryColored"
+                        onClick={() => setDraft(example.prompt)}
+                        iconStart={<ActionButtonIcon src={sparkleIcon} />}
+                        className="whitespace-nowrap"
+                      >
+                        {example.prompt}
+                      </ActionButton>
+                    ) : (
                     <button
                       key={example.label}
                       type="button"
                       onClick={() => setDraft(example.prompt)}
-                      className="inline-flex h-[30px] items-center gap-0.5 rounded-full border border-grey-100 bg-white px-2.5 py-1.5 text-sm leading-[18px] font-bold text-grey-700 hover:border-purple-600 hover:bg-purple-100 hover:text-purple-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+                      className={askNext ? PROMPT_CHIP : "inline-flex h-[30px] items-center gap-0.5 rounded-full border border-grey-100 bg-white px-2.5 py-1.5 text-sm leading-[18px] font-bold text-grey-700 hover:border-purple-600 hover:bg-purple-100 hover:text-purple-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"}
                     >
                       <img src={sparkleIcon} alt="" className="size-4 shrink-0" />
-                      {example.label}
+                      {askNext ? example.prompt : example.label}
                     </button>
+                    )
                   ))}
                 </div>
               </div>
@@ -1759,6 +2163,16 @@ export function ChatV42Page() {
               <div className={cn("flex items-end justify-end gap-3", ask ? "mt-6 desktop:mt-12" : "mt-2")}>
                 {ask && !askNext ? <AskContextFields context={context} onChange={writeContext} fullOnPhone={pageHeader} /> : null}
                 {generating ? (
+                  askV50 ? (
+                    <button
+                      type="button"
+                      aria-label="Stop generating"
+                      onClick={stopGenerating}
+                      className="ml-auto grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)] bg-grey-100 text-grey-700"
+                    >
+                      <ActionButtonIcon src={stopActionIcon} className="size-4" />
+                    </button>
+                  ) : (
                   <button
                     type="button"
                     aria-label="Stop generating"
@@ -1768,8 +2182,17 @@ export function ChatV42Page() {
                       ask ? "size-9 rounded-[var(--radius-md)]" : "size-8 rounded-full",
                     )}
                   >
-                    <Square className="size-3.5 fill-current" aria-hidden />
+                    <ActionButtonIcon src={stopActionIcon} className="size-4" />
                   </button>
+                  )
+                ) : askV50 ? (
+                  <IconSemiPrimaryButton
+                    type="submit"
+                    aria-label="Send"
+                    disabled={!ready || busy || draft.trim().length === 0}
+                  >
+                    <ActionButtonIcon src={arrowTopIcon} />
+                  </IconSemiPrimaryButton>
                 ) : (
                 <button
                   type="submit"
@@ -1780,7 +2203,7 @@ export function ChatV42Page() {
                     ask ? "size-9 rounded-[var(--radius-md)]" : "size-8 rounded-full",
                   )}
                 >
-                  <ArrowUp className="size-4" aria-hidden />
+                  <ActionButtonIcon src={arrowTopIcon} />
                 </button>
                 )}
               </div>
@@ -1796,6 +2219,7 @@ export function ChatV42Page() {
             ) : null}
             <p className={cn("text-center text-xs leading-4 text-grey-500", ask ? "mt-2" : "mt-3")}>
               This is an AI-powered platform and can make mistakes. Please double-check responses.
+              {askNext ? " Replies are generated by AI." : null}
             </p>
           </form>
           </div>
@@ -1804,7 +2228,7 @@ export function ChatV42Page() {
               <button
                 type="button"
                 aria-label="Close sources"
-                className="fixed inset-0 z-40 bg-[rgba(18,18,18,0.4)] desktop:hidden"
+                className="fixed inset-0 z-40 bg-[rgba(18,18,18,0.6)] backdrop-blur-[16px] desktop:hidden"
                 onClick={() => showSources(null)}
               />
               <SourcesPanel
@@ -1812,9 +2236,9 @@ export function ChatV42Page() {
                 onClose={() => showSources(null)}
                 onOpen={openPreview}
                 more={pageHeader && isOfficer ? moreDocs : undefined}
-                pane={pageHeader && isOfficer ? sourcePane : undefined}
-                onPane={pageHeader && isOfficer ? setSourcePane : undefined}
-                search={pageHeader && isOfficer ? { query: searchQuery, hits, searching, hideScore: askNext, cited: replySources, onFlag: askNext ? reportLatest : undefined, onOpenDoc: (id) => openPreview(id, replySources.find((source) => source.id === id) ?? (cited?.query === searchQuery.trim() ? cited.sources.find((source) => source.id === id) : undefined)) } : undefined}
+                pane={pageHeader && isOfficer && !askNext ? sourcePane : undefined}
+                onPane={pageHeader && isOfficer && !askNext ? setSourcePane : undefined}
+                search={(pageHeader || askNext) && isOfficer ? { query: searchQuery, hits, searching, hideScore: askNext, cited: replySources, onOpenDoc: (id) => openPreview(id, replySources.find((source) => source.id === id) ?? (cited?.query === searchQuery.trim() ? cited.sources.find((source) => source.id === id) : undefined)) } : undefined}
                 sheet
               />
               <SourcesPanel
@@ -1825,9 +2249,9 @@ export function ChatV42Page() {
                 }}
                 onOpen={openPreview}
                 more={pageHeader && isOfficer ? moreDocs : undefined}
-                pane={pageHeader && isOfficer ? sourcePane : undefined}
-                onPane={pageHeader && isOfficer ? setSourcePane : undefined}
-                search={pageHeader && isOfficer ? { query: searchQuery, hits, searching, hideScore: askNext, cited: replySources, onFlag: askNext ? reportLatest : undefined, onOpenDoc: (id) => openPreview(id, replySources.find((source) => source.id === id) ?? (cited?.query === searchQuery.trim() ? cited.sources.find((source) => source.id === id) : undefined)) } : undefined}
+                pane={pageHeader && isOfficer && !askNext ? sourcePane : undefined}
+                onPane={pageHeader && isOfficer && !askNext ? setSourcePane : undefined}
+                search={(pageHeader || askNext) && isOfficer ? { query: searchQuery, hits, searching, hideScore: askNext, cited: replySources, onOpenDoc: (id) => openPreview(id, replySources.find((source) => source.id === id) ?? (cited?.query === searchQuery.trim() ? cited.sources.find((source) => source.id === id) : undefined)) } : undefined}
                 className="desktop:col-span-4 desktop:m-0 desktop:w-auto desktop:min-w-0 desktop:rounded-none desktop:border-y-0 desktop:border-r-0 desktop:border-l desktop:border-grey-100 desktop:bg-white desktop:shadow-none"
               />
             </>
@@ -1836,7 +2260,7 @@ export function ChatV42Page() {
             <button
               type="button"
               aria-label="Close Document Search Accuracy"
-              className="fixed inset-0 z-40 bg-[rgba(18,18,18,0.4)] desktop:hidden"
+              className="fixed inset-0 z-40 bg-[rgba(18,18,18,0.6)] backdrop-blur-[16px] desktop:hidden"
               onClick={() => setMobileSearchOpen(false)}
             />
           ) : null}
@@ -1857,7 +2281,6 @@ export function ChatV42Page() {
               onOpenDoc={chat45 ? (id) => openPreview(id, cited?.query === searchQuery.trim() ? cited.sources.find((source) => source.id === id) : undefined) : undefined}
               hideScore={askNext}
               cited={replySources}
-              onFlag={askNext ? reportLatest : undefined}
             />
           ) : null}
           {ask && inspectorColumn && !sourcesOpen ? (
@@ -1876,10 +2299,9 @@ export function ChatV42Page() {
               onOpenDoc={chat45 ? (id) => openPreview(id, cited?.query === searchQuery.trim() ? cited.sources.find((source) => source.id === id) : undefined) : undefined}
               hideScore={askNext}
               cited={replySources}
-              onFlag={askNext ? reportLatest : undefined}
               className={drawer ? "desktop:col-span-4 desktop:m-0 desktop:w-auto desktop:min-w-0 desktop:rounded-none desktop:border-y-0 desktop:border-r-0 desktop:border-l desktop:border-grey-100 desktop:bg-white desktop:shadow-none" : undefined}
             />
-          ) : ask && isOfficer && !sourcesOpen ? (
+          ) : ask && isOfficer && !sourcesOpen && !askNext ? (
             <div className={cn("hidden w-16 shrink-0 flex-col items-center desktop:flex", drawer && "desktop:col-span-1 desktop:w-auto", pageHeader ? "desktop:bg-grey-50" : chat45 && "desktop:bg-grey-25")}>
               <div className={pageHeader ? "flex flex-col items-center gap-4 px-2 pt-5" : "flex h-[72px] items-center justify-center"}>
               {pageHeader ? (
@@ -1905,7 +2327,7 @@ export function ChatV42Page() {
                   onClick={() => toggleInspector(false)}
                   className="grid size-8 place-items-center rounded-[8px] border border-grey-200 bg-white text-grey-500 hover:bg-grey-50"
                 >
-                  <PanelRightOpen className="size-4" aria-hidden />
+                  <ActionButtonIcon src={sidebarToggleGlyph} className="-scale-x-100" />
                 </button>
               )}
               </div>
@@ -1925,17 +2347,52 @@ export function ChatV42Page() {
           />
         ) : null}
       </div>
-      {chat45 ? <DocumentPreviewDrawer docId={previewDocId} citation={previewCitation} onClose={() => { setPreviewDocId(null); setPreviewCitation(null); }} /> : null}
+      {chat45 ? <DocumentPreviewDrawer docId={previewDocId} citation={previewCitation} pdfOnly onClose={() => { setPreviewDocId(null); setPreviewCitation(null); }} /> : null}
       {report ? (
         <ReportDialog
           reply={report.reply}
           flagged={report.flagged}
+          dls={isV48Path(location.pathname) || isV49Path(location.pathname) || askV50}
+          inputs={askV50}
           onClose={() => setReport(null)}
           onSubmit={(filed) => {
-            downloadDebug(report.question, report.reply, filed);
-            setReport(null);
+            if (!active) return;
+            setThreads((current) =>
+              current.map((thread) =>
+                thread.id === active.id
+                  ? {
+                      ...thread,
+                      messages: thread.messages.map((message, index) =>
+                        index === report.index ? { ...message, flagged: true, flaggedSources: filed.flagged } : message,
+                      ),
+                    }
+                  : thread,
+              ),
+            );
           }}
         />
+      ) : null}
+      {pendingDelete ? (
+        <TempoModal
+          onClose={() => setPendingDelete(null)}
+          closeLabel="Cancel delete"
+          titleId="delete-chat-title"
+          title="Delete this chat?"
+          subtitle={threads.find((thread) => thread.id === pendingDelete)?.title}
+        >
+          <ModalActions>
+            <ActionButton variant="secondaryMono" className={MODAL_BUTTON} onClick={() => setPendingDelete(null)}>Cancel</ActionButton>
+            <ActionButton
+              className={MODAL_BUTTON}
+              onClick={() => {
+                deleteThread(pendingDelete);
+                setPendingDelete(null);
+              }}
+            >
+              Delete
+            </ActionButton>
+          </ModalActions>
+        </TempoModal>
       ) : null}
     </div>
   );
@@ -2025,17 +2482,25 @@ function shortClause(clause: string) {
   return clause.replace(/^Clause /, "Cl. ");
 }
 
-/** ➗ Category Chip · Size=md · Status=Default. Add `rounded-full` for Outline Pill or `rounded-[6px]` for Outline Rect. */
-const CATEGORY_CHIP =
-  "inline-flex min-h-[30px] max-w-full items-center gap-0.5 bg-grey-25 px-2.5 py-1.5 text-sm leading-[18px] font-bold text-grey-700 inset-ring inset-ring-grey-100 hover:bg-purple-100 hover:inset-ring-purple-600 hover:text-purple-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
+/** ➗ Filter Chip · Size=sm · Style=Outline Pill · Status=Default. */
+const SMALL_CHIP =
+  "inline-flex h-[26px] max-w-full items-center gap-1 rounded-full border border-grey-100 bg-grey-25 px-2 text-[11px] leading-[14px] font-bold text-grey-700 hover:border-grey-300 hover:text-black focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
+
+/** Empty-chat prompts. Filter Chip lg: 42px, one line. The label does not wrap. */
+const PROMPT_CHIP =
+  "inline-flex min-h-[42px] max-w-full items-center gap-1 whitespace-nowrap rounded-[6px] border border-grey-100 bg-grey-25 px-2.5 py-3 text-sm leading-[18px] font-bold text-grey-700 hover:border-grey-200 hover:text-black disabled:bg-grey-50 disabled:text-grey-300 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
+
+/** One step above the source chip: 32px, 12px type, 12px padding. */
+const SOURCE_LIST_CHIP =
+  "inline-flex h-8 max-w-full items-center gap-1 rounded-full border border-grey-100 bg-grey-25 px-3 text-xs leading-4 font-bold text-grey-700 hover:border-grey-300 hover:text-black focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
 
 function SourcesButton({ sources, open, onOpen, chip = false }: { sources: Source[]; open: boolean; onOpen: () => void; chip?: boolean }) {
   const count = sources.length;
   const label = count === 1 ? "1 Source" : `${count} Sources`;
   if (chip) {
     return (
-      <button type="button" aria-expanded={open} onClick={onOpen} className={cn(CATEGORY_CHIP, "rounded-full")}>
-        {label}
+      <button type="button" aria-expanded={open} onClick={onOpen} className={SOURCE_LIST_CHIP}>
+        View sources
       </button>
     );
   }
@@ -2086,7 +2551,6 @@ function SourcesPanel({
     onOpenDoc?: (id: string) => void;
     hideScore?: boolean;
     cited?: Source[];
-    onFlag?: (sourceId: string) => void;
   };
   sheet?: boolean;
   className?: string;
@@ -2098,13 +2562,13 @@ function SourcesPanel({
       className={cn(
         "flex-col overflow-hidden bg-white",
         sheet
-          ? "fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-3.5rem)] flex-col rounded-t-[var(--radius-md)] bg-white pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-light-bg)] desktop:hidden"
+          ? "fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-3.5rem)] flex-col rounded-t-[var(--radius-2xl)] bg-white pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-light-bg)] desktop:hidden"
           : "hidden desktop:flex desktop:min-h-0 desktop:flex-col",
         className,
       )}
     >
-      <header className={cn("px-6 pt-6", onPane ? "pb-4" : "pb-2")}>
-        <div className={cn("flex gap-4", onPane ? "items-center gap-2" : "items-start")}>
+      <header className={cn(sheet && !onPane ? "relative flex h-16 items-center justify-center px-4" : cn("px-6 pt-6", onPane ? "pb-4" : "pb-2"))}>
+        <div className={cn("flex gap-4", sheet && !onPane ? "w-full items-center justify-center" : onPane ? "items-center gap-2" : "items-start")}>
           {onPane ? (
             <div role="tablist" aria-label="Sources panel" className="flex min-w-0 flex-1 gap-1 rounded-full bg-grey-100 p-1">
               {([
@@ -2128,16 +2592,16 @@ function SourcesPanel({
               ))}
             </div>
           ) : (
-            <h2 className="min-w-0 flex-1 text-[20px] leading-7 font-bold text-black">Sources</h2>
+            <h2 className={cn("min-w-0 font-bold text-black", sheet ? "px-8 text-center text-base leading-[22px] text-[#121212]" : "flex-1 text-[20px] leading-7")}>Sources</h2>
           )}
           {sheet ? (
             <button
               type="button"
               aria-label="Close sources"
               onClick={onClose}
-              className="shrink-0 rounded-[var(--radius-md)] p-3 text-black hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+              className={cn("shrink-0 text-black hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none", sheet && !onPane ? "absolute right-4 grid size-6 place-items-center" : "rounded-[var(--radius-md)] p-3")}
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+              <svg width="24" height="24" viewBox="0 0 16 16" fill="none" aria-hidden className={sheet && !onPane ? "size-6" : "size-4"}>
                 <path d="M12 4L4 12M4 4l8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </button>
@@ -2151,14 +2615,9 @@ function SourcesPanel({
       {accuracy ? (
         <div className="flex min-h-0 flex-1 flex-col">
           {search.query.trim() ? (
-            <div className="px-6 pb-4">
-              <div className="flex items-start gap-2 text-grey-500">
-                <SearchIcon />
-                <p className="min-w-0 flex-1 text-sm leading-5 text-grey-600">
-                  Searched for <span className="font-bold text-black">{search.query.trim()}</span>
-                </p>
-              </div>
-            </div>
+            <p className="border-b border-grey-100 px-6 pb-4 text-sm leading-5 text-grey-600">
+              Results for <span className="font-bold text-black">“{search.query.trim()}”</span>
+            </p>
           ) : null}
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
             {!search.query.trim() ? (
@@ -2166,7 +2625,7 @@ function SourcesPanel({
             ) : search.searching && !search.hideScore ? (
               <p className="py-12 text-center text-sm text-grey-400">Searching documents by meaning…</p>
             ) : search.hideScore ? (
-              <AccuracyList sources={search.cited ?? []} onFlag={search.onFlag} onOpen={search.onOpenDoc ? (source) => search.onOpenDoc?.(source.id) : undefined} />
+              <AccuracyList sources={search.cited ?? []} onOpen={search.onOpenDoc ? (source) => search.onOpenDoc?.(source.id) : undefined} />
             ) : search.hits.length === 0 ? (
               <EmptySpot image={searchIllustration} title="No matching documents" line={`Nothing in the Document Library matches “${search.query.trim()}”.`} />
             ) : (
@@ -2193,34 +2652,63 @@ function SourcesPanel({
           </div>
         </div>
       ) : (
+      <>
+      {search?.hideScore && search.query.trim() ? (
+        <p className="border-b border-grey-100 px-6 pb-4 text-sm leading-5 text-grey-600">
+          Results for <span className="font-bold text-black">“{search.query.trim()}”</span>
+        </p>
+      ) : null}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-2">
         {sources.length === 0 && !(more && more.length > 0) ? (
           <div className="flex-1 px-5">
             <EmptySpot
-              image={sourcesIllustration}
-              title="No sources yet"
-              line="Ask a question in the chat. The documents the answer cites appear here."
+              image={search?.hideScore && search.query.trim() ? searchIllustration : sourcesIllustration}
+              title={search?.hideScore && search.query.trim() ? "No sources on this reply" : "No sources yet"}
+              line={search?.hideScore && search.query.trim() ? "This answer did not cite a document or clause." : "Ask a question in the chat. The documents the answer cites appear here."}
             />
           </div>
         ) : null}
-        {sources.map((source, index) => (
-          <button
-            key={source.id}
-            type="button"
-            onClick={() => onOpen(source.id, source)}
-            className={cn(
-              "flex w-full gap-3 border-b border-grey-100 px-6 py-4 text-left hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none",
-              !(more && more.length > 0) && "last:border-b-0",
-            )}
-          >
-            <span className="w-4 shrink-0 text-xs leading-4 font-bold text-grey-600">{index + 1}</span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-xs leading-4 text-grey-400">{source.version} · {source.page} · {shortClause(source.clause)}</span>
-              <span className="text-base leading-5 font-bold text-black">{source.name}</span>
-              <span className="line-clamp-2 text-sm leading-[18px] text-grey-600">{source.passage}</span>
-            </span>
-          </button>
-        ))}
+        {sources.map((source, index) => {
+          const officer = Boolean(search?.onOpenDoc);
+          const row = (
+            <>
+              <span className="w-4 shrink-0 text-xs leading-4 font-bold text-grey-600">{index + 1}</span>
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
+                {officer ? (
+                  <button type="button" onClick={() => onOpen(source.id, source)} className="flex flex-col gap-1 text-left">
+                    <span className="text-xs leading-4 text-grey-400">{source.version} · {source.page} · {shortClause(source.clause)}</span>
+                    <span className="text-base leading-5 font-bold text-black">{source.name}</span>
+                    <span className="line-clamp-2 text-sm leading-[18px] text-grey-600">{source.passage}</span>
+                  </button>
+                ) : (
+                  <span className="flex flex-col gap-1">
+                    <span className="text-xs leading-4 text-grey-400">{source.version} · {source.page} · {shortClause(source.clause)}</span>
+                    <span className="text-base leading-5 font-bold text-black">{source.name}</span>
+                    <span className="line-clamp-2 text-sm leading-[18px] text-grey-600">{source.passage}</span>
+                  </span>
+                )}
+                {officer ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpen(source.id, source)}
+                    className="w-fit text-sm font-bold text-purple-600"
+                  >
+                    View
+                  </button>
+                ) : null}
+              </span>
+            </>
+          );
+          const rowClass = cn(
+            "flex w-full gap-3 border-b border-grey-100 px-6 py-4 text-left hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none",
+            !(more && more.length > 0) && "last:border-b-0",
+          );
+          return officer ? (
+            <div key={source.id} className={rowClass}>{row}</div>
+          ) : (
+            <button key={source.id} type="button" onClick={() => onOpen(source.id, source)} className={rowClass}>{row}</button>
+          );
+        })}
         {more?.map((doc, index) => (
           <button
             key={doc.id}
@@ -2237,6 +2725,7 @@ function SourcesPanel({
           </button>
         ))}
       </div>
+      </>
       )}
     </section>
   );
@@ -2274,19 +2763,185 @@ function Rich({ text, cite }: { text: string; cite?: Cite }) {
 }
 
 /** ➗ Category Chip · Size=sm · Style=Solid Pill, icon off. Sits after the sentence it supports; `+N` counts the other sources. */
-function SourcePill({ sources, onOpen }: { sources: Source[]; onOpen: () => void }) {
+function SourcePill({
+  sources,
+  onOpen,
+  preview = false,
+  onOpenOne,
+  flow1 = false,
+}: {
+  sources: Source[];
+  onOpen: () => void;
+  /** v46 and v47: hover opens a Coach Mark for the passage, and steps through the sources on this chip. */
+  preview?: boolean;
+  onOpenOne?: (source: Source) => void;
+  /** v50: phone tap opens the document. Desktop hover card closes on leave, Escape, or a tap outside. */
+  flow1?: boolean;
+}) {
   const [first, ...rest] = sources;
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      title={sources.map((source) => `${source.name} · ${source.clause}`).join("\n")}
-      aria-label={`Source: ${sources.map((source) => source.name).join(", ")}`}
-      className="mx-2 my-0.5 inline-flex h-[26px] max-w-[200px] items-center gap-1 rounded-full bg-grey-50 px-2 py-1.5 align-middle text-[11px] leading-[14px] font-bold text-grey-700 hover:inset-ring hover:inset-ring-grey-200 hover:text-black focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+  const section = (page?: string) => (page && page.toLowerCase() !== "basic" ? page : "");
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
+  const tipId = useId();
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const showTimer = useRef<number | null>(null);
+  const hideTimer = useRef<number | null>(null);
+  const [phone, setPhone] = useState(false);
+  const current = sources[Math.min(index, sources.length - 1)];
+
+  useEffect(() => {
+    if (!flow1) return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setPhone(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [flow1]);
+
+  useEffect(() => {
+    if (!flow1 || !open || phone) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      setIndex(0);
+    };
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (anchorRef.current?.contains(target)) return;
+      if (document.getElementById(tipId)?.contains(target)) return;
+      setOpen(false);
+      setIndex(0);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [flow1, open, phone, tipId]);
+
+  function showSoon() {
+    if (!preview || (flow1 && phone)) return;
+    if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    if (showTimer.current) window.clearTimeout(showTimer.current);
+    showTimer.current = window.setTimeout(() => setOpen(true), 200);
+  }
+  function hideSoon() {
+    if (showTimer.current) window.clearTimeout(showTimer.current);
+    hideTimer.current = window.setTimeout(() => {
+      setOpen(false);
+      setIndex(0);
+    }, 120);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (showTimer.current) window.clearTimeout(showTimer.current);
+      if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    };
+  }, []);
+
+  const [onOwnLine, setOnOwnLine] = useState(false);
+  useLayoutEffect(() => {
+    const button = anchorRef.current;
+    const parent = button?.parentElement;
+    if (!button || parent?.tagName !== "P") return;
+    const measure = () => {
+      const previous = button.style.marginLeft;
+      button.style.marginLeft = "0px";
+      const wrapped = button.getBoundingClientRect().left - parent.getBoundingClientRect().left <= 1;
+      button.style.marginLeft = previous;
+      setOnOwnLine((current) => (current === wrapped ? current : wrapped));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, []);
+
+  const last = index >= sources.length - 1;
+  const card = preview && current ? (
+    <DlsTooltip
+      id={tipId}
+      open={open}
+      side="bottom"
+      mode="dark"
+      interactive
+      plain
+      anchorRef={anchorRef}
+      className="relative w-[320px] rounded-[var(--radius-md)] p-3"
+      onMouseEnter={showSoon}
+      onMouseLeave={hideSoon}
     >
-      <span className="min-w-0 truncate">{shortDocument(first.name)}</span>
-      {rest.length ? <span className="shrink-0">+{rest.length}</span> : null}
-    </button>
+      <span className="flex flex-col gap-2">
+        <span className="truncate text-sm leading-[18px] font-bold text-white">{shortDocument(current.name)}</span>
+        <span className="flex flex-col gap-1">
+          <span className="flex flex-col gap-1 text-sm leading-[18px] text-grey-200">
+            {section(current.page) ? <span>{section(current.page)}</span> : null}
+            {current.clause && current.clause !== "Requirement" && current.clause !== current.page ? (
+              <span>{current.clause}</span>
+            ) : null}
+            <span className="line-clamp-4">{current.passage}</span>
+          </span>
+          <span className="flex items-center justify-between gap-1">
+            {sources.length > 1 ? (
+              <span className="text-sm leading-[18px] text-white">Page {index + 1} of {sources.length}</span>
+            ) : <span />}
+            <button
+              type="button"
+              onClick={() => {
+                if (sources.length > 1 && !last) {
+                  setIndex((value) => value + 1);
+                  return;
+                }
+                onOpenOne?.(current);
+              }}
+              className="inline-flex h-7 shrink-0 items-center rounded-[60px] border border-white bg-transparent px-3 text-sm leading-[18px] font-bold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
+            >
+              {sources.length > 1 && !last ? "Next" : "View"}
+            </button>
+          </span>
+        </span>
+      </span>
+    </DlsTooltip>
+  ) : null;
+
+  const SourceChip = flow1 ? FilterChip : "button";
+  return (
+    <>
+      <SourceChip
+        ref={anchorRef}
+        type="button"
+        size={flow1 ? "sm" : undefined}
+        onClick={() => {
+          if (flow1 && phone) {
+            if (sources.length === 1 && onOpenOne) onOpenOne(sources[0]);
+            else onOpen();
+            return;
+          }
+          if (!preview) onOpen();
+          else setOpen(true);
+        }}
+        onMouseEnter={showSoon}
+        onMouseLeave={hideSoon}
+        onFocus={showSoon}
+        onBlur={hideSoon}
+        aria-describedby={preview && open ? tipId : undefined}
+        aria-expanded={preview ? open : undefined}
+        title={preview ? undefined : sources.map((source) => `${source.name} · ${source.clause}`).join("\n")}
+        aria-label={`Source: ${sources.map((source) => preview && section(source.page) ? `${source.name}, ${section(source.page)}` : source.name).join(", ")}`}
+        className={cn(
+          flow1 ? undefined : SMALL_CHIP,
+          onOwnLine ? "mt-2" : "mx-2 my-0.5",
+          "align-middle",
+          preview ? "max-w-[280px]" : "max-w-[200px]",
+        )}
+      >
+        <span className="min-w-0 truncate">{shortDocument(first.name)}</span>
+        {rest.length ? <span className="shrink-0">+{rest.length}</span> : null}
+      </SourceChip>
+      {card}
+    </>
   );
 }
 
@@ -2337,13 +2992,25 @@ function ListBlock({ title, items, cite }: { title?: string; items: string[]; ci
       {items.length > LIST_PREVIEW ? (
         <button
           type="button"
+          aria-expanded={all}
           onClick={() => setAll((value) => !value)}
           className="w-fit text-sm leading-5 font-bold text-purple-600 hover:underline focus-visible:rounded-[var(--radius-sm)] focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
         >
-          {all ? "Show fewer" : `Show all ${items.length}`}
+          {all ? "Show less" : "Show more"}
         </button>
       ) : null}
     </div>
+  );
+}
+
+function AnswerAction({ label, to }: { label: string; to: "projects" }) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const href = to === "projects" ? cutWorksHref(pathname) : pathname;
+  return (
+    <ActionButton size="sm" className="w-fit" onClick={() => navigate(href)}>
+      {label}
+    </ActionButton>
   );
 }
 
@@ -2355,6 +3022,8 @@ function ReplyBlock({ block, cite }: { block: AskBlock; cite?: Cite }) {
       return <p className="text-base leading-6 text-black"><Rich text={block.text} cite={cite} /></p>;
     case "note":
       return <p className="border-l-2 border-purple-300 pl-3 text-sm leading-5 text-grey-700"><Rich text={block.text} cite={cite} /></p>;
+    case "action":
+      return <AnswerAction label={block.label} to={block.to} />;
     case "list":
       return <ListBlock title={block.title} items={block.items} cite={cite} />;
     case "steps":
@@ -2384,27 +3053,27 @@ function ReplyBlock({ block, cite }: { block: AskBlock; cite?: Cite }) {
       );
     case "figure":
       return (
-        <div className="flex flex-col gap-0.5 rounded-[var(--radius-md)] bg-grey-50 px-4 py-3">
-          <p className="text-2xl leading-8 font-bold text-black tabular-nums">{block.value}</p>
-          <p className="text-sm leading-5 text-grey-700"><Rich text={block.label} cite={cite} /></p>
-        </div>
+        <p className="text-base leading-5 text-black">
+          <span className="font-bold">{block.value}.</span> <Rich text={block.label} cite={cite} />
+        </p>
       );
     case "table":
       return (
-        <div className="@container overflow-hidden rounded-[var(--radius-md)] border border-grey-100" role="table">
-          <div role="row" className="hidden bg-grey-50 text-xs leading-4 font-bold text-grey-700 @md:grid @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <p role="columnheader" className="px-3 py-2">{block.columns[0]}</p>
-            <p role="columnheader" className="px-3 py-2">{block.columns[1]}</p>
-          </div>
-          <div role="rowgroup" className="divide-y divide-grey-100 @md:border-t @md:border-grey-100">
-            {block.rows.map(([label, value]) => (
-              <div key={label} role="row" className="grid gap-0.5 px-3 py-2.5 text-sm leading-5 @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @md:gap-0 @md:px-0">
-                <p role="cell" className="font-bold text-black @md:px-3">{label}</p>
-                <p role="cell" className="text-grey-700 [overflow-wrap:anywhere] @md:px-3">{value}</p>
-              </div>
+        <DlsTable className="overflow-hidden rounded-[var(--radius-md)] border border-grey-100">
+          <DlsTableHead>
+            {block.columns.map((column) => (
+              <DlsTh key={column}>{column}</DlsTh>
             ))}
-          </div>
-        </div>
+          </DlsTableHead>
+          <DlsTableBody>
+            {block.rows.map(([label, value]) => (
+              <DlsTr key={label}>
+                <DlsTd className="font-bold">{label}</DlsTd>
+                <DlsTd className="[overflow-wrap:anywhere]">{value}</DlsTd>
+              </DlsTr>
+            ))}
+          </DlsTableBody>
+        </DlsTable>
       );
     case "section":
       return (
@@ -2428,22 +3097,21 @@ function ReplyBlocks({ blocks, cite, className }: { blocks: AskBlock[]; cite?: C
 
 function FollowUps({ asks, disabled, onAsk }: { asks: string[]; disabled: boolean; onAsk: (ask: string) => void }) {
   return (
-    <div className="mt-2 flex flex-col gap-2">
-      <p className="text-sm leading-5 font-bold text-grey-700">Ask next</p>
-      <div className="flex flex-col items-start gap-2">
-        {asks.map((ask) => (
-          <button
-            key={ask}
-            type="button"
-            disabled={disabled}
-            onClick={() => onAsk(ask)}
-            className={cn(CATEGORY_CHIP, "items-start rounded-[6px] text-left disabled:opacity-40")}
-          >
-            <ArrowRight aria-hidden className="mt-px size-4 shrink-0" />
-            {ask}
-          </button>
-        ))}
-      </div>
+    <div className="mt-2 flex flex-col items-start gap-2">
+      <p className="text-sm leading-[18px] text-grey-700">You might also ask:</p>
+      {asks.map((ask) => (
+        <ActionButton
+          key={ask}
+          variant="tertiary"
+          size="sm"
+          disabled={disabled}
+          onClick={() => onAsk(ask)}
+          iconStart={<ActionButtonIcon src={thinkingCaretRight} className="mt-px" />}
+          className="h-auto max-w-full items-start justify-start gap-2 text-left whitespace-normal"
+        >
+          {ask}
+        </ActionButton>
+      ))}
     </div>
   );
 }
@@ -2500,6 +3168,118 @@ function ButterflyWing({ id }: { id: string }) {
   );
 }
 
+const THINKING_STEPS = [
+  "Reading the question",
+  "Searching the tenancy documents",
+  "Checking the cited sources",
+  "Preparing the answer",
+];
+
+function ThinkingSteps({ shown }: { shown: readonly string[] }) {
+  return (
+    <div className="w-full rounded-[8px] border border-grey-200 bg-white p-3">
+      <ul className="flex flex-col gap-2">
+        {shown.map((line) => (
+          <li key={line} className="flex items-center gap-1">
+            <img src={thinkingDot} alt="" width={16} height={16} className="size-4 shrink-0" />
+            <span className="text-xs leading-4 text-grey-500">{line}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** v47 wait. A short reply shimmers with no clock. The number appears once the wait passes 3 seconds. */
+function ThinkingNow({ paced = false }: { paced?: boolean }) {
+  const [elapsed, setElapsed] = useState(0);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const started = Date.now();
+    const timer = window.setInterval(() => setElapsed(Date.now() - started), 100);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.floor(elapsed / 1000);
+  const step = Math.min(THINKING_STEPS.length - 1, Math.floor(elapsed / 700));
+  const showClock = paced ? elapsed >= 3000 : seconds > 3;
+  const reached = THINKING_STEPS.slice(0, step + 1);
+  return (
+    <div className="flex w-full flex-col items-start gap-1" role="status">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex items-center gap-2 rounded-[4px] focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+      >
+        <img src={thinkingSparkles} alt="" width={16} height={16} className="ask-sparkle-pulse size-4 shrink-0" />
+        <span className="ask-shimmer text-xs leading-4">Thinking</span>
+        {showClock ? <span className="text-xs leading-4 text-grey-300">· {Math.max(paced ? 3 : 0, seconds)}s</span> : null}
+        <img src={open ? thinkingCaretDown : thinkingCaretRight} alt="" width={16} height={16} className="size-4 shrink-0" />
+      </button>
+      {paced ? (showClock ? <p className="pl-6 text-xs leading-4 text-grey-500">{THINKING_STEPS[step]}</p> : null) : (
+        <p className="pl-6 text-xs leading-4 text-grey-500">{THINKING_STEPS[step]}</p>
+      )}
+      {open ? <ThinkingSteps shown={paced ? reached : THINKING_STEPS} /> : null}
+    </div>
+  );
+}
+
+function ThoughtSummary({ seconds, steps }: { seconds: number; steps?: readonly string[] }) {
+  const [open, setOpen] = useState(false);
+  const shown = steps && steps.length > 0 ? steps : THINKING_STEPS;
+  return (
+    <div className="mb-2 flex w-full flex-col items-start gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex items-center gap-2 rounded-[4px] focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+      >
+        <span className="text-xs leading-4 text-grey-500">Thought for {seconds}s</span>
+        <img src={open ? thinkingCaretDown : thinkingCaretRight} alt="" width={16} height={16} className="size-4 shrink-0" />
+      </button>
+      {open ? <ThinkingSteps shown={shown} /> : null}
+    </div>
+  );
+}
+
+function ExtendedThinking() {
+  const [seconds, setSeconds] = useState(0);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const shown = THINKING_STEPS.slice(0, Math.min(THINKING_STEPS.length, 1 + Math.floor(seconds / 8)));
+  return (
+    <div className="flex w-full flex-col items-start gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex items-center gap-2 rounded-[4px] focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+      >
+        <img src={thinkingSparkles} alt="" width={16} height={16} className="size-4 shrink-0" />
+        <span className="text-xs leading-4 text-grey-500">Thinking...</span>
+        <span className="text-xs leading-4 text-grey-300">{seconds}s</span>
+        <img src={open ? thinkingCaretDown : thinkingCaretRight} alt="" width={16} height={16} className="size-4 shrink-0" />
+      </button>
+      {open ? (
+        <div className="w-full rounded-[8px] border border-grey-200 bg-white p-3">
+          <ul className="flex flex-col gap-2">
+            {shown.map((line) => (
+              <li key={line} className="flex items-center gap-1">
+                <img src={thinkingDot} alt="" width={16} height={16} className="size-4 shrink-0" />
+                <span className="text-xs leading-4 text-grey-500">{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function ThinkingButterfly() {
   const id = useId().replace(/:/g, "");
   return (
@@ -2530,14 +3310,17 @@ function ThinkingButterfly() {
 }
 
 /** Reveals the answer a few words at a time, like a streamed reply. */
-function StreamText({ text, onDone }: { text: string; onDone: () => void }) {
+function StreamText({ text, onDone, onProgress }: { text: string; onDone: () => void; onProgress?: (shown: string) => void }) {
   const words = text.split(/(\s+)/);
   const [count, setCount] = useState(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? words.length : 0,
   );
   const done = useRef(onDone);
+  const progress = useRef(onProgress);
   done.current = onDone;
+  progress.current = onProgress;
   useEffect(() => {
+    progress.current?.(words.slice(0, count).join(""));
     if (count >= words.length) {
       done.current();
       return;
@@ -2561,78 +3344,165 @@ function MessageChatIcon({ className }: { className?: string }) {
 
 function ClarificationCard({
   clarify,
-  answered,
-  choice,
-  onPick,
-  onElse,
+  settled,
+  hideSettled = false,
+  autoSend = false,
+  library = false,
+  onStage,
+  onMove,
+  onSubmit,
 }: {
   clarify: AskClarify;
-  answered: boolean;
-  choice?: string;
-  onPick: (choice: string) => void;
-  onElse: () => void;
+  settled: boolean;
+  hideSettled?: boolean;
+  /** Last answer sends the set. There is no Submit button. */
+  autoSend?: boolean;
+  /** v50: Previous and Next are Text Semi-Rounded, Tertiary (Colored), sm. */
+  library?: boolean;
+  onStage: (stepIndex: number, choice: string) => void;
+  onMove: (cursor: number) => void;
+  onSubmit: () => void;
 }) {
-  const [elseOn, setElseOn] = useState(false);
-  if (answered) {
-    const picked = choice === "Skip" ? "Skipped" : choice;
+  const steps = clarifySteps();
+  const answers = steps.map((_, index) => clarify.answers?.[index] ?? "");
+  const ready = answers.every((item) => item);
+  useEffect(() => {
+    if (!autoSend || settled || !ready) return;
+    onSubmit();
+  }, [autoSend, settled, ready, onSubmit]);
+  if (settled) {
+    if (answers.some((item) => !item) || hideSettled) return null;
     return (
-      <div className="mt-3 flex flex-col gap-1 rounded-[var(--radius-sm)] border border-grey-100 bg-white px-4 py-3">
-        <div className="flex items-center gap-4">
-          <p className="min-w-0 flex-1 text-base leading-5 font-bold text-black">Clarification questions</p>
-          <p className="shrink-0 text-xs leading-4 text-grey-500">{clarify.index + 1} of {clarify.total} · Answered</p>
+      <div className="mt-3 rounded-[var(--radius-sm)] border border-grey-100 bg-white p-4">
+        <p className="text-base leading-5 font-bold text-black">Clarification questions</p>
+        <div className="mt-4 flex flex-col gap-4">
+          {steps.map((step, index) => (
+            <div key={step.field}>
+              <p className="text-base leading-5 text-black">{step.prompt}</p>
+              <p className="mt-1 text-sm leading-[18px] font-bold text-black">{answers[index] === "Skip" ? "Skipped" : answers[index]}</p>
+            </div>
+          ))}
         </div>
-        <p className="text-sm leading-[18px] text-grey-700">{clarify.prompt}</p>
-        {picked ? <p className="text-sm leading-[18px] font-bold text-black">{picked}</p> : null}
       </div>
     );
   }
+  const view = Math.min(steps.length - 1, Math.max(0, clarify.cursor ?? 0));
+  const step = steps[view];
+  const picked = answers[view];
+  const last = view === steps.length - 1;
   return (
     <div className="mt-3 rounded-[var(--radius-sm)] border border-grey-100 bg-white p-4">
-      <div className="flex items-center gap-4">
-        <p className="min-w-0 flex-1 text-base leading-5 font-bold text-black">Clarification questions</p>
-        <p className="shrink-0 text-xs leading-4 text-grey-500">{clarify.index + 1} of {clarify.total}</p>
-      </div>
-      <p className="mt-4 text-base leading-5 text-black">{clarify.prompt}</p>
-      <div className="mt-4 flex flex-col gap-1">
-        {clarify.options.map((option, index) => (
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-base leading-5 font-bold text-black">{step.prompt}</p>
+        {library ? (
+          <p className="shrink-0 text-xs leading-4 tabular-nums text-grey-500">{view + 1} of {steps.length}</p>
+        ) : (
+        <div className="flex shrink-0 items-center gap-1 text-sm leading-[18px] text-grey-500">
           <button
-            key={option}
             type="button"
-            onClick={() => onPick(option)}
-            className="group flex items-center gap-3 border-b border-grey-100 px-2 py-3 text-left hover:rounded-[var(--radius-sm)] hover:border-transparent hover:bg-grey-50 focus-visible:rounded-[var(--radius-sm)] focus-visible:border-transparent focus-visible:bg-grey-50 focus-visible:outline-none"
+            aria-label="Previous question"
+            disabled={view === 0}
+            onClick={() => onMove(view - 1)}
+            className="grid size-7 place-items-center rounded-[var(--radius-sm)] hover:bg-grey-50 hover:text-black focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
           >
-            <span className="grid size-7 shrink-0 place-items-center rounded-[var(--radius-md)] border border-grey-100 bg-grey-50 text-sm leading-[18px] font-bold text-grey-500 group-hover:bg-white group-hover:text-black group-focus-visible:bg-white group-focus-visible:text-black">{index + 1}</span>
-            <span className="text-base leading-5 text-black">{option}</span>
+            <ActionButtonIcon src={thinkingCaretRight} className="size-4 -scale-x-100" />
           </button>
-        ))}
-        <div className="flex items-center justify-between gap-3 px-2 py-3">
+          <span className="tabular-nums">{view + 1} of {steps.length}</span>
           <button
             type="button"
-            aria-pressed={elseOn}
-            onClick={() => {
-              setElseOn(true);
-              onElse();
-            }}
-            className="group flex min-w-0 items-center gap-3 text-left focus-visible:outline-none"
+            aria-label="Next question"
+            disabled={!picked || last}
+            onClick={() => onMove(view + 1)}
+            className="grid size-7 place-items-center rounded-[var(--radius-sm)] hover:bg-grey-50 hover:text-black focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
           >
-            <span
-              className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-[var(--radius-md)] border border-grey-300 bg-grey-25/10 text-grey-400 group-hover:bg-grey-50",
-                (elseOn ? "shadow-[0_0_0_4px_rgba(204,204,204,0.24)]" : "group-focus-visible:shadow-[0_0_0_4px_rgba(204,204,204,0.24)]"),
-              )}
-            >
-              <ActionButtonIcon src={editIcon} />
-            </span>
-            <span className={cn("truncate text-base leading-5", elseOn ? "text-black" : "text-grey-300")}>Something else</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onPick("Skip")}
-            className="inline-flex h-7 shrink-0 items-center rounded-[var(--radius-md)] border border-grey-300 bg-grey-25/10 px-3 text-sm leading-[18px] font-bold text-grey-700 hover:bg-grey-50 focus-visible:shadow-[0_0_0_4px_rgba(204,204,204,0.24)] focus-visible:outline-none"
-          >
-            Skip
+            <ActionButtonIcon src={thinkingCaretRight} className="size-4" />
           </button>
         </div>
+        )}
+      </div>
+      <ClarifyOptions
+        key={step.field}
+        options={step.options}
+        selected={picked}
+        onPick={(choice) => onStage(step.index, choice)}
+      />
+      {last && !autoSend ? (
+        <div className="mt-3 flex justify-end">
+          <button
+            type="button"
+            disabled={!ready}
+            onClick={onSubmit}
+            className="inline-flex h-8 items-center rounded-[var(--radius-md)] bg-purple-600 px-3 text-sm leading-[18px] font-bold text-white hover:bg-purple-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+          >
+            Submit
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ClarifyOptions({ options, selected, onPick }: { options: string[]; selected: string; onPick: (choice: string) => void }) {
+  const custom = selected && selected !== "Skip" && !options.includes(selected) ? selected : "";
+  const [elseText, setElseText] = useState(custom);
+  const [elseOn, setElseOn] = useState(false);
+  function sendElse() {
+    const text = elseText.trim();
+    if (text) onPick(text);
+  }
+  return (
+    <div className="mt-2 flex flex-col gap-1">
+      {options.map((option, index) => {
+        const on = selected === option;
+        return (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={on}
+          onClick={() => onPick(option)}
+          className={cn(
+            "group flex items-center gap-3 border-b border-grey-100 px-2 py-3 text-left hover:rounded-[var(--radius-sm)] hover:border-transparent hover:bg-grey-50 focus-visible:rounded-[var(--radius-sm)] focus-visible:border-transparent focus-visible:bg-grey-50 focus-visible:outline-none",
+            on && "rounded-[var(--radius-sm)] border-transparent bg-grey-50",
+          )}
+        >
+          <span className="grid size-7 shrink-0 place-items-center rounded-[var(--radius-md)] border border-grey-100 bg-grey-50 text-sm leading-[18px] font-bold text-grey-500 group-hover:bg-white group-hover:text-black group-focus-visible:bg-white group-focus-visible:text-black">{index + 1}</span>
+          <span className={cn("min-w-0 flex-1 text-base leading-5 text-black", on && "font-bold")}>{option}</span>
+          {on ? <ActionButtonIcon src={tickIcon} className="shrink-0" /> : null}
+        </button>
+        );
+      })}
+      <div className="flex items-center justify-between gap-3 px-2 py-3">
+        <label className="group flex min-w-0 flex-1 items-center gap-3">
+          <span
+            className={cn(
+              "grid size-7 shrink-0 place-items-center rounded-[var(--radius-md)] border border-grey-300 bg-grey-25/10 text-grey-400 group-hover:bg-grey-50",
+              elseOn && "shadow-[0_0_0_4px_rgba(204,204,204,0.24)]",
+            )}
+          >
+            <ActionButtonIcon src={editIcon} />
+          </span>
+          <input
+            value={elseText}
+            onChange={(event) => setElseText(event.target.value)}
+            onFocus={() => setElseOn(true)}
+            onBlur={() => setElseOn(false)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") return;
+              event.preventDefault();
+              sendElse();
+            }}
+            placeholder="Something else"
+            aria-label="Type your own answer"
+            className="min-w-0 flex-1 bg-transparent text-base leading-5 text-black outline-none placeholder:text-grey-300"
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => onPick("Skip")}
+          className="inline-flex h-7 shrink-0 items-center rounded-[var(--radius-md)] border border-grey-300 bg-grey-25/10 px-3 text-sm leading-[18px] font-bold text-grey-700 hover:bg-grey-50 focus-visible:shadow-[0_0_0_4px_rgba(204,204,204,0.24)] focus-visible:outline-none"
+        >
+          Skip
+        </button>
       </div>
     </div>
   );
@@ -2679,16 +3549,70 @@ async function writeClipboard(text: string) {
   }
 }
 
+const DOWN_REASONS = ["Wrong answer", "Not what I asked", "Missing details", "Something else"] as const;
+const UP_REASONS = ["Answered my question", "Know my next step", "No need to ask"] as const;
+
+function chosenThumb(feedback: Message["feedback"]): "up" | "down" | undefined {
+  if (!feedback) return undefined;
+  if (feedback.up && feedback.down) return feedback.vote === "down" ? "down" : "up";
+  if (feedback.up) return "up";
+  if (feedback.down) return "down";
+  return feedback.vote;
+}
+
+function thumbOn(feedback: Message["feedback"], side: "up" | "down") {
+  return chosenThumb(feedback) === side;
+}
+
+function ActionTip({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
+}) {
+  const tipId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  if (!isValidElement(children)) return children;
+  return (
+    <span className="relative inline-flex">
+      {cloneElement(children, {
+        ref: buttonRef,
+        "aria-describedby": open ? tipId : undefined,
+        onMouseEnter: () => setOpen(true),
+        onMouseLeave: () => setOpen(false),
+        onFocus: () => setOpen(true),
+        onBlur: () => setOpen(false),
+      })}
+      <DlsTooltip id={tipId} open={open} side="top" anchorRef={buttonRef}>
+        {label}
+      </DlsTooltip>
+    </span>
+  );
+}
+
 function AnswerActions({
   text,
   time,
   checkSearch,
   onReport,
+  flagged = false,
+  feedback,
+  onFeedback,
+  onRetry,
+  independent = false,
 }: {
   text: string;
   time: string | null;
   checkSearch?: { onOpen: () => void };
   onReport?: () => void;
+  flagged?: boolean;
+  feedback?: Message["feedback"];
+  onFeedback?: (feedback: Message["feedback"]) => void;
+  onRetry?: () => void;
+  /** v50: each thumb stands on its own, and thumbs-up has the three value choices. */
+  independent?: boolean;
 }) {
   const tipId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -2696,10 +3620,33 @@ function AnswerActions({
   const timer = useRef<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [tip, setTip] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteSide, setNoteSide] = useState<"up" | "down" | null>(null);
+  const [note, setNote] = useState(feedback?.note ?? "");
+  const [reason, setReason] = useState(feedback?.reason ?? "");
+  const rowRef = useRef<HTMLDivElement>(null);
+  const noteTitleId = useId();
 
   useEffect(() => () => {
     if (timer.current) window.clearTimeout(timer.current);
+    window.speechSynthesis?.cancel();
   }, []);
+
+  function listen() {
+    if (!window.speechSynthesis) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }
 
   const copy = async () => {
     const ok = await writeClipboard(text);
@@ -2713,8 +3660,155 @@ function AnswerActions({
     }, 2000);
   };
 
+  function vote(next: "up" | "down") {
+    if (!onFeedback) return;
+    if (chosenThumb(feedback) === next) {
+      onFeedback(undefined);
+      setNoteOpen(false);
+      setNoteSide(null);
+      return;
+    }
+    onFeedback(independent ? (next === "up" ? { up: {} } : { down: {} }) : { vote: next });
+    setNote("");
+    setReason("");
+    setNoteSide(next);
+    setNoteOpen(true);
+  }
+
+  function sendNote() {
+    if (!onFeedback || !feedback) return;
+    if (independent && noteSide) {
+      const detail = { reason: reason || undefined, note: note.trim() || undefined };
+      onFeedback(noteSide === "up" ? { up: detail } : { down: detail });
+      setNoteOpen(false);
+      return;
+    }
+    onFeedback({
+      vote: feedback.vote,
+      reason: feedback.vote === "down" && reason ? reason : undefined,
+      note: note.trim() || undefined,
+    });
+    setNoteOpen(false);
+  }
+
+  const asking = independent ? noteSide : feedback?.vote;
+  const choiceList = asking === "up" && independent ? UP_REASONS : asking === "down" ? DOWN_REASONS : null;
+  const noteTitle = asking === "up" ? "What was useful?" : "What was not useful?";
+  const noteChoices = choiceList ? (
+    <div className="flex flex-wrap gap-2">
+      {choiceList.map((item) => {
+        const on = reason === item;
+        return (
+          <FilterChip key={item} selected={on} onClick={() => setReason(on ? "" : item)} className="whitespace-nowrap">
+            {item}
+          </FilterChip>
+        );
+      })}
+    </div>
+  ) : null;
+  const noteCard = onFeedback && noteOpen && feedback && asking ? (
+    <TempoModal
+      onClose={() => setNoteOpen(false)}
+      titleId={noteTitleId}
+      title={noteTitle}
+      subtitle="Your feedback helps the team improve TeMPo’s answers."
+    >
+      {noteChoices}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={asking === "up" ? "useful-note" : "not-useful-note"} className="text-base leading-5 font-bold text-black">
+          Add a note <span className="font-normal text-grey-500">(optional)</span>
+        </label>
+        <textarea
+          id={asking === "up" ? "useful-note" : "not-useful-note"}
+          value={note}
+          placeholder="Tell the team anything else that would help."
+          onChange={(event) => setNote(event.target.value)}
+          className="h-[72px] w-full resize-none rounded-[var(--radius-md)] border border-grey-200 bg-white px-3 py-3 text-sm leading-[18px] text-black placeholder:text-grey-300 focus-visible:border-purple-600 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+        />
+      </div>
+      <ModalActions>
+        <ActionButton variant="secondaryMono" className={MODAL_BUTTON} onClick={() => setNoteOpen(false)}>
+          {independent ? "Skip" : "Cancel"}
+        </ActionButton>
+        <ActionButton className={MODAL_BUTTON} onClick={sendNote}>
+          Send
+        </ActionButton>
+      </ModalActions>
+    </TempoModal>
+  ) : null;
+
+  const feedIcon = "grid size-4 shrink-0 place-items-center text-grey-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
+  const Hit = independent ? IconSemiMonoButton : "button";
+  const hitClass = (on?: boolean) => (independent ? cn(on && "text-purple-600") : cn(feedIcon, on && "text-purple-600"));
+
+  if (onRetry) {
+    return (
+      <>
+      <div ref={rowRef} className={cn("flex items-center", independent ? "gap-0" : "gap-3")}>
+        <ActionTip label={copied ? "Copied" : "Copy"}>
+          <Hit type="button" aria-label={copied ? "Copied" : "Copy"} onClick={() => void copy()} className={hitClass()}>
+            {copied ? <ActionButtonIcon src={tickIcon} /> : <ActionButtonIcon src={actionCopyIcon} />}
+          </Hit>
+        </ActionTip>
+        <ActionTip label={speaking ? "Stop reading" : "Read aloud"}>
+          <Hit type="button" aria-pressed={speaking} aria-label={speaking ? "Stop reading" : "Read aloud"} onClick={listen} className={hitClass()}>
+            <ActionButtonIcon src={actionVolumeIcon} />
+          </Hit>
+        </ActionTip>
+        <ActionTip label="Try again">
+          <Hit type="button" aria-label="Try again" onClick={onRetry} className={hitClass()}>
+            <ActionButtonIcon src={actionRefreshIcon} />
+          </Hit>
+        </ActionTip>
+        {independent && onFeedback ? (
+          <>
+            <ActionTip label="Useful">
+              <Hit
+                type="button"
+                aria-pressed={thumbOn(feedback, "up")}
+                aria-label="Useful"
+                onClick={() => vote("up")}
+                className={hitClass(thumbOn(feedback, "up"))}
+              >
+                <ActionButtonIcon src={thumbOn(feedback, "up") ? thumbsUpSolid : thumbsUpOutline} />
+              </Hit>
+            </ActionTip>
+            <ActionTip label="Not useful">
+              <Hit
+                type="button"
+                aria-pressed={thumbOn(feedback, "down")}
+                aria-label="Not useful"
+                onClick={() => vote("down")}
+                className={hitClass(thumbOn(feedback, "down"))}
+              >
+                <ActionButtonIcon src={thumbOn(feedback, "down") ? thumbsDownSolid : thumbsDownOutline} />
+              </Hit>
+            </ActionTip>
+          </>
+        ) : null}
+        {onReport ? (
+          <ActionTip label={flagged ? "Flagged" : "Flag this reply"}>
+            <Hit
+              type="button"
+              aria-pressed={flagged}
+              aria-label={flagged ? "Flagged" : "Flag this reply"}
+              onClick={onReport}
+              className={hitClass(flagged)}
+            >
+              <ActionButtonIcon src={flagIcon} />
+            </Hit>
+          </ActionTip>
+        ) : null}
+        {time ? <span className="text-xs leading-4 text-grey-500">{time}</span> : null}
+      </div>
+      {independent ? noteCard : null}
+      </>
+    );
+  }
+
   return (
-    <div className="flex min-h-7 items-center gap-3 text-grey-700">
+    <>
+    <div ref={rowRef} className="flex min-h-7 items-center gap-3 text-grey-700">
       <span className="relative inline-flex">
         <button
           ref={buttonRef}
@@ -2734,15 +3828,61 @@ function AnswerActions({
           onBlur={() => {
             if (!copied) setTip(false);
           }}
-          className="grid size-7 place-items-center rounded-[var(--radius-sm)] hover:bg-grey-50 hover:text-purple-600 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+          className="grid size-7 place-items-center rounded-[var(--radius-sm)] text-grey-500 hover:bg-grey-50 hover:text-purple-600 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
         >
-          {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+          {copied ? <ActionButtonIcon src={tickIcon} /> : <ActionButtonIcon src={actionCopyIcon} />}
         </button>
         <DlsTooltip id={tipId} open={tip} side="top" anchorRef={buttonRef}>
           {copied ? "Copied" : "Copy"}
         </DlsTooltip>
       </span>
-      {onReport ? <ReportAction onOpen={onReport} /> : null}
+      {onFeedback ? (
+        <>
+          <ActionTip label="Useful">
+            <button
+              type="button"
+              aria-pressed={thumbOn(feedback, "up")}
+              aria-label="Useful"
+              onClick={() => vote("up")}
+              className={cn(
+                "grid size-7 place-items-center rounded-[var(--radius-sm)] text-grey-500 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none",
+                independent ? "hover:bg-grey-50 active:bg-grey-100" : "hover:bg-grey-50 hover:text-purple-600",
+                thumbOn(feedback, "up") && "text-purple-600",
+              )}
+            >
+              <ActionButtonIcon src={thumbOn(feedback, "up") ? thumbsUpSolid : thumbsUpOutline} />
+            </button>
+          </ActionTip>
+          <ActionTip label="Not useful">
+            <button
+              type="button"
+              aria-pressed={thumbOn(feedback, "down")}
+              aria-label="Not useful"
+              onClick={() => vote("down")}
+              className={cn(
+                "grid size-7 place-items-center rounded-[var(--radius-sm)] text-grey-500 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none",
+                independent ? "hover:bg-grey-50 active:bg-grey-100" : "hover:bg-grey-50 hover:text-purple-600",
+                thumbOn(feedback, "down") && "text-purple-600",
+              )}
+            >
+              <ActionButtonIcon src={thumbOn(feedback, "down") ? thumbsDownSolid : thumbsDownOutline} />
+            </button>
+          </ActionTip>
+        </>
+      ) : null}
+      {onRetry ? (
+        <ActionTip label="Try again">
+          <button
+            type="button"
+            aria-label="Try again"
+            onClick={onRetry}
+            className="grid size-7 place-items-center rounded-[var(--radius-sm)] text-grey-500 hover:bg-grey-50 hover:text-purple-600 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+          >
+            <ActionButtonIcon src={refreshRestartIcon} />
+          </button>
+        </ActionTip>
+      ) : null}
+      {onReport ? <ReportAction pressed={flagged} onOpen={onReport} /> : null}
       {time ? <span className="text-xs leading-4 text-grey-500">{time}</span> : null}
       {checkSearch ? (
         <button
@@ -2750,17 +3890,17 @@ function AnswerActions({
           onClick={checkSearch.onOpen}
           className="inline-flex h-7 items-center gap-1.5 rounded-full border border-grey-200 bg-white px-2.5 text-xs leading-4 font-bold text-grey-700 hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
         >
-          <FileSearch className="size-4" aria-hidden />
+          <ActionButtonIcon src={fileSearchIcon} />
           Check search
         </button>
       ) : null}
     </div>
+    {noteCard}
+    </>
   );
 }
 
-type ReportedReply = Pick<AskReply, "text" | "kind" | "sources" | "contextLabel" | "blocks" | "layout">;
-
-function ReportAction({ onOpen }: { onOpen: () => void }) {
+function ReportAction({ pressed, onOpen }: { pressed: boolean; onOpen: () => void }) {
   const tipId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [tip, setTip] = useState(false);
@@ -2769,19 +3909,23 @@ function ReportAction({ onOpen }: { onOpen: () => void }) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Download a debug log"
+        aria-pressed={pressed}
+        aria-label={pressed ? "Flagged" : "Flag this reply"}
         aria-describedby={tip ? tipId : undefined}
         onClick={onOpen}
         onMouseEnter={() => setTip(true)}
         onMouseLeave={() => setTip(false)}
         onFocus={() => setTip(true)}
         onBlur={() => setTip(false)}
-        className="grid size-7 place-items-center rounded-[var(--radius-sm)] hover:bg-grey-50 hover:text-purple-600 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+        className={cn(
+          "grid size-7 place-items-center rounded-[var(--radius-sm)] text-grey-500 hover:bg-grey-50 hover:text-purple-600 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none",
+          pressed && "text-purple-600",
+        )}
       >
-        <Download className="size-4" aria-hidden />
+        <ActionButtonIcon src={flagIcon} />
       </button>
       <DlsTooltip id={tipId} open={tip} side="top" anchorRef={buttonRef}>
-        Download a debug log
+        {pressed ? "Flagged" : "Flag this reply"}
       </DlsTooltip>
     </span>
   );
@@ -2792,105 +3936,473 @@ function ReportDialog({
   flagged: initialFlagged,
   onClose,
   onSubmit,
+  dls = false,
+  inputs = false,
 }: {
   reply: ReportedReply;
   flagged: string[];
   onClose: () => void;
   onSubmit: (report: AskReport) => void;
+  /** Runway Modal, Type=Checkboxes. v48 and v49. */
+  dls?: boolean;
+  /** v50: the reason marks are the Inputs checkbox. */
+  inputs?: boolean;
 }) {
   const titleId = useId();
   const noteId = useId();
-  const sources = reply.sources ?? [];
-  const citedIds = sources.map((source) => source.id);
-  const [reasons, setReasons] = useState<string[]>(reply.kind === "conflict" ? ["Documents disagree"] : []);
-  const [flagged, setFlagged] = useState<string[]>(() =>
-    initialFlagged.length > 0 ? initialFlagged : reply.kind === "conflict" ? citedIds : [],
-  );
+  const reasonsId = useId();
+  const [reasons, setReasons] = useState<string[]>(() => {
+    if (reply.kind === "conflict") return ["The documents disagree with each other"];
+    if (initialFlagged.length > 0) return ["A source is missing, or the wrong one was used"];
+    return [];
+  });
   const [note, setNote] = useState("");
+  const [sent, setSent] = useState(false);
   const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
-  const ready = reasons.length > 0 || flagged.length > 0 || note.trim().length > 0;
-  return (
-    <JourneyDialog
-      onClose={onClose}
-      closeLabel="Close debug log"
-      titleId={titleId}
-      title="Download a debug log"
-      subtitle="Saves a file with this answer and its sources, ready to share with the team. It doesn’t raise a ticket."
-    >
-      <div className="flex flex-col gap-6">
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm leading-[18px] font-bold text-black">What went wrong?</legend>
-          <div className="flex flex-wrap gap-2">
-            {REPORT_REASONS.map((reason) => (
-              <FilterChip key={reason} selected={reasons.includes(reason)} onClick={() => setReasons((current) => toggle(current, reason))}>
-                {reason}
-              </FilterChip>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="flex flex-col">
-          <legend className="mb-1 text-sm leading-[18px] font-bold text-black">Which sources are affected?</legend>
-          <p className="mb-3 text-sm leading-5 text-grey-600">
-            {sources.length > 1
-              ? `Tick the sources that disagree. This reply cited ${sources.length}.`
-              : "Tick all that apply. A conflict usually involves more than one."}
-          </p>
-          {sources.length === 0 ? (
-            <p className="text-sm leading-5 text-grey-500">This reply did not cite a source.</p>
-          ) : (
-            <div className="flex flex-col">
-              {sources.map((source, index) => (
-                <label key={`${source.id}-${index}`} className="flex cursor-pointer items-start gap-3 border-b border-grey-100 py-3 last:border-b-0">
-                  <input
-                    type="checkbox"
-                    checked={flagged.includes(source.id)}
-                    onChange={() => setFlagged((current) => toggle(current, source.id))}
-                    className="mt-0.5 size-4 shrink-0 accent-purple-600"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm leading-5 font-bold text-black">#{index + 1} {source.name}</span>
-                    <span className="block text-xs leading-4 text-grey-500">{source.version} · {source.clause}</span>
-                    {sources.length > 1 && source.passage ? (
-                      <span className="mt-1 line-clamp-2 block text-xs leading-4 text-grey-600">{source.passage}</span>
-                    ) : null}
-                  </span>
-                </label>
-              ))}
+  const ready = reasons.length > 0;
+  if (dls) {
+    const submit = () => {
+      onSubmit({ reasons, flagged: initialFlagged, note });
+      setSent(true);
+    };
+    return (
+      <DlsCheckboxModal titleId={titleId} title={sent ? "Sent to the team" : "Flag this reply"} subtitle={sent ? "We’ll email this reply so the team can look into it." : "Choose what went wrong. We’ll email the team with this reply so they can look into it."} onClose={onClose}>
+        {sent ? null : (
+          <div className="flex flex-col gap-5 px-6">
+            <div className="flex flex-col gap-3">
+              <p id={reasonsId} className="text-sm leading-5 font-bold text-black">What’s wrong with this reply?</p>
+              <div role="group" aria-labelledby={reasonsId} className="flex flex-col gap-3">
+                {REPORT_REASONS.map((reason) => {
+                  const on = reasons.includes(reason);
+                  if (inputs) {
+                    return (
+                      <DlsCheckbox key={reason} checked={on} onChange={() => setReasons((current) => toggle(current, reason))}>
+                        {reason}
+                      </DlsCheckbox>
+                    );
+                  }
+                  return (
+                    <label key={reason} className="flex cursor-pointer items-start gap-2">
+                      <span className="relative mt-0.5 grid size-4 shrink-0 place-items-center">
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() => setReasons((current) => toggle(current, reason))}
+                          className="peer absolute inset-0 cursor-pointer opacity-0"
+                        />
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 rounded-[var(--radius-sm)] border border-grey-300 bg-white peer-checked:border-purple-600 peer-checked:bg-purple-600 peer-focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
+                        />
+                        <ActionButtonIcon src={tickIcon} className="pointer-events-none relative size-3 opacity-0 peer-checked:opacity-100" />
+                      </span>
+                      <span className="text-sm leading-5 text-black">{reason}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor={noteId} className="text-sm leading-[18px] font-bold text-black">
+                Add a note <span className="font-normal text-grey-500">(optional)</span>
+              </label>
+              <textarea
+                id={noteId}
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                placeholder="Tell the team anything else that would help."
+                className="h-[72px] w-full resize-none rounded-[var(--radius-sm)] border border-grey-200 bg-white px-3 py-3 text-base leading-5 text-black placeholder:text-grey-300 focus-visible:border-purple-600 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+              />
+            </div>
+          </div>
+        )}
+        <div className="flex flex-col gap-3 px-4 pt-6 pb-4 tablet:flex-row tablet:px-6 tablet:pt-8 tablet:pb-6">
+          {sent ? (
+            <ActionButton className="h-10 w-full tablet:ml-auto tablet:h-11 tablet:w-auto" onClick={onClose}>Close</ActionButton>
+          ) : (
+            <>
+              <ActionButton variant="secondary" className="order-2 h-10 w-full tablet:order-1 tablet:h-11 tablet:min-w-0 tablet:flex-1" onClick={onClose}>Cancel</ActionButton>
+              <ActionButton className="order-1 h-10 w-full tablet:order-2 tablet:h-11 tablet:min-w-0 tablet:flex-1" disabled={!ready} onClick={submit}>Submit</ActionButton>
+            </>
           )}
-        </fieldset>
-        <div className="flex flex-col gap-2">
-          <label htmlFor={noteId} className="text-sm leading-[18px] font-bold text-black">
-            Note <span className="font-normal text-grey-500">(optional)</span>
+        </div>
+      </DlsCheckboxModal>
+    );
+  }
+  if (sent) {
+    return (
+      <TempoModal
+        onClose={onClose}
+        titleId={titleId}
+        title="Sent to the team"
+        subtitle="We’ll email this reply so the team can look into it."
+      >
+        <ModalActions>
+          <ActionButton className={MODAL_BUTTON} onClick={onClose}>
+            Close
+          </ActionButton>
+        </ModalActions>
+      </TempoModal>
+    );
+  }
+  return (
+    <TempoModal
+      onClose={onClose}
+      titleId={titleId}
+      title="Flag this reply"
+      subtitle="Choose what went wrong. We’ll email the team with this reply so they can look into it."
+    >
+        <div className="flex flex-col gap-3">
+          <p id={reasonsId} className="text-base leading-5 font-bold text-black">What’s wrong with this reply?</p>
+          <div role="group" aria-labelledby={reasonsId} className="flex flex-col gap-3">
+            {REPORT_REASONS.map((reason) => {
+              const on = reasons.includes(reason);
+              return (
+                <label key={reason} className="flex cursor-pointer items-center gap-3">
+                  <span className="relative grid size-4 shrink-0 place-items-center">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => setReasons((current) => toggle(current, reason))}
+                      className="peer absolute inset-0 cursor-pointer opacity-0"
+                    />
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 rounded-[var(--radius-sm)] border border-grey-300 bg-white peer-checked:border-purple-600 peer-checked:bg-purple-600 peer-focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
+                    />
+                    <ActionButtonIcon src={tickIcon} className="pointer-events-none relative size-3 opacity-0 peer-checked:opacity-100" />
+                  </span>
+                  <span className="text-sm leading-[18px] text-black">{reason}</span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={noteId} className="text-base leading-5 font-bold text-black">
+            Add a note <span className="font-normal text-grey-500">(optional)</span>
           </label>
           <textarea
             id={noteId}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            rows={3}
-            placeholder="What should the answer have said?"
-            className="w-full resize-none rounded-[var(--radius-sm)] border border-grey-200 px-3 py-2 text-sm leading-5 text-black placeholder:text-grey-400 focus-visible:border-purple-600 focus-visible:outline-none"
+            placeholder="Tell the team anything else that would help."
+            className="h-[72px] w-full resize-none rounded-[var(--radius-md)] border border-grey-200 bg-white px-3 py-3 text-sm leading-[18px] text-black placeholder:text-grey-300 focus-visible:border-purple-600 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
           />
         </div>
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex h-10 items-center rounded-[var(--radius-md)] border border-grey-200 px-4 text-sm leading-[18px] font-bold text-grey-700 hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
-          >
+        <ModalActions>
+          <ActionButton variant="secondaryMono" className={MODAL_BUTTON} onClick={onClose}>
             Cancel
-          </button>
+          </ActionButton>
+          <ActionButton
+            className={MODAL_BUTTON}
+            disabled={!ready}
+            onClick={() => {
+              onSubmit({ reasons, flagged: initialFlagged, note });
+              setSent(true);
+            }}
+          >
+            Submit
+          </ActionButton>
+        </ModalActions>
+    </TempoModal>
+  );
+}
+
+function chatSnippet(thread: Thread, query: string) {
+  const q = query.trim().toLowerCase();
+  const matches = thread.messages.filter((item) => item.text?.toLowerCase().includes(q));
+  const message = [...matches].reverse().find((item) => item.role === "assistant") ?? matches[matches.length - 1];
+  const text = message?.text ?? thread.title;
+  const at = text.toLowerCase().indexOf(q);
+  if (at < 0) return text.slice(0, 80);
+  const start = Math.max(0, at - 24);
+  const slice = text.slice(start, start + 80).replace(/\s+/g, " ").trim();
+  return `${start > 0 ? "…" : ""}${slice}`;
+}
+
+function Marked({ text, query }: { text: string; query: string }) {
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const parts = text.split(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"));
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.toLowerCase() === q.toLowerCase() ? (
+          <mark key={index} className="bg-purple-100 text-inherit">{part}</mark>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+const NAV_CHAT_CAP = 5;
+
+function NavShowMore({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center pt-2 pr-3 pb-3 pl-3 text-sm leading-[18px] font-bold text-grey-700 hover:text-black focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+    >
+      <span className="pr-2 pl-0.5">
+        <img src={thinkingCaretDown} alt="" className="size-4" />
+      </span>
+      Show more
+    </button>
+  );
+}
+
+function NavChatRail({
+  searchable,
+  searchOpen,
+  chatQuery,
+  setChatQuery,
+  onToggleSearch,
+  onCloseSearch,
+  onHide,
+  onDismiss,
+  onNew,
+  projectsHref,
+  threads,
+  query,
+  activeId,
+  generatingId,
+  onOpen,
+  onDelete,
+  onPin,
+  onRename,
+  renamingId,
+  renameDraft,
+  setRenameDraft,
+  setRenamingId,
+  commitRename,
+  renameCancel,
+  pinnedOpen,
+  recentOpen,
+  onPinnedMore,
+  onRecentMore,
+  libraryToggle,
+  dlsToggle,
+}: {
+  searchable?: boolean;
+  searchOpen: boolean;
+  chatQuery: string;
+  setChatQuery: (value: string) => void;
+  onToggleSearch: () => void;
+  onCloseSearch: () => void;
+  onHide?: () => void;
+  onDismiss?: () => void;
+  onNew?: () => void;
+  projectsHref?: string;
+  threads: Thread[];
+  query: string;
+  activeId: string | null;
+  generatingId: string | null;
+  onOpen: (id: string) => void;
+  onDelete: (id: string) => void;
+  onPin?: (id: string) => void;
+  onRename?: (id: string, title: string) => void;
+  renamingId: string | null;
+  renameDraft: string;
+  setRenameDraft: (value: string) => void;
+  setRenamingId: (id: string | null) => void;
+  commitRename: (thread: Thread) => void;
+  renameCancel: { current: boolean };
+  pinnedOpen: boolean;
+  recentOpen: boolean;
+  onPinnedMore: () => void;
+  onRecentMore: () => void;
+  libraryToggle: boolean;
+  dlsToggle: boolean;
+}) {
+  const iconButton = "grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)] text-grey-700 hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
+  const pinned = onPin ? threads.filter((thread) => thread.pinned) : [];
+  const recent = onPin ? threads.filter((thread) => !thread.pinned) : threads;
+  const shown = (group: Thread[], open: boolean) => (query || open ? group : group.slice(0, NAV_CHAT_CAP));
+  function row(thread: Thread) {
+    const active = thread.id === activeId;
+    const menu = onPin && onRename ? (
+      <span className={cn("absolute top-1/2 right-3 -translate-y-1/2", active ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100")}>
+        <RowMenu
+          semiRounded
+          label={`Actions for ${thread.title}`}
+          className="hover:bg-grey-100 aria-[expanded=true]:bg-grey-100"
+          items={[
+            { id: "pin", label: thread.pinned ? "Unpin" : "Pin", onSelect: () => onPin(thread.id) },
+            {
+              id: "rename",
+              label: "Rename",
+              onSelect: () => {
+                setRenameDraft(thread.title);
+                setRenamingId(thread.id);
+              },
+            },
+            { id: "delete", label: "Delete", danger: true, onSelect: () => onDelete(thread.id) },
+          ]}
+        />
+      </span>
+    ) : null;
+    return (
+      <li key={thread.id} className="group relative">
+        {renamingId === thread.id ? (
+          <form
+            className="flex items-center gap-2 rounded-[var(--radius-sm)] bg-grey-50 p-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              commitRename(thread);
+            }}
+          >
+            <NavChatMark loading={thread.id === generatingId} />
+            <input
+              aria-label={`Rename ${thread.title}`}
+              ref={(node) => {
+                if (node && document.activeElement !== node) {
+                  node.focus();
+                  node.select();
+                }
+              }}
+              value={renameDraft}
+              onChange={(event) => setRenameDraft(event.target.value)}
+              onBlur={() => {
+                if (renameCancel.current) {
+                  renameCancel.current = false;
+                  return;
+                }
+                commitRename(thread);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  renameCancel.current = true;
+                  setRenamingId(null);
+                }
+              }}
+              className="h-5 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-purple-600 bg-white px-1.5 text-base leading-5 text-grey-700 outline-none"
+            />
+          </form>
+        ) : (
           <button
             type="button"
-            disabled={!ready}
-            onClick={() => onSubmit({ reasons, flagged, note })}
-            className="inline-flex h-10 items-center rounded-[var(--radius-md)] bg-purple-600 px-4 text-sm leading-[18px] font-bold text-white hover:bg-purple-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-300)] focus-visible:outline-none disabled:bg-grey-100 disabled:text-grey-400"
+            onClick={() => onOpen(thread.id)}
+            aria-current={active ? "true" : undefined}
+            className={cn(
+              "flex w-full items-center gap-2 rounded-[var(--radius-sm)] p-3 text-left hover:bg-grey-50 group-hover:pr-12 focus-within:pr-12",
+              active && "bg-grey-50 pr-12",
+            )}
           >
-            Download debug log
+            <NavChatMark loading={thread.id === generatingId} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-base leading-5 text-grey-700">
+                {query ? <Marked text={thread.title} query={chatQuery} /> : thread.title}
+              </span>
+              <span className="block truncate text-xs leading-4 text-grey-500">
+                {query ? <Marked text={chatSnippet(thread, chatQuery)} query={chatQuery} /> : navStamp(thread.updatedAt)}
+              </span>
+            </span>
           </button>
-        </div>
+        )}
+        {renamingId === thread.id ? null : menu}
+      </li>
+    );
+  }
+  function group(label: string, items: Thread[], open: boolean, onMore: () => void) {
+    if (items.length === 0) return null;
+    const rows = shown(items, open);
+    return (
+      <div>
+        <p className="flex h-8 items-center px-3 text-xs leading-4 font-bold text-grey-500">{label}</p>
+        <ul>{rows.map(row)}</ul>
+        {!query && items.length > NAV_CHAT_CAP && !open ? <NavShowMore onClick={onMore} /> : null}
       </div>
-    </JourneyDialog>
+    );
+  }
+  return (
+    <div className="flex min-h-0 flex-1 flex-col px-3 pt-5">
+      <div className="flex h-10 items-center justify-end">
+        {searchable ? (
+          <button
+            type="button"
+            aria-label="Search chats"
+            aria-expanded={searchOpen}
+            aria-controls={searchOpen ? "chat-search" : undefined}
+            onClick={onToggleSearch}
+            className={cn(iconButton, searchOpen && "bg-grey-50")}
+          >
+            <img src={searchIcon} alt="" className="size-6" />
+          </button>
+        ) : null}
+        {onDismiss ? (
+          <button type="button" aria-label="Close chats" onClick={onDismiss} className={cn(iconButton, "desktop:hidden")}>
+            {libraryToggle ? <SidebarToggleIcon className="size-6" /> : <ActionButtonIcon src={sidebarToggleGlyph} className="size-6" />}
+          </button>
+        ) : null}
+        {onHide ? (
+          <button type="button" aria-label="Hide chats" onClick={onHide} className={cn(iconButton, "hidden desktop:grid")}>
+            {libraryToggle ? <SidebarToggleIcon className="size-6" /> : dlsToggle ? <ActionButtonIcon src={sidebarToggleGlyph} className="size-6" /> : <ActionButtonIcon src={sidebarToggleGlyph} className="size-5" />}
+          </button>
+        ) : null}
+      </div>
+      {searchable && searchOpen ? (
+        <div className="pt-3">
+          <SearchField
+            id="chat-search"
+            label="Search chats"
+            placeholder="Search chats"
+            value={chatQuery}
+            onChange={(event) => setChatQuery(event.target.value)}
+            onClear={() => setChatQuery("")}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") onCloseSearch();
+            }}
+            leading={<img src={searchIcon} alt="" className="size-6" />}
+          />
+        </div>
+      ) : null}
+      <div className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto", searchOpen ? "mt-4" : "mt-8")}>
+        <div className="flex flex-col gap-2">
+          {onNew ? (
+            <button
+              type="button"
+              onClick={onNew}
+              className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] p-3 text-left text-base leading-5 text-grey-700 hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+            >
+              <NavPlusIcon />
+              New Chat
+            </button>
+          ) : null}
+          {projectsHref ? (
+            <Link
+              to={projectsHref}
+              className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] p-3 text-base leading-5 text-grey-700 hover:bg-grey-50 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+            >
+              <NavFolderIcon />
+              Projects
+            </Link>
+          ) : null}
+        </div>
+        {query && threads.length === 0 ? (
+          <p className="px-3 text-base leading-5 text-grey-500">No chats match this.</p>
+        ) : query ? (
+          group(`${threads.length} ${threads.length === 1 ? "result" : "results"} found`, threads, true, onRecentMore)
+        ) : (
+          <>
+            {group("Pinned", pinned, pinnedOpen, onPinnedMore)}
+            {group("Recent Chats", recent, recentOpen, onRecentMore)}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function NavChatMark({ loading }: { loading: boolean }) {
+  if (loading) return <img src={thinkingSparkles} alt="" className="size-5 shrink-0" />;
+  return (
+    <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
+      <span className="size-1.5 rounded-full bg-grey-700" />
+    </span>
   );
 }
 
@@ -2899,6 +4411,9 @@ function ChatList({
   activeId,
   onOpen,
   onDelete,
+  onPin,
+  onRename,
+  searchable = false,
   ask = false,
   onHide,
   onDismiss,
@@ -2909,12 +4424,18 @@ function ChatList({
   drawer = false,
   libraryToggle = false,
   dlsToggle = false,
+  navHeader = false,
+  projectsHref,
+  generatingId = null,
   className,
 }: {
   threads: Thread[];
   activeId: string | null;
   onOpen: (id: string) => void;
   onDelete: (id: string) => void;
+  onPin?: (id: string) => void;
+  onRename?: (id: string, title: string) => void;
+  searchable?: boolean;
   ask?: boolean;
   onHide?: () => void;
   onDismiss?: () => void;
@@ -2926,9 +4447,41 @@ function ChatList({
   libraryToggle?: boolean;
   /** Buttons/Icon Semi-Rounded · Tertiary (Mono) · md: 24px, no padding, 20px icon. */
   dlsToggle?: boolean;
+  /** Navigation Header, Type=Sidebar. Drops the wordmark. */
+  navHeader?: boolean;
+  projectsHref?: string;
+  /** Thread whose reply is still being written. Shows the loading mark. */
+  generatingId?: string | null;
   className?: string;
 }) {
   const toggleButton = dlsToggle ? "size-6 text-grey-500 hover:text-grey-900" : "size-10 rounded-[8px] text-grey-500";
+  const [chatQuery, setChatQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState("");
+  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const [recentOpen, setRecentOpen] = useState(false);
+  const renameCancel = useRef(false);
+  const query = chatQuery.trim().toLowerCase();
+  const ordered = onPin
+    ? [...threads].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
+    : threads;
+  const visible = query
+    ? ordered.filter((thread) => thread.title.toLowerCase().includes(query) || thread.messages.some((message) => message.text?.toLowerCase().includes(query)))
+    : ordered;
+  useEffect(() => {
+    if (!searchOpen) return;
+    document.getElementById("chat-search")?.focus();
+  }, [searchOpen]);
+  function closeSearch() {
+    setChatQuery("");
+    setSearchOpen(false);
+  }
+  function commitRename(thread: Thread) {
+    const next = renameDraft.trim();
+    if (next && next !== thread.title) onRename?.(thread.id, next);
+    setRenamingId(null);
+  }
   return (
     <nav aria-label="Chats" className={cn("shrink-0 flex-col", drawer ? "bg-grey-50" : ask && !page ? "bg-grey-50" : ask ? "bg-white" : "border-r border-grey-100 bg-grey-25", className)}>
       {collapsed && onShow ? (
@@ -2946,7 +4499,7 @@ function ChatList({
                   : "size-10 rounded-[8px] text-grey-900 hover:bg-grey-75",
             )}
           >
-            {libraryToggle ? <SidebarToggleIcon className="size-5" /> : <PanelLeftOpen className={drawer ? "size-5" : "size-4"} aria-hidden />}
+            {libraryToggle ? <SidebarToggleIcon className="size-5" /> : <ActionButtonIcon src={sidebarToggleGlyph} className={drawer ? "size-5" : "size-4"} />}
           </button>
           {drawer && onNew ? (
             <button
@@ -2955,15 +4508,71 @@ function ChatList({
               onClick={onNew}
               className="grid size-10 place-items-center rounded-[8px] text-grey-500 hover:bg-grey-75"
             >
-              <SquarePen className="size-5" aria-hidden />
+              <ActionButtonIcon src={plus16Icon} className="size-5" />
             </button>
           ) : null}
         </div>
       ) : null}
       <div className={cn(collapsed && "desktop:hidden", "flex min-h-0 flex-1 flex-col")}>
-      {drawer ? (
+      {drawer && navHeader ? (
+        <NavChatRail
+          searchable={searchable}
+          searchOpen={searchOpen}
+          chatQuery={chatQuery}
+          setChatQuery={setChatQuery}
+          onToggleSearch={() => {
+            if (searchOpen) closeSearch();
+            else setSearchOpen(true);
+          }}
+          onCloseSearch={closeSearch}
+          onHide={onHide}
+          onDismiss={onDismiss}
+          onNew={onNew}
+          projectsHref={projectsHref}
+          threads={visible}
+          query={query}
+          activeId={activeId}
+          generatingId={generatingId}
+          onOpen={onOpen}
+          onDelete={onDelete}
+          onPin={onPin}
+          onRename={onRename}
+          renamingId={renamingId}
+          renameDraft={renameDraft}
+          setRenameDraft={setRenameDraft}
+          setRenamingId={setRenamingId}
+          commitRename={commitRename}
+          renameCancel={renameCancel}
+          pinnedOpen={pinnedOpen}
+          recentOpen={recentOpen}
+          onPinnedMore={() => setPinnedOpen(true)}
+          onRecentMore={() => setRecentOpen(true)}
+          libraryToggle={libraryToggle}
+          dlsToggle={dlsToggle}
+        />
+      ) : null}
+      {drawer && !navHeader ? (
         <>
-          <div className={cn("flex items-center justify-end", dlsToggle ? "px-5 pt-6" : "px-3 pt-5")}>
+          <div className="flex items-center px-3 pt-5">
+            <TempoLogo className="mr-auto shrink-0" />
+            {searchable ? (
+              <button
+                type="button"
+                aria-label="Search chats"
+                aria-expanded={searchOpen}
+                aria-controls={searchOpen ? "chat-search" : undefined}
+                onClick={() => {
+                  if (searchOpen) closeSearch();
+                  else setSearchOpen(true);
+                }}
+                className={cn(
+                  "grid size-10 shrink-0 place-items-center rounded-[8px] p-2 hover:bg-grey-75 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none",
+                  searchOpen && "bg-grey-75",
+                )}
+              >
+                <img src={searchIcon} alt="" className="size-6" />
+              </button>
+            ) : null}
             {onDismiss ? (
               <button
                 type="button"
@@ -2971,7 +4580,7 @@ function ChatList({
                 onClick={onDismiss}
                 className={cn("grid place-items-center desktop:hidden", toggleButton, !dlsToggle && "hover:bg-grey-50")}
               >
-                {libraryToggle ? <SidebarToggleIcon className="size-5" /> : <PanelLeftClose className="size-5" aria-hidden />}
+                {libraryToggle ? <SidebarToggleIcon className="size-5" /> : <ActionButtonIcon src={sidebarToggleGlyph} className="size-5" />}
               </button>
             ) : null}
             {onHide ? (
@@ -2981,48 +4590,143 @@ function ChatList({
                 onClick={onHide}
                 className={cn("hidden place-items-center desktop:grid", toggleButton, !dlsToggle && "hover:bg-grey-75")}
               >
-                {libraryToggle ? <SidebarToggleIcon className="size-5" /> : <PanelLeftClose className="size-5" aria-hidden />}
+                {libraryToggle ? <SidebarToggleIcon className="size-5" /> : <ActionButtonIcon src={sidebarToggleGlyph} className="size-5" />}
               </button>
             ) : null}
           </div>
+          {searchable && searchOpen ? (
+            <div className="px-3 pt-3">
+              <SearchField
+                id="chat-search"
+                label="Search chats"
+                placeholder="Search chats"
+                value={chatQuery}
+                onChange={(event) => setChatQuery(event.target.value)}
+                onClear={() => setChatQuery("")}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") closeSearch();
+                }}
+                leading={<img src={searchIcon} alt="" className="size-6" />}
+              />
+            </div>
+          ) : null}
           {onNew ? (
             <button
               type="button"
               onClick={onNew}
-              className="mx-3 mt-4 flex h-9 items-center gap-2 rounded-[8px] px-2 text-left text-sm leading-5 font-bold text-grey-900 hover:bg-grey-75 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none"
+              className={cn(
+                "mx-4 flex h-9 items-center gap-2 rounded-[8px] px-3 text-left text-sm leading-5 font-bold text-grey-900 hover:bg-grey-75 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none",
+                searchOpen ? "mt-4" : "mt-8",
+              )}
             >
-              <SquarePen className="size-5 shrink-0 text-grey-500" aria-hidden />
+              <ActionButtonIcon src={plus16Icon} className="size-5 shrink-0 text-grey-500" />
               New chat
             </button>
           ) : null}
-          <p className="px-5 pt-6 pb-1 text-xs leading-4 text-grey-500">Chats</p>
-          {threads.length === 0 ? null : (
-            <ul className="flex flex-1 flex-col overflow-y-auto px-2 pb-3">
-              {threads.map((thread) => (
+          {threads.length === 0 ? null : visible.length === 0 ? (
+            <p className="px-4 pt-4 text-sm leading-5 text-grey-500">No chats match this.</p>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-3">
+              {(query ? [{ label: `${visible.length} ${visible.length === 1 ? "result" : "results"} found`, threads: visible }] : [
+                ...(onPin && visible.some((thread) => thread.pinned) ? [{ label: "Pinned", threads: visible.filter((thread) => thread.pinned) }] : []),
+                { label: "Chats", threads: onPin ? visible.filter((thread) => !thread.pinned) : visible },
+              ]).filter((group) => group.threads.length > 0).map((group, index) => (
+              <div key={group.label}>
+              <p className={cn("px-4 text-xs leading-4 text-grey-500", searchOpen && index === 0 ? "pt-1" : "pt-4")}>{group.label}</p>
+              <ul className={cn("mt-1 flex flex-col", onPin && "gap-1 px-3")}>
+              {group.threads.map((thread) => (
                 <li key={thread.id} className="group relative">
+                  {renamingId === thread.id ? (
+                    <form
+                      className={cn("flex h-[60px] w-full flex-col justify-center gap-0.5 rounded-[8px] pr-9", onPin ? "px-3" : "px-4")}
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        commitRename(thread);
+                      }}
+                    >
+                      <input
+                        id={`rename-${thread.id}`}
+                        aria-label={`Rename ${thread.title}`}
+                        ref={(node) => {
+                          if (node && document.activeElement !== node) {
+                            node.focus();
+                            node.select();
+                          }
+                        }}
+                        value={renameDraft}
+                        onChange={(event) => setRenameDraft(event.target.value)}
+                        onBlur={() => {
+                          if (renameCancel.current) {
+                            renameCancel.current = false;
+                            return;
+                          }
+                          commitRename(thread);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") {
+                            renameCancel.current = true;
+                            setRenamingId(null);
+                          }
+                        }}
+                        className="h-6 w-full min-w-0 rounded-[6px] border border-purple-600 bg-white px-1.5 text-sm leading-[18px] text-black outline-none"
+                      />
+                      <span className="truncate text-xs leading-4 text-grey-500">{drawerStamp(thread.updatedAt)}</span>
+                    </form>
+                  ) : (
                   <button
                     type="button"
                     onClick={() => onOpen(thread.id)}
                     aria-current={thread.id === activeId ? "true" : undefined}
                     className={cn(
-                      "flex h-[60px] w-full flex-col justify-center gap-0.5 rounded-[8px] pr-9 pl-3 text-left",
-                      thread.id === activeId ? "bg-grey-75" : "hover:bg-grey-75",
+                      "flex h-[60px] w-full flex-col justify-center gap-0.5 rounded-[8px] text-left",
+                      onPin ? "pl-3 pr-8 desktop:pr-3 desktop:group-hover:pr-8 desktop:group-focus-within:pr-8" : "px-4 pr-9",
+                      onPin
+                        ? thread.id === activeId ? "bg-purple-100" : "hover:bg-purple-100"
+                        : thread.id === activeId ? "bg-grey-75" : "hover:bg-grey-75",
                     )}
                   >
-                    <span className="truncate text-sm leading-5 text-grey-900">{thread.title}</span>
-                    <span className="truncate text-xs leading-4 text-grey-500">{drawerStamp(thread.updatedAt)}</span>
+                    <span className={cn("truncate text-sm leading-[18px]", onPin ? (thread.id === activeId ? "text-black" : "text-grey-700") : "text-grey-900")}>
+                      {query ? <Marked text={thread.title} query={chatQuery} /> : thread.title}
+                    </span>
+                    <span className="truncate text-xs leading-4 text-grey-500">
+                      {query ? <Marked text={chatSnippet(thread, chatQuery)} query={chatQuery} /> : drawerStamp(thread.updatedAt)}
+                    </span>
                   </button>
+                  )}
+                  {renamingId === thread.id ? null : onPin && onRename ? (
+                    <span className="absolute top-1/2 right-1.5 -translate-y-1/2 opacity-100 desktop:opacity-0 desktop:group-hover:opacity-100 desktop:focus-within:opacity-100">
+                      <RowMenu
+                        label={`Actions for ${thread.title}`}
+                        items={[
+                          { id: "pin", label: thread.pinned ? "Unpin" : "Pin", onSelect: () => onPin(thread.id) },
+                          {
+                            id: "rename",
+                            label: "Rename",
+                            onSelect: () => {
+                              setRenameDraft(thread.title);
+                              setRenamingId(thread.id);
+                            },
+                          },
+                          { id: "delete", label: "Delete", danger: true, onSelect: () => onDelete(thread.id) },
+                        ]}
+                      />
+                    </span>
+                  ) : (
                   <button
                     type="button"
                     aria-label={`Delete ${thread.title}`}
                     onClick={() => onDelete(thread.id)}
                     className="absolute top-1/2 right-1.5 grid size-7 -translate-y-1/2 place-items-center rounded-[6px] text-grey-500 opacity-0 group-hover:opacity-100 hover:bg-grey-100 hover:text-grey-900 focus-visible:opacity-100"
                   >
-                    <Trash2 className="size-4" aria-hidden />
+                    <ActionButtonIcon src={deleteBinIcon} />
                   </button>
+                  )}
                 </li>
               ))}
-            </ul>
+              </ul>
+              </div>
+              ))}
+            </div>
           )}
         </>
       ) : null}
@@ -3039,7 +4743,7 @@ function ChatList({
               onClick={onDismiss}
               className="grid size-9 shrink-0 place-items-center rounded-full text-grey-900 hover:bg-grey-50"
             >
-              <X className="size-5" aria-hidden />
+              <ActionButtonIcon src={closeGlyph} className="size-5" />
             </button>
           </div>
           {onNew ? (
@@ -3048,7 +4752,7 @@ function ChatList({
               onClick={onNew}
               className="mx-3 mb-2 flex h-11 w-[calc(100%-1.5rem)] items-center justify-center gap-2 rounded-[8px] border border-grey-200 text-sm leading-[18px] font-bold text-grey-900 hover:bg-grey-50"
             >
-              <SquarePen className="size-4 shrink-0" aria-hidden />
+              <ActionButtonIcon src={plus16Icon} className="shrink-0" />
               Start new chat
             </button>
           ) : null}
@@ -3064,7 +4768,7 @@ function ChatList({
             onClick={onDismiss}
             className="grid size-8 shrink-0 place-items-center rounded-[8px] border border-grey-200 bg-white text-grey-900 hover:bg-grey-50 desktop:hidden"
           >
-            <PanelLeftClose className="size-4" aria-hidden />
+            <ActionButtonIcon src={sidebarToggleGlyph} />
           </button>
         ) : null}
         {onHide ? (
@@ -3074,7 +4778,7 @@ function ChatList({
             onClick={onHide}
             className="hidden size-8 shrink-0 place-items-center rounded-[8px] border border-grey-200 bg-white text-grey-900 hover:bg-grey-50 desktop:grid"
           >
-            <PanelLeftClose className="size-4" aria-hidden />
+            <ActionButtonIcon src={sidebarToggleGlyph} />
           </button>
         ) : null}
       </div>
@@ -3087,7 +4791,7 @@ function ChatList({
             page ? "hidden desktop:flex desktop:hover:bg-white" : "flex",
           )}
         >
-          <SquarePen className="size-4 shrink-0" aria-hidden />
+          <ActionButtonIcon src={plus16Icon} className="shrink-0" />
           New chat
         </button>
       ) : null}
@@ -3120,7 +4824,7 @@ function ChatList({
                   onClick={() => onDelete(thread.id)}
                   className="absolute top-1/2 right-1.5 grid size-7 -translate-y-1/2 place-items-center rounded-[6px] text-grey-500 opacity-0 group-hover:opacity-100 hover:bg-grey-100 hover:text-grey-900 focus-visible:opacity-100"
                 >
-                  <Trash2 className="size-4" aria-hidden />
+                  <ActionButtonIcon src={deleteBinIcon} />
                 </button>
               </li>
             );
@@ -3133,7 +4837,7 @@ function ChatList({
   );
 }
 
-function AccuracyList({ sources, onFlag, onOpen }: { sources: Source[]; onFlag?: (sourceId: string) => void; onOpen?: (source: Source) => void }) {
+function AccuracyList({ sources, onOpen }: { sources: Source[]; onOpen?: (source: Source) => void }) {
   if (sources.length === 0) {
     return (
       <EmptySpot
@@ -3153,17 +4857,6 @@ function AccuracyList({ sources, onFlag, onOpen }: { sources: Source[]; onFlag?:
               <p className="text-[11px] text-grey-500">{source.version} · {source.clause}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {onFlag ? (
-                <button
-                  type="button"
-                  onClick={() => onFlag(source.id)}
-                  aria-label={`Flag ${source.name}`}
-                  className="inline-flex items-center gap-1 text-sm font-bold text-grey-700 hover:text-purple-600"
-                >
-                  <Flag className="size-4" aria-hidden />
-                  Flag
-                </button>
-              ) : null}
               {onOpen ? (
                 <button type="button" onClick={() => onOpen(source)} className="text-sm font-bold text-purple-600">View</button>
               ) : null}
@@ -3213,7 +4906,6 @@ function SearchInspector({
   onOpenDoc,
   hideScore = false,
   cited = [],
-  onFlag,
   className,
 }: {
   query: string;
@@ -3231,7 +4923,6 @@ function SearchInspector({
   onOpenDoc?: (id: string) => void;
   hideScore?: boolean;
   cited?: Source[];
-  onFlag?: (sourceId: string) => void;
   className?: string;
 }) {
   return (
@@ -3241,7 +4932,7 @@ function SearchInspector({
         "flex-col overflow-hidden",
         embedded
           ? sheet
-            ? "fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-4.5rem)] min-h-[70dvh] flex-col rounded-t-[12px] border border-grey-100 bg-white shadow-[0px_6px_20px_rgba(18,18,18,0.08)] desktop:hidden"
+            ? "fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-4.5rem)] min-h-[70dvh] flex-col rounded-t-[var(--radius-2xl)] bg-white shadow-[var(--shadow-light-bg)] desktop:hidden"
             : "hidden desktop:m-2 desktop:flex desktop:h-auto desktop:min-h-0 desktop:w-[380px] desktop:shrink-0 desktop:flex-col desktop:rounded-[12px] desktop:border desktop:border-grey-100 desktop:bg-white desktop:shadow-[0_1px_2px_0_#1212120d]"
           : "flex min-h-[640px] flex-col rounded-[12px] border border-grey-100 bg-white shadow-[0_1px_2px_0_#1212120d] xl:col-span-5",
         className,
@@ -3250,7 +4941,7 @@ function SearchInspector({
       <header className={cn("flex flex-col gap-3 px-6 py-6", !embedded && "border-b border-grey-100")}>
         <div className="flex items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-600">
-            <FileText className="size-4" aria-hidden />
+            <ActionButtonIcon src={fileOutlineIcon} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -3285,7 +4976,7 @@ function SearchInspector({
               ) : libraryToggle ? (
                 <SidebarToggleIcon flip className="size-4" />
               ) : (
-                <PanelRightClose className="size-4" aria-hidden />
+                <ActionButtonIcon src={sidebarToggleGlyph} className="-scale-x-100" />
               )}
             </button>
           ) : null}
@@ -3311,7 +5002,7 @@ function SearchInspector({
         ) : searching && !hideScore ? (
           <p className="py-12 text-center text-sm text-grey-400">Searching documents by meaning…</p>
         ) : hideScore ? (
-          <AccuracyList sources={cited} onFlag={onFlag} onOpen={onOpenDoc ? (source) => onOpenDoc(source.id) : undefined} />
+          <AccuracyList sources={cited} onOpen={onOpenDoc ? (source) => onOpenDoc(source.id) : undefined} />
         ) : hits.length === 0 ? (
           <EmptySpot
             image={searchIllustration}
@@ -3351,7 +5042,7 @@ function SearchInspector({
 
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-5 shrink-0" aria-hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-6 shrink-0" aria-hidden>
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
     </svg>

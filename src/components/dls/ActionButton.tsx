@@ -1,7 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type ActionButtonVariant = "primary" | "secondary" | "tertiary";
+export type ActionButtonVariant = "primary" | "secondary" | "secondaryColored" | "secondaryMono" | "tertiary";
 export type ActionButtonSize = "sm" | "md" | "lg";
 
 const SIZE: Record<ActionButtonSize, string> = {
@@ -22,9 +22,35 @@ const VARIANT: Record<ActionButtonVariant, string> = {
     "bg-purple-600 text-white hover:bg-purple-700 active:bg-purple-800 disabled:bg-grey-100 disabled:text-grey-300",
   secondary:
     "border border-grey-200 bg-white text-black hover:bg-grey-50 disabled:border-grey-100 disabled:text-grey-300",
+  /** Buttons/Text Semi-Rounded · Type Secondary (Colored). Purple/300 stroke, Purple/600 label. */
+  secondaryColored:
+    "h-9 gap-1.5 rounded-[var(--radius-md)] border border-purple-300 bg-grey-25 px-3 text-purple-600 hover:bg-purple-100 hover:text-purple-500 disabled:border-grey-100 disabled:text-grey-300",
+  secondaryMono:
+    "border border-grey-300 bg-white text-grey-700 hover:bg-grey-50 disabled:border-grey-100 disabled:text-grey-300",
   tertiary:
     "bg-transparent text-purple-600 hover:text-purple-700 disabled:text-grey-300",
 };
+
+/** Buttons/Icon Semi-Rounded — Type Tertiary (Mono), Size sm. 28px, no fill, 16px icon sits in a 6px inset. */
+export const IconSemiMonoButton = forwardRef<
+  HTMLButtonElement,
+  { children: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>
+>(function IconSemiMonoButton({ className, children, type = "button", ...rest }, ref) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={cn(
+        "grid size-7 shrink-0 place-items-center rounded-[var(--radius-md)] text-grey-700 hover:bg-grey-50",
+        "focus-visible:outline-none focus-visible:shadow-[0_0_0_4px_rgba(158,119,237,0.24)]",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+});
 
 /** Buttons/Icon Full-Rounded — Type Primary (Inverse), Size md. White circle, 20px icon, shadow from the placed instance. */
 export const IconFullRoundedButton = forwardRef<
@@ -73,6 +99,45 @@ export function ActionButtonIcon({
   );
 }
 
+/** Buttons/Text Semi-Rounded · Type Tertiary (Colored) · Size sm. Icon only, no label. */
+export const TextSemiIconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
+  function TextSemiIconButton({ className, children, type = "button", ...rest }, ref) {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center text-purple-600 hover:text-purple-500 disabled:text-grey-400",
+          "focus-visible:outline-none focus-visible:shadow-[0_0_0_4px_rgba(158,119,237,0.24)]",
+          className,
+        )}
+        {...rest}
+      >
+        {children}
+      </button>
+    );
+  },
+);
+
+/** Buttons/Icon Semi-Rounded, filled. The purple square stays: 36px, radius-md. */
+export const IconSemiPrimaryButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
+  function IconSemiPrimaryButton({ className, children, type = "button", ...rest }, ref) {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cn(
+          "ml-auto grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)] bg-purple-600 text-white disabled:bg-grey-100 disabled:text-grey-400",
+          className,
+        )}
+        {...rest}
+      >
+        {children}
+      </button>
+    );
+  },
+);
+
 export function ActionButton({
   variant = "primary",
   size = "md",
@@ -90,14 +155,15 @@ export function ActionButton({
   children: ReactNode;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const text = variant === "tertiary";
+  const colored = variant === "secondaryColored";
   return (
     <button
       type={type}
       className={cn(
         "inline-flex items-center justify-center font-bold",
-        text ? "gap-1" : "gap-3 rounded-[var(--radius-sm)]",
+        text ? "gap-1" : colored ? "" : "gap-3 rounded-[var(--radius-sm)]",
         "focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]",
-        text ? TEXT_SIZE[size] : SIZE[size],
+        text ? TEXT_SIZE[size] : colored ? "text-sm leading-[18px]" : SIZE[size],
         VARIANT[variant],
         className,
       )}

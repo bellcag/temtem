@@ -1,0 +1,15 @@
+---
+description: Isolate Process v26 preview from live v24 and other versions
+globs: src/pages/ProcessV26.tsx,src/pages/WorksV26.tsx,src/lib/process-v26-*.ts,reviews/sharing/v26-*.md
+alwaysApply: false
+---
+
+# Process v26 is a side cut
+
+This chat / these files are **only** the local v26 preview.
+
+- Edit `src/pages/ProcessV26.tsx`, `src/pages/WorksV26.tsx`, and v26-only helpers/notes. Preview at `/process-v26` and `/works-v26`.
+- Do **not** change `ProcessV16`–`ProcessV25`, `/process` (stays v24), or root GitHub Pages.
+- Do **not** push `gh-pages` root (`/` or `/process`). Live site is v24.
+- When asked to publish, add a **new folder only** (e.g. `/v26/` on `gh-pages`). Leave `/`, `/process`, `/v20/`, `/v25/` untouched.
+- Do not fold v26 into `/process` unless the user explicitly ships it as the live guide.

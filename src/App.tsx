@@ -14,6 +14,8 @@ import { DashboardPage } from "@/pages/Dashboard";
 import { DashboardV29Page } from "@/pages/DashboardV29";
 import { DashboardV30Page } from "@/pages/DashboardV30";
 import { DashboardV31Page } from "@/pages/DashboardV31";
+import { ChatV41Page } from "@/pages/ChatV41";
+import { ChatV42Page } from "@/pages/ChatV42";
 import { ChatV29Page } from "@/pages/ChatV29";
 import { homeCutHref } from "@/lib/home-cut";
 import {
@@ -518,6 +520,283 @@ export default function App() {
                   }
                 />
                 <Route path="settings-v40" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route
+                    path="accounts/:kind/new"
+                    element={<SettingsV39AccountForm mode="create" />}
+                  />
+                  <Route
+                    path="accounts/:kind/:id/edit"
+                    element={<SettingsV39AccountForm mode="edit" />}
+                  />
+                  <Route
+                    path="accounts/requests/:id"
+                    element={<SettingsV39ReviewRequest />}
+                  />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route
+                    path="staff/:id/edit"
+                    element={<SettingsV39StaffForm mode="edit" />}
+                  />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v45" element={<ChatV42Page />} />
+                <Route
+                  path="home-v45"
+                  element={
+                    CUT_STANDALONE && V31_HOME_HREF !== "/home-v45" ? (
+                      <LegacyCutRedirect to={V31_HOME_HREF} />
+                    ) : (
+                      <DashboardV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="process-v45"
+                  element={
+                    CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v45" ? (
+                      <LegacyCutRedirect to={V31_PROCESS_HREF} />
+                    ) : (
+                      <ProcessV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="works-v45"
+                  element={
+                    CUT_STANDALONE && V31_WORKS_HREF !== "/works-v45" ? (
+                      <LegacyCutRedirect to={V31_WORKS_HREF} />
+                    ) : (
+                      <WorksV28Page />
+                    )
+                  }
+                />
+                <Route path="settings-v45" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v46" element={<ChatV42Page />} />
+                <Route path="home-v46" element={CUT_STANDALONE && V31_HOME_HREF !== "/home-v46" ? <LegacyCutRedirect to={V31_HOME_HREF} /> : <DashboardV31Page />} />
+                <Route path="process-v46" element={CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v46" ? <LegacyCutRedirect to={V31_PROCESS_HREF} /> : <ProcessV31Page />} />
+                <Route path="works-v46" element={CUT_STANDALONE && V31_WORKS_HREF !== "/works-v46" ? <LegacyCutRedirect to={V31_WORKS_HREF} /> : <WorksV28Page />} />
+                <Route path="settings-v46" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v47" element={<ChatV42Page />} />
+                <Route path="home-v47" element={CUT_STANDALONE && V31_HOME_HREF !== "/home-v47" ? <LegacyCutRedirect to={V31_HOME_HREF} /> : <DashboardV31Page />} />
+                <Route path="process-v47" element={CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v47" ? <LegacyCutRedirect to={V31_PROCESS_HREF} /> : <ProcessV31Page />} />
+                <Route path="works-v47" element={CUT_STANDALONE && V31_WORKS_HREF !== "/works-v47" ? <LegacyCutRedirect to={V31_WORKS_HREF} /> : <WorksV28Page />} />
+                <Route path="settings-v47" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v50" element={<ChatV42Page />} />
+                <Route path="home-v50" element={CUT_STANDALONE && V31_HOME_HREF !== "/home-v50" ? <LegacyCutRedirect to={V31_HOME_HREF} /> : <DashboardV31Page />} />
+                <Route path="process-v50" element={CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v50" ? <LegacyCutRedirect to={V31_PROCESS_HREF} /> : <ProcessV31Page />} />
+                <Route path="works-v50" element={CUT_STANDALONE && V31_WORKS_HREF !== "/works-v50" ? <LegacyCutRedirect to={V31_WORKS_HREF} /> : <WorksV28Page />} />
+                <Route path="settings-v50" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v49" element={<ChatV42Page />} />
+                <Route path="home-v49" element={CUT_STANDALONE && V31_HOME_HREF !== "/home-v49" ? <LegacyCutRedirect to={V31_HOME_HREF} /> : <DashboardV31Page />} />
+                <Route path="process-v49" element={CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v49" ? <LegacyCutRedirect to={V31_PROCESS_HREF} /> : <ProcessV31Page />} />
+                <Route path="works-v49" element={CUT_STANDALONE && V31_WORKS_HREF !== "/works-v49" ? <LegacyCutRedirect to={V31_WORKS_HREF} /> : <WorksV28Page />} />
+                <Route path="settings-v49" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v48" element={<ChatV42Page />} />
+                <Route path="home-v48" element={CUT_STANDALONE && V31_HOME_HREF !== "/home-v48" ? <LegacyCutRedirect to={V31_HOME_HREF} /> : <DashboardV31Page />} />
+                <Route path="process-v48" element={CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v48" ? <LegacyCutRedirect to={V31_PROCESS_HREF} /> : <ProcessV31Page />} />
+                <Route path="works-v48" element={CUT_STANDALONE && V31_WORKS_HREF !== "/works-v48" ? <LegacyCutRedirect to={V31_WORKS_HREF} /> : <WorksV28Page />} />
+                <Route path="settings-v48" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v44" element={<ChatV42Page />} />
+                <Route
+                  path="home-v44"
+                  element={
+                    CUT_STANDALONE && V31_HOME_HREF !== "/home-v44" ? (
+                      <LegacyCutRedirect to={V31_HOME_HREF} />
+                    ) : (
+                      <DashboardV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="process-v44"
+                  element={
+                    CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v44" ? (
+                      <LegacyCutRedirect to={V31_PROCESS_HREF} />
+                    ) : (
+                      <ProcessV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="works-v44"
+                  element={
+                    CUT_STANDALONE && V31_WORKS_HREF !== "/works-v44" ? (
+                      <LegacyCutRedirect to={V31_WORKS_HREF} />
+                    ) : (
+                      <WorksV28Page />
+                    )
+                  }
+                />
+                <Route path="settings-v44" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v43" element={<ChatV42Page />} />
+                <Route
+                  path="home-v43"
+                  element={
+                    CUT_STANDALONE && V31_HOME_HREF !== "/home-v43" ? (
+                      <LegacyCutRedirect to={V31_HOME_HREF} />
+                    ) : (
+                      <DashboardV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="process-v43"
+                  element={
+                    CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v43" ? (
+                      <LegacyCutRedirect to={V31_PROCESS_HREF} />
+                    ) : (
+                      <ProcessV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="works-v43"
+                  element={
+                    CUT_STANDALONE && V31_WORKS_HREF !== "/works-v43" ? (
+                      <LegacyCutRedirect to={V31_WORKS_HREF} />
+                    ) : (
+                      <WorksV28Page />
+                    )
+                  }
+                />
+                <Route path="settings-v43" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v42" element={<ChatV42Page />} />
+                <Route
+                  path="home-v42"
+                  element={
+                    CUT_STANDALONE && V31_HOME_HREF !== "/home-v42" ? (
+                      <LegacyCutRedirect to={V31_HOME_HREF} />
+                    ) : (
+                      <DashboardV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="process-v42"
+                  element={
+                    CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v42" ? (
+                      <LegacyCutRedirect to={V31_PROCESS_HREF} />
+                    ) : (
+                      <ProcessV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="works-v42"
+                  element={
+                    CUT_STANDALONE && V31_WORKS_HREF !== "/works-v42" ? (
+                      <LegacyCutRedirect to={V31_WORKS_HREF} />
+                    ) : (
+                      <WorksV28Page />
+                    )
+                  }
+                />
+                <Route path="settings-v42" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
+                <Route path="chat-v41" element={<ChatV41Page />} />
+                <Route
+                  path="home-v41"
+                  element={
+                    CUT_STANDALONE && V31_HOME_HREF !== "/home-v41" ? (
+                      <LegacyCutRedirect to={V31_HOME_HREF} />
+                    ) : (
+                      <DashboardV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="process-v41"
+                  element={
+                    CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v41" ? (
+                      <LegacyCutRedirect to={V31_PROCESS_HREF} />
+                    ) : (
+                      <ProcessV31Page />
+                    )
+                  }
+                />
+                <Route
+                  path="works-v41"
+                  element={
+                    CUT_STANDALONE && V31_WORKS_HREF !== "/works-v41" ? (
+                      <LegacyCutRedirect to={V31_WORKS_HREF} />
+                    ) : (
+                      <WorksV28Page />
+                    )
+                  }
+                />
+                <Route path="settings-v41" element={<SettingsV39Layout />}>
                   <Route index element={<SettingsV39Home />} />
                   <Route
                     path="accounts/:kind/new"

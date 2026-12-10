@@ -1,0 +1,17 @@
+---
+description: Bind Figma padding, gap, radius, and type to the Foundational library before a key screen is done
+alwaysApply: true
+---
+
+# A number that looks right is not linked
+
+When you add or edit a TeMPo key screen in Figma:
+
+- Padding, gap, and radius that match a Foundational Layout token are bound with `setBoundVariable` on the component source in that same pass. Text gets a Foundational `textStyleId`.
+- Bind the pixel on the node. The prototype’s CSS radius names are shifted: `--radius-2xl` is 16px, and 16px in the library is `Radius/radius-lg`. `Radius/radius-2xl` is 24. Keys are in `.cursor/skills/tempo-key-screens/layout-tokens.md`.
+- Padding and gap on a TeMPo-built node must be a spacing step: 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48. A prototype `10px` or `7px` is not the design. Fix it in this order:
+  1. Use the DLS component that owns that spacing. A chip, badge, dot, or icon button carries its own padding, and literals inside a library component are fine.
+  2. Restructure. A 20px icon in a 36px box is padding 8. A 16px icon would need 10.
+  3. Snap to the nearest step and tell the user which prototype class differs.
+- Radius with no token (a 5px corner) stays a literal only inside a library component.
+- The last action is the ship audit in `.cursor/skills/tempo-key-screens/ship-audit.md` on the frames you touched. Quote `leftoverCount`. Do not finish while a token-sized padding, gap, radius, or text style is still unbound. A screenshot cannot show the miss.

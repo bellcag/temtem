@@ -11,15 +11,19 @@ export const STEP_SECTION_CLASS = cn(
 export const STEP_INSET_CLASS =
   "rounded-[var(--radius-xl)] border border-grey-200 bg-white px-4 py-4 shadow-[var(--shadow-light-bg)] tablet:px-6 tablet:py-6";
 
-/** Buttons/Icon Semi-Rounded Tertiary. The stage row is the button, so this is the visual only. */
-function SectionCaret({ open }: { open: boolean }) {
+/** The stage row is the button, so this is the visual only.
+ *  Journey header: 24px box, 12×7 glyph, Grey/700. Open points up. */
+function SectionCaret({ open, journey = false }: { open: boolean; journey?: boolean }) {
   return (
     <span
       aria-hidden
-      className="grid size-5 shrink-0 place-items-center text-grey-600"
+      className={cn(
+        "grid shrink-0 place-items-center",
+        journey ? "size-6 text-grey-700" : "size-5 text-grey-600",
+      )}
     >
       <span
-        className="block size-4 bg-current"
+        className={cn("block bg-current", journey ? "h-[7px] w-3" : "size-4")}
         style={{
           WebkitMaskImage: `url("${caretDown}")`,
           maskImage: `url("${caretDown}")`,
@@ -28,7 +32,13 @@ function SectionCaret({ open }: { open: boolean }) {
           WebkitMaskRepeat: "no-repeat",
           maskRepeat: "no-repeat",
           WebkitMaskPosition: "center",
-          transform: open ? "rotate(0deg)" : "rotate(-90deg)",
+          transform: journey
+            ? open
+              ? "rotate(180deg)"
+              : "rotate(0deg)"
+            : open
+              ? "rotate(0deg)"
+              : "rotate(-90deg)",
         }}
       />
     </span>
@@ -49,6 +59,8 @@ export function StepSection({
   bare = false,
   well = false,
   linked = false,
+  stageHeader = false,
+  releaseCard = false,
 }: {
   id?: string;
   title: string;
@@ -67,6 +79,10 @@ export function StepSection({
   well?: boolean;
   /** Continues the index line from the step list above. */
   linked?: boolean;
+  /** JourneyStageHeader: 18/22 title, 12/16 stage label, 24px caret. */
+  stageHeader?: boolean;
+  /** The card owns its padding. Do not let the stage rule zero it. */
+  releaseCard?: boolean;
 }) {
   const bodyId = useId();
   const Heading = heading;
@@ -77,15 +93,24 @@ export function StepSection({
       <Heading
         className={cn(
           bare
-            ? well
-              ? "text-base leading-5 font-bold text-black desktop:text-lg desktop:leading-[22px]"
-              : "text-base leading-5 font-bold text-black desktop:text-lg desktop:leading-6"
+            ?             stageHeader
+              ? releaseCard
+                ? "text-base leading-5 font-bold text-black tablet:text-lg tablet:leading-[22px]"
+                : "text-lg leading-[22px] font-bold text-black"
+              : well
+                ? "text-base leading-5 font-bold text-black desktop:text-lg desktop:leading-[22px]"
+                : "text-base leading-5 font-bold text-black desktop:text-lg desktop:leading-6"
             : "text-sm leading-[18px] font-bold text-black desktop:text-base desktop:leading-5",
           mark && "flex min-w-0 items-baseline gap-2",
         )}
       >
         {mark ? (
-          <span className="shrink-0 text-xs leading-4 font-bold uppercase tracking-[0.06em] text-purple-700">
+          <span
+            className={cn(
+              "shrink-0 text-xs leading-4 font-bold uppercase text-purple-700",
+              stageHeader ? "tracking-normal" : "tracking-[0.06em]",
+            )}
+          >
             {mark}
           </span>
         ) : null}
@@ -109,8 +134,12 @@ export function StepSection({
     <section
       id={id}
       className={cn(
-        STEP_SECTION_CLASS,
+        releaseCard
+          ? "flex shrink-0 scroll-mt-16 flex-col gap-4 rounded-[var(--radius-xl)] bg-grey-50 px-4 py-4"
+          : STEP_SECTION_CLASS,
+        releaseCard && "!gap-0 overflow-hidden rounded-[var(--radius-xl)] border border-grey-100 bg-grey-25 p-0",
         bare &&
+          !releaseCard &&
           (well
             ? "!gap-0 overflow-hidden border border-grey-200 bg-white p-0"
             : "!gap-2 border border-grey-75 bg-white px-4 py-4 tablet:px-6 tablet:py-5"),
@@ -126,19 +155,24 @@ export function StepSection({
           aria-controls={bodyId}
           onClick={onToggle}
           className={cn(
-            "group flex w-full items-center gap-3 rounded-[var(--radius-sm)] text-left focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]",
-            well && "px-4 py-4 desktop:px-6",
+            "group flex w-full items-center rounded-[var(--radius-sm)] text-left focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]",
+            stageHeader
+              ? releaseCard
+                ? "gap-4 px-6 py-4 tablet:py-6"
+                : "gap-4 px-6 pt-5 pb-4"
+              : "gap-3",
+            well && !stageHeader && "px-4 py-4 desktop:px-6",
           )}
         >
           <span className="min-w-0 flex-1">{headingBlock}</span>
-          <SectionCaret open={shown} />
+          <SectionCaret open={shown} journey={stageHeader} />
         </button>
       ) : (
         <div>{headingBlock}</div>
       )}
       {shown ? (
         <>
-          {bare && !well ? (
+          {bare && !well && !releaseCard ? (
             <div
               aria-hidden
               className="-mx-4 mt-2 h-px w-[calc(100%+32px)] shrink-0 bg-black/10 tablet:-mx-6 tablet:w-[calc(100%+48px)]"
@@ -146,7 +180,7 @@ export function StepSection({
           ) : null}
           <div
             id={collapsible ? bodyId : undefined}
-            className={well ? "bg-grey-50 px-4 py-5 desktop:px-6" : bare ? "mt-2" : undefined}
+            className={releaseCard ? "bg-grey-50 p-6" : well ? "bg-grey-50 px-4 py-5 desktop:px-6" : bare ? "mt-2" : undefined}
           >
             {children}
           </div>

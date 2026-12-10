@@ -1,0 +1,15 @@
+---
+description: Empty-chat prompt chips stay on one line
+globs: src/pages/ChatV42.tsx,src/lib/ask-next.ts
+alwaysApply: false
+---
+
+# A prompt chip is one line
+
+The empty-chat prompt is a Filter Chip, size lg. It is 42px tall, with Lato Bold at 14px on an 18px line. The label sits on that one line.
+
+On the narrow chat the form is 412px wide and the page padding is 20px, so the chip is at most 372px. The icon and the chip padding take 42px. That leaves 330px for the label.
+
+A label wider than 330px wraps onto a second row. Keep each prompt to 46 characters or fewer. "What must the LOI say about the work location?" is 46 characters and about 300px, so it fits. "What must a Letter of Indemnity say about the work location?" is 62 characters and about 384px, so it wraps.
+
+The chip uses `whitespace-nowrap`. Shorten the question so it fits. Do not let the label wrap to keep a longer sentence. Keep LOI, work, and location in the question so the answer still matches the Letter of Indemnity location check.

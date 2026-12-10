@@ -217,7 +217,11 @@ function v31Readiness(
   const beforeDone =
     before.length === 0 ||
     before.every((row) => closes[row.id]?.status === "done");
-  if (steps.length === 0 && ready.step !== "answers") {
+  if (
+    steps.length === 0 &&
+    ready.step !== "answers" &&
+    ready.chip === "No permits"
+  ) {
     nextMove = "Nothing to apply for from these answers.";
   } else if (step === "pack" && before.length > 0 && !beforeDone) {
     const name =

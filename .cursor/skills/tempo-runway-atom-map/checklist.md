@@ -1,4 +1,6 @@
-# Corrected in-scope checklist
+# Past pass — Login, old Home, Process
+
+This is a finished inventory, not the scope of the next review. The skill reviews whichever page is named. Reuse a name below only when that same control is on the page being reviewed.
 
 Status is the mapping decision. Implementation is a later pass.
 
@@ -13,7 +15,8 @@ Status is the mapping decision. Implementation is a later pass.
 | 5 | Shell | Mobile drawer open | `AppShell` + `SideNav` | `_Components/Navigation` Format=Mobile, Expanded=True `118:4129` | TeMPo | Scrim: ➗ `Background overlay` or Grey Alpha — not a Modal | Wrap | Lucide `X` → `Icons/Black/Close` |
 | 6 | Shell | CAG wordmark | `SideNav` / `AppShell` / `Login` `<img>` | Logo in `_Components/Navigation` | TeMPo | Local `logo.svg` / `logo-mobile.svg` | Wrap | Brand mark, not Iconography |
 | 7 | Shell | Collapse / expand | `SideNav` collapse `<button>` | Part of `_Components/Navigation` | Buttons · Iconography | `Buttons/Icon Semi-Rounded`; `Caret-Left` / `Caret-Right` | Wrap | Local `collapse.svg` today |
-| 8 | Shell | Nav row default / selected | `SideNav` `MenuRow` | Tabs inside `_Components/Navigation` | TeMPo · Iconography | Body L; selected Bold `Purple Primary/600` on `/100` | Wrap | Repeats: Home, Process, and parked Documents / Permit Screener / Useful Links / Contacts **rows only**. Icons: `Home`, `Process`, `Documents`, `Link`, `Passenger/Single Profile`, `Logout`. Permit glyph: confirm in Iconography — do not invent. |
+| 8 | Shell | Nav row default / selected | `SideNav` `MenuRow` | Tabs inside `_Components/Navigation` | TeMPo · Iconography | Body L; selected Bold `Purple Primary/600` on `/100` | Wrap | Older cuts only. v36 Tenancy Journey is `_Menu tabs` `3266:38596`, not this row. See the next row. |
+| 8b | Shell | Tenancy Journey with Projects (v36) | `SideNav` `V36JourneyGroup` | `_Menu tabs` `3266:38596` `Expanded=Yes, State=Selected with sub`. Sub-item `_Nav item base` Level=2 | TeMPo · Iconography | Row `Grey/50`, bold `Grey/700`. Default `Grey/700`. Hover `Grey/25` + `Grey/900`. Sub-item 14px. Rail `Grey/200` 2px. Caret up when open | Wrap | Re-read the set before reuse. `73:1219` still says “Process” and is not this row. |
 | 9 | Shell | Settings row (disabled) | `SideNav` `MenuRow` | Same nav tab, disabled | Iconography | `Icons/Black/Settings`; `Grey/300` | Wrap | |
 | 10 | Shell | Log Out row | `SideNav` `MenuRow` | Same nav tab | Iconography | `Icons/Black/Logout` | Wrap | |
 | 11 | Shell | Nav footer divider | `SideNav` `h-px` | Divider in Navigation | Foundational | `Grey/100` | Wrap | |
@@ -57,8 +60,8 @@ Status is the mapping decision. Implementation is a later pass.
 
 | # | Surface / page | Element | Code today | Figma match | Library source | Tokens used | Status | Notes |
 |---:|---|---|---|---|---|---|---|---|
-| 37 | Process | Page title “Process” + helper | `ProcessV24` `TITLE_PAGE` | `_Components/PageHeader` Desktop `96:5494` / Mobile `138:11582` | TeMPo | H6 mobile / H5 desktop Black; Body S `Grey/500` | Wrap | Includes 38–39 |
-| 38 | Process | “For” + unit dropdown | `UnitSelect` → `DropdownField` | `_Atoms/UnitSelection` User=Tenant Desktop `164:29090` (also Officer / Contractor × Desktop/Mobile) | TeMPo · Inputs `Dropdown` · `Caret-Down` | Body S/L; `radius-md`; `Grey/200`; open `Purple Primary/600` | Wrap | |
+| 37 | Process | Page title “Tenancy Journey” + helper + unit | `ProcessV31` header | `_Components/PageHeader` Desktop `96:5494` / Mobile `138:11582`. Unit is `_Atoms/UnitSelection` | TeMPo | Title 28/36 Bold `#121212`; description 14/18 `Grey/500`. Unit stays in this header. v36 does not also put it in the sidenav | Wrap | Re-read the instance. Hiding the unit because the sidebar has one fails when the key screen still shows it here. |
+| 38 | Process | “For” + unit dropdown | `UnitSelect` → `DropdownField` | `_Atoms/UnitSelection` User=Tenant Desktop `164:29090` (also Officer / Contractor × Desktop/Mobile) | TeMPo · Inputs `Dropdown` · `Caret-Down` | Body S/L; `radius-md`; `Grey/200`; open `Purple Primary/600` | Wrap | v41 officer: `dls/SearchSelect` opens Inputs & Selections `Input options/Dropdown Search Options` (set key `dfa3a33566beb9ce5951ab04d1fb91dbc493c205`, State Default / Searching / Selected / No results). Field `State=Focused` while open. Key screens `TenancyJourney/OfficerUnitSearch/*` `4687:11372`, `4687:12125`, `4687:12878`, `4687:13631`, `4687:14311`, `4687:14743` |
 | 39 | Process | Unit context chips (T3 · Airside · F&B) | local `OutlineChip` | not `_Atoms/Process/Chip` (that is “May apply”) | Chips `tag label small` | Small Bold; `Grey/200`; `Grey/700` | New atom | `_Atoms/ContextChip` Type=Neutral |
 | 40 | Process | Search guides field | `ProcessFind` → `dls/SearchField` + custom `SearchGlyph` | none in `_Atoms/` | Inputs `Input Fields` · `Icons/Black/Search` | Body L; `Grey/200`; focus `Purple Primary/600` | New atom | `_Atoms/SearchField` Type=Guides. Custom magnifier SVG is not a match |
 | 41 | Process | Clear search | `SearchField` `onClear` (`×`) | trailing on 40 | Buttons · Iconography | `Close` or `Cross`; `Grey/500` | Wrap | Part of 40 |
@@ -96,6 +99,8 @@ Status is the mapping decision. Implementation is a later pass.
 | 73 | Process | Step group surface | `dls/StepCardShell.tsx` | surface of StepCard / RailStep group | Foundational | `radius-2xl`; `shadow-light-bg`; White | Wrap | |
 | 74 | Process | Keyword `MapChip` (coded, hidden) | `MapChip` · `dls/FilterChip` | Chips `chip` / `chip filter` | Chips | h-8 pill; selected `Purple Primary/100` + `/600` | Wrap | Not on screen (`showChips={false}`). Out unless re-enabled |
 | 75 | Process | `dls/Chip` OutlineChip / FilterChip | `dls/Chip.tsx` | ContextChip / Process/Chip / Chips playground | Chips · TeMPo | see 39, 60, 67 | Wrap | One module, three Figma jobs |
+| 76 | Process | “CAG only” tag on an officer-only step (v41, role officer) | `OfficerOnlyTag` in `v26-guide-card.tsx`, pinned in `StepInset` | `_Components/TenancyJourney/JourneyStep` `Audience=CAG only` (Desktop `4695:695`, Mobile `4695:771`) instancing `_Atoms/TenancyJourney/CAGOnlyTag` `4694:23900` | TeMPo · Iconography `Help-Questions` | Small Text 12/Bold `Colors/Purple Primary/700` on `/200`; h28, pl12 pr16 gap4; corners TR 11 (literal, inside the 1px border) BL `radius-sm`. Title row `paddingRight` `spacing-80` desktop / `spacing-96` mobile | New atom | Audience defaults to Everyone, so existing cards are unchanged. Closest set Filter Chip: no corner-flush shape, no help icon. Key screens `TenancyJourney/OfficerCAGOnly/*` `4696:15043`, `4697:2191`, `4697:2929`, `4697:5359` |
+| 77 | Process | “CAG only” tooltip | `DlsTooltip` `side="bottom"` with lucide `EyeOff` | `_Components/TenancyJourney/CAGOnlyTip` `4694:23952`, from ➗ `Tooltip & Coachmark` Type=Tooltip Mode=Dark Arrows=Top Right | ➗ Components · Iconography `Eye-Hide` | S Body 14/Bold White on Grey/900; icon 16, gap `spacing-8` | New atom | DLS gap: library Tooltip has no icon slot, so the Dark tooltip was detached and the icon added. Code uses Mode=Dark here, unlike 66 |
 
 ## Existing `dls/*` + Button aliases (still Wrap)
 

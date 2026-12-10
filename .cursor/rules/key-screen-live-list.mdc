@@ -1,0 +1,17 @@
+---
+description: A Home count and its rows are the list See All opens
+globs: src/**/*.{ts,tsx}
+alwaysApply: true
+---
+
+# A count on a card is the list it opens
+
+A Home card, and every key-screen option that renders one, shows a number and a few rows. That number is the length of the list See All opens. Every row is a record in that list.
+
+- Projects: the Ongoing tab for the signed-in role. Home shows at most three. The count is the full Ongoing length. A status option may move a real project with that status to the front. It does not invent a title, a chip, or a count.
+- Recently updated: the same documents that card links to. The empty sentence appears only when that list is empty.
+- Role, mobile, and menu options change who is signed in or what is open. They do not replace the list.
+- A painted sample is the bug. That includes `sample: [...]`, a hardcoded count, and a title that is not in the store.
+
+Good: Shopfront Renovation is New in the store, so the New key screen shows it first and the count stays the Ongoing total.
+Bad: a painted Minor Fit-Out with count 4, while Ongoing is a different list.

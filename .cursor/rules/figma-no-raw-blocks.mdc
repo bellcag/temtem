@@ -1,0 +1,19 @@
+---
+description: Every block on a TeMPo key screen is a component instance, not a frame
+alwaysApply: true
+---
+
+# A block on a key screen is a component
+
+When you build or edit a TeMPo key screen in Figma, nothing under the page frame stays a raw frame except one layout column.
+
+- The only allowed frame is one unpainted `Main` that is a direct child of the page frame and holds only instances.
+- Every other frame is a component: a painted one (fill, stroke, shadow) at any depth, and every frame inside `Main`. That includes a wrapper that only stacks instances, like Greeting + Ask card.
+- The layer name does not decide. `Top`, `Glance`, `Body`, `Column`, and `Center` were all left as frames because the audit looked for names like card or header.
+- Make the set in the same pass you build the screen, with `Format=Desktop|Mobile` and a `State` for each real change (Empty, Typed). Instance it on every screen that has that block. A block copied from screen to screen is not tied.
+- Run the frame check on every screen in the section, not only the flow you just built. Flow 3 (Get an answer) kept its chat `Body` › `Column` › `Thread` frames after Flow 1 was fixed.
+- When a block already has a set, add a `State` to that set; do not make a second component. The answered chat is `_Components/Chat/ChatBody` `State=Thread`, next to `State=Empty`.
+- Put the new sets in a components section next to those key screens, on the same page, so they are reviewed together.
+- Run the ship audit in `.cursor/skills/tempo-key-screens/ship-audit.md`. Its frame check fails any frame that is not that one `Main`. Do not show the screen until `leftoverCount` is 0.
+
+The Ask TeMPo Flow 1 screens are the case. The Home `Top` frame became `_Components/Home/Intro`, `Glance` became `_Components/Home/Glance`, and the chat `Body` › `Column` › `Center` became `_Components/Chat/ChatBody`.

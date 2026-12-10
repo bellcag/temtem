@@ -170,7 +170,8 @@ function noRenovationQuiz(unit: Unit): QuizState {
 }
 
 function minorFitoutQuiz(unit: Unit): QuizState {
-  let quiz = setV28Check(confirmedQuiz(unit, {}), "q5", MINOR_FITOUT_ID);
+  let quiz = setV28Check(confirmedQuiz(unit, {}), "q5", "major-renovation");
+  quiz = setV28Check(quiz, "q5", MINOR_FITOUT_ID);
   quiz = setV28Check(quiz, "q4", NONE_ID);
   return {
     ...settleV28Write(
@@ -326,6 +327,12 @@ function markReadyToScreen(unit: Unit, role: Role, work: V26Work) {
 function markScreeningRunning(unit: Unit, role: Role, work: V26Work) {
   seedV28Attachments(unit.id, work.id, requiredDocs(unit, role, work));
   writeV28Screen(unit.id, work.id, { result: "running", runs: 1 });
+  writeV28Submitted(unit.id, work.id, false);
+}
+
+function markScreeningError(unit: Unit, role: Role, work: V26Work) {
+  seedV28Attachments(unit.id, work.id, requiredDocs(unit, role, work));
+  writeV28Screen(unit.id, work.id, { result: "error", runs: 1 });
   writeV28Submitted(unit.id, work.id, false);
 }
 
@@ -575,8 +582,16 @@ function v37StatusSpecs(): StatusSpec[] {
       confirmedQuiz(unit, { structure: ["above-ceiling-works"] }),
     mark: afterBefore(markScreeningRunning),
   };
-  if (at < 0) return [...specs, checking];
-  return [...specs.slice(0, at), checking, ...specs.slice(at)];
+  const failed: StatusSpec = {
+    slug: "error",
+    title: "Entrance Lighting",
+    about: "The check did not run. Screen the pack again.",
+    at: "2026-08-22T09:00:00.000Z",
+    quiz: (unit) => confirmedQuiz(unit, { mep: ["mep-changes"] }),
+    mark: afterBefore(markScreeningError),
+  };
+  if (at < 0) return [...specs, checking, failed];
+  return [...specs.slice(0, at), checking, failed, ...specs.slice(at)];
 }
 
 function v31StatusSpecs(): StatusSpec[] {

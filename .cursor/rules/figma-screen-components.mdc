@@ -1,0 +1,20 @@
+---
+description: When matching a Figma page, open the components inside each frame
+alwaysApply: true
+---
+
+# A Figma screen includes the components inside it
+
+Matching a page at the pane level is not matching the screen.
+
+When the ask is to follow a Figma page or a set of screens:
+
+1. The exception is only the region the user marked. Every other region on those screens is in scope, including components nested in a frame.
+2. Open each frame and list the instances in it: accordions, chips, file rows, buttons. Do not stop at the page title and the large panes.
+3. For each instance, open that component on the screen. Record the label, fill, text colour, icon, and the order of the controls.
+4. Measure the space on both sides of every divider before writing padding. The number is the distance from the divider’s edge to the next text, and it includes every layer that adds space: the parent’s gap and the child’s padding. Write both numbers down. Using only one of them, or writing `0` because the next component “has its own padding”, is a miss.
+5. Diff that list against the React screen. A pane that already looks similar is not done while a chip, row, or accordion inside it still uses the old component, or while a measured gap is a different pixel value.
+6. Update the current cut in the same pass.
+7. A purple label is not a text link. Read the JSX tag. A `<button>` is the Buttons component, and the icon inside it stays on. A count line joined with `·` is separate text nodes with the dot on its own.
+
+The Application Screener case: page `5:7` was matched as step panes. `_ComponentsResultsAccordion` `1459:35819` sits on the results screen. Its status chip is the red solid pill, “Issues Found”, with the grey count pills, fail cards, passed checks, and document upload. Do not leave the old orange “Issues found” pill.

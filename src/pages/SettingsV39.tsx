@@ -3,7 +3,7 @@ import { Link, Outlet, useNavigate, useParams, useSearchParams } from "react-rou
 import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import { ActionButton } from "@/components/dls/ActionButton";
 import { useApp } from "@/lib/app-state";
-import { V39_SETTINGS_HREF, V40_SETTINGS_HREF } from "@/lib/process-v31-preview";
+import { V39_SETTINGS_HREF, V40_SETTINGS_HREF, V41_SETTINGS_HREF, V42_SETTINGS_HREF, V43_SETTINGS_HREF, V44_SETTINGS_HREF, V45_SETTINGS_HREF, V46_SETTINGS_HREF, V47_SETTINGS_HREF, V48_SETTINGS_HREF } from "@/lib/process-v31-preview";
 import {
   ACCOUNTS_PAGE_SIZE,
   AVAILABLE_UNITS,
@@ -26,9 +26,16 @@ import {
 } from "@/lib/settings-v39";
 
 function settingsRoot() {
-  if (typeof window !== "undefined" && window.location.pathname.startsWith(V40_SETTINGS_HREF)) {
-    return V40_SETTINGS_HREF;
-  }
+  const path = typeof window !== "undefined" ? window.location.pathname : "";
+  if (path.includes(V48_SETTINGS_HREF)) return V48_SETTINGS_HREF;
+  if (path.includes(V47_SETTINGS_HREF)) return V47_SETTINGS_HREF;
+  if (path.includes(V46_SETTINGS_HREF)) return V46_SETTINGS_HREF;
+  if (path.includes(V45_SETTINGS_HREF)) return V45_SETTINGS_HREF;
+  if (path.includes(V44_SETTINGS_HREF)) return V44_SETTINGS_HREF;
+  if (path.includes(V43_SETTINGS_HREF)) return V43_SETTINGS_HREF;
+  if (path.includes(V42_SETTINGS_HREF)) return V42_SETTINGS_HREF;
+  if (path.includes(V41_SETTINGS_HREF)) return V41_SETTINGS_HREF;
+  if (path.includes(V40_SETTINGS_HREF)) return V40_SETTINGS_HREF;
   return V39_SETTINGS_HREF;
 }
 

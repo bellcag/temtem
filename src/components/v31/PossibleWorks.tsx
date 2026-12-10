@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
-import { isV33Path, usesV37Cut, usesV35Flow, usesV36Chrome } from "@/lib/process-v31-preview";
+import { isV33Path, isV50Path, usesV37Cut, usesV35Flow, usesV36Chrome } from "@/lib/process-v31-preview";
 import { cn } from "@/lib/utils";
 import { V33_BEFORE_APPLY } from "@/lib/process-v33-feed";
 import closeIcon from "@/assets/figma/close.svg";
@@ -19,24 +19,26 @@ const EXIT_STAGES = [
 ];
 
 const RENOVATION_STAGES = [
-  "Scope of Works",
-  "Pre-application",
-  "Permit Application",
-  "Pre-opening",
+  "Answer the questionnaire",
+  "Check the documents",
+  "Submit in OneCalendar",
 ];
 
 const STAGE_COPY: Record<string, { line: string }> = {
-  "Scope of Works": {
-    line: "Describe what this renovation includes, so we know which permits and checks apply.",
+  "Answer the questionnaire": {
+    line: "Describe what this renovation includes. Your answers determine the permits and documents required.",
+  },
+  "Check the documents": {
+    line: "Upload the files, then run the check.",
+  },
+  "Submit in OneCalendar": {
+    line: "Submit one Permit to Work in OneCalendar.",
   },
   "Pre-application": {
     line: "Steps that apply to this unit or work, such as a Joint Site Inspection when alarms can be set off or isolated.",
   },
   "Permit Application": {
     line: "Upload and check the documents, submit in OneCalendar, then wait for review.",
-  },
-  "Pre-opening": {
-    line: "The briefing, the work on site, and the closing checks that apply to this work.",
   },
 };
 
@@ -103,9 +105,12 @@ function AheadRow({
 export function PossibleWorks({
   cardId,
   unit,
+  mark = "md",
 }: {
   cardId: string;
   unit: Unit;
+  /** Door row: 20px info icon and 14/18 label, centred with the 36px button. */
+  mark?: "md" | "lg" | "banner";
 }) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"steps" | "permits">("steps");
@@ -130,8 +135,11 @@ export function PossibleWorks({
   ];
   const stepIntro = exit
     ? "Removing the fit-out follows these steps, from what the work includes to the permit review."
-    : "Every renovation follows these steps, from what the work includes to the checks before opening.";
-  const permitIntro = exit
+    : "Start a project from this step for steps 1 and 2. File the permit in OneCalendar at least 4 weeks before works.";
+  const v50 = isV50Path(pathname);
+  const permitIntro = v50
+    ? "Every renovation is filed under Tenancy Project Permit, with extra permits only if the project requires them."
+    : exit
     ? permits.length > 0
       ? "Removing the fit-out is filed under the Reinstatement Permit to Work, with extra permits only if the work includes them."
       : "Removing the fit-out is filed under the Reinstatement Permit to Work."
@@ -160,12 +168,18 @@ export function PossibleWorks({
         }}
         className={cn(
           "inline-flex w-fit items-center rounded-[var(--radius-sm)] text-left font-bold text-purple-600 hover:text-purple-700 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]",
-          v35 ? "h-8 gap-1.5 text-sm leading-[18px]" : "h-6 gap-1 text-xs leading-4",
+          mark === "banner"
+            ? "h-5 gap-1.5 text-sm leading-[18px]"
+            : mark === "lg"
+            ? "gap-1.5 text-sm leading-[18px]"
+            : v35
+              ? "h-8 gap-1.5 text-sm leading-[18px]"
+              : "h-6 gap-1 text-xs leading-4",
         )}
       >
         <span
           aria-hidden
-          className={cn("block shrink-0 bg-current", v35 ? "size-4" : "size-3")}
+          className={cn("block shrink-0 bg-current", mark === "lg" || mark === "banner" ? "size-5" : v35 ? "size-4" : "size-3")}
           style={{
             WebkitMaskImage: `url("${infoIcon}")`,
             maskImage: `url("${infoIcon}")`,
@@ -196,12 +210,12 @@ export function PossibleWorks({
                   v36 ? "tablet:max-w-[640px]" : "tablet:max-w-md",
                 )}
               >
-                <header className={cn("flex items-start justify-between gap-3", v36 ? "px-6 py-4" : "px-4 py-3")}>
+                <header className={cn("flex items-start justify-between gap-3", v50 ? "px-8 pt-8 pb-6" : v36 ? "px-6 py-4" : "px-4 py-3")}>
                   <div className="min-w-0">
-                    <h2 id={titleId} className="text-[20px] leading-7 font-bold text-black">
+                    <h2 id={titleId} className={cn("font-bold text-black", v50 ? "text-lg leading-[22px]" : "text-[20px] leading-7")}>
                       Steps and Permits
                     </h2>
-                    <p className="mt-1 text-sm leading-5 text-grey-600">
+                    <p className={cn("mt-1 text-grey-600", v50 ? "text-sm leading-[18px]" : "text-sm leading-5")}>
                       {exit
                         ? "The steps for removing the fit-out, and the permits this unit needs."
                         : "The steps for this renovation, and the permits this unit needs."}
@@ -211,16 +225,16 @@ export function PossibleWorks({
                     type="button"
                     aria-label="Close"
                     onClick={() => setOpen(false)}
-                    className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)] text-black hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
+                    className={cn("grid shrink-0 place-items-center text-black hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]", v50 ? "size-5" : "size-10 rounded-[var(--radius-md)]")}
                   >
-                    <img src={closeIcon} alt="" width={16} height={16} />
+                    <img src={closeIcon} alt="" width={v50 ? 20 : 16} height={v50 ? 20 : 16} />
                   </button>
                 </header>
                 <div className="flex min-h-0 flex-1 flex-col">
                   <div
                     role="tablist"
                     aria-label="Steps and permits"
-                    className={cn("flex gap-1 border-b border-grey-75", v36 ? "px-6" : "px-4")}
+                    className={cn("flex gap-1 border-b border-grey-75", v50 ? "px-8" : v36 ? "px-6" : "px-4")}
                   >
                     {(
                       [
@@ -249,7 +263,7 @@ export function PossibleWorks({
                   </div>
                   <div
                     role="tabpanel"
-                    className={cn("min-h-0 overflow-y-auto", v36 ? "px-6 pt-8 pb-6" : "px-4 py-4")}
+                    className={cn("min-h-0 overflow-y-auto", v50 ? "px-8 pt-8 pb-8" : v36 ? "px-6 pt-8 pb-6" : "px-4 py-4")}
                   >
                     {panel === "steps" ? (
                       <>

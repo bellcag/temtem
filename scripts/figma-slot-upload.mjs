@@ -1,5 +1,10 @@
 /**
  * Fill Figma screenshot-map slots with capture PNGs.
+ * Join each PNG to its node by the slot name in slots.txt.
+ * Never zip the capture folder order to the node list by position.
+ * After the fill, the image aspect must match the frame.
+ * A phone frame is 402×874 and the PNG is 3×. Do not grow it to the scroll height.
+ * A 402px image in a 1440 frame is the phone shot, and FILL crops it.
  *
  *   node scripts/figma-slot-upload.mjs plan <flow-folder> <slots.txt>
  *     slots.txt: one "scenario/device/role/NN=nodeId" per line (from use_figma).
@@ -12,12 +17,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CUT = process.env.TEMPO_CUT ?? "v47";
 const BATCH = 60;
 const [mode, ...args] = process.argv.slice(2);
 
 if (mode === "plan") {
   const [flow, slotsFile] = args;
-  const dir = path.join(ROOT, "screens", "ask-tempo-v46", flow);
+  const dir = path.join(ROOT, "screens", `ask-tempo-${CUT}`, flow);
   const rows = readFileSync(slotsFile, "utf8").trim().split("\n").map((line) => line.split("="));
   const plan = [];
   const missing = [];

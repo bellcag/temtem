@@ -165,17 +165,18 @@ export function copyV28PackState(
   fromUnitId: string,
   toUnitId: string,
   workId: string,
+  toWorkId = workId,
 ) {
-  if (fromUnitId === toUnitId) return;
-  writeAttachments(toUnitId, workId, readV28Attachments(fromUnitId, workId));
-  writeV28Screen(toUnitId, workId, readV28Screen(fromUnitId, workId));
-  writeV28Submitted(toUnitId, workId, readV28Submitted(fromUnitId, workId));
-  writeV28BeforeDone(toUnitId, workId, readV28BeforeDone(fromUnitId, workId));
+  if (fromUnitId === toUnitId && workId === toWorkId) return;
+  writeAttachments(toUnitId, toWorkId, readV28Attachments(fromUnitId, workId));
+  writeV28Screen(toUnitId, toWorkId, readV28Screen(fromUnitId, workId));
+  writeV28Submitted(toUnitId, toWorkId, readV28Submitted(fromUnitId, workId));
+  writeV28BeforeDone(toUnitId, toWorkId, readV28BeforeDone(fromUnitId, workId));
   const checklistKey = `tempo:v28:checklist:${fromUnitId}:${workId}`;
   const checklist = window.localStorage.getItem(checklistKey);
   if (checklist) {
     window.localStorage.setItem(
-      `tempo:v28:checklist:${toUnitId}:${workId}`,
+      `tempo:v28:checklist:${toUnitId}:${toWorkId}`,
       checklist,
     );
   }

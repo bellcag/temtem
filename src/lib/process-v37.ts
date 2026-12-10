@@ -119,6 +119,12 @@ export function v37TenantId(): V37TenantId {
   return "lagardere";
 }
 
+/** Demo stories open on Lagardère and BuildRight, so tenant, contractor, and officer see the same project. */
+export function resetV37Actors() {
+  window.localStorage.setItem(TENANT_KEY, "lagardere");
+  window.localStorage.setItem(CONTRACTOR_KEY, "buildright");
+}
+
 export function v37ContractorId(): V37ContractorId {
   try {
     const saved = window.localStorage.getItem(CONTRACTOR_KEY);
@@ -304,9 +310,9 @@ export function v37FirstProjectWork(role: Role): V37Work {
   };
 }
 
-export function writeV37Works(rows: V37Work[]) {
+export function writeV37Works(rows: V37Work[], notify = true) {
   window.localStorage.setItem(STORE_KEY, JSON.stringify(rows));
-  window.dispatchEvent(new CustomEvent(V37_CHANGED));
+  if (notify) window.dispatchEvent(new CustomEvent(V37_CHANGED));
 }
 
 export function v37WorkVisible(work: V26Work, role: Role) {

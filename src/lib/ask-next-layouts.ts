@@ -11,6 +11,7 @@ export type AskBlock =
   | { type: "figure"; value: string; label: string }
   | { type: "table"; columns: [string, string]; rows: [string, string][] }
   | { type: "note"; text: string }
+  | { type: "action"; label: string; to: "projects" }
   | { type: "section"; title: string; blocks: AskBlock[]; source: number };
 
 /**
@@ -94,6 +95,7 @@ export const FAQ_SHAPES: Record<string, AskShape> = {
         ],
       },
       { type: "note", text: "Keep the approved permit documents at the worksite, so they’re ready if asked." },
+      { type: "action", label: "Open Projects", to: "projects" },
     ],
     followUps: ["What do I submit for design and works-permit approval?", "Where do I submit drawings and permits?", "What is a Permit-to-Work / Work Permit?"],
   },
@@ -339,13 +341,14 @@ export const FAQ_SHAPES: Record<string, AskShape> = {
     layout: "figures",
     lead: "Each topic has its own contact.",
     blocks: [
+      { type: "figure", value: "8626 8622", label: "ONE Changi App account or login, on WhatsApp" },
       {
         type: "table",
         columns: ["For", "Contact"],
         rows: [
           ["Salesforce technical issues", "Viseo · case@viseo.com"],
           ["QSM process queries", "Commercial QSM · QSM.Commercial@changiairport.com"],
-          ["ONE Changi App account or login", "oca.support@changiairport.com · WhatsApp 8626 8622"],
+          ["ONE Changi App account or login", "oca.support@changiairport.com"],
           ["RiCE enrolment", "SIRS · CAGQSM@sirs.edu.sg"],
           ["COP or CRP enrolment", "QSM Learning · qsm.learning@changiairport.com"],
           ["Airport passes", "Airport Pass Office · CASAPOGeneral@certisgroup.com · 6214 1565 / 6214 1631"],
@@ -500,6 +503,8 @@ export function plainBlocks(blocks: AskBlock[] = [], clean = true): string[] {
         return [`${block.value} — ${strip(block.label)}`];
       case "table":
         return block.rows.map(([label, value]) => `${label}: ${value}`);
+      case "action":
+        return [block.label];
       case "section":
         return [`## ${block.title}`, ...plainBlocks(block.blocks, clean)];
     }

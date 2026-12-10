@@ -6,6 +6,7 @@ import { ProjectPhaseRail, type ProjectRailItem } from "@/components/v31/Project
 import helpIcon from "@/assets/figma/help-questions.svg";
 import checkCircleIcon from "@/assets/figma/check.svg";
 import documentsOutlineIcon from "@/assets/figma/documents-outline.svg";
+import sampleIcon from "@/assets/figma/documents-sample.svg";
 import downloadIcon from "@/assets/figma/download.svg";
 import permitFileIcon from "@/assets/figma/permit-file.svg";
 import infoIcon from "@/assets/figma/info.svg";
@@ -20,9 +21,10 @@ import {
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Banner } from "@/components/dls/Banner";
-import { phoneOverlayStyle, phonePanelStyle, usePhoneSheetFrame } from "@/components/dls/SheetFrame";
+import { phoneOverlayStyle, phonePanelStyle, SheetFrame, usePhoneSheetFrame } from "@/components/dls/SheetFrame";
 import { SampleModalHeader } from "@/components/v34/SampleModalHeader";
 import { DocumentNeedList } from "@/components/v35/DocumentNeedList";
+import { SamplePdfViewer } from "@/components/v35/SamplePdfViewer";
 import { useApp, type Role } from "@/lib/app-state";
 import { UNITS, type Unit } from "@/lib/tenancy-data";
 import { UnitSelection } from "@/components/dls/UnitSelection";
@@ -65,6 +67,8 @@ import {
   isV31Path,
   isV33Path,
   isV34Path,
+  isV48Path,
+  isV50Path,
   usesV38Modules,
   usesV37Cut,
   usesV35Flow,
@@ -143,7 +147,8 @@ import {
   seedV28PassedSample,
   V28_WORKS_STORY_CHANGED,
 } from "@/lib/process-v28-seed";
-import { ensureV31WorksStory } from "@/lib/process-v31-seed";
+import { ensureV31WorksStory, syncV48DashProjects } from "@/lib/process-v31-seed";
+import { v48DashFrom, v50DashFrom } from "@/lib/dashboard-v48-screens";
 import {
   V28_PACK_PHASE,
   V28_WORK_TABS,
@@ -399,7 +404,10 @@ export function WorksV28Page() {
   const [screenTick, setScreenTick] = useState(0);
   const [generating, setGenerating] = useState(false);
   const editSnapshot = useRef<QuizState | null>(null);
-  const selectedId = params.get("work");
+  const selectedId =
+    (typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("work")
+      : null) ?? params.get("work");
   const pullWorks = () =>
     usesV37Cut(location.pathname) ? v37VisibleWorks(role) : readV26Works(ctxUnit.id);
 
@@ -418,6 +426,11 @@ export function WorksV28Page() {
     }
     const hydrate = () => {
       if (usesV37Cut(location.pathname)) {
+        if (isV48Path(location.pathname)) syncV48DashProjects(role, v48DashFrom(location.state).id);
+        if (isV50Path(location.pathname)) {
+          const picked = v50DashFrom(location.state);
+          if (picked) syncV48DashProjects(role, picked.id);
+        }
         setWorks(v37VisibleWorks(role));
         return;
       }
@@ -473,7 +486,10 @@ export function WorksV28Page() {
   }, []);
 
   const selected = selectedId
-    ? (works.find((row) => row.id === selectedId) ?? null)
+    ? (works.find((row) => row.id === selectedId) ??
+      (usesV37Cut(location.pathname)
+        ? (v37VisibleWorks(role).find((row) => row.id === selectedId) ?? null)
+        : null))
     : null;
 
   const visible = [...works]
@@ -1428,6 +1444,27 @@ function PermitSampleModal({
       document.body.style.overflow = previous;
     };
   }, [onClose]);
+  if (v35) {
+    return createPortal(
+      <SheetFrame
+        onClose={onClose}
+        closeLabel="Close samples"
+        titleId={titleId}
+        fill
+        wide
+      >
+        <SampleModalHeader
+          titleId={titleId}
+          title={`${name} — Samples`}
+          kind={kind}
+          onKind={setKind}
+          onClose={onClose}
+        />
+        <SamplePdfViewer src={samplePdf(name)} title={name} />
+      </SheetFrame>,
+      document.body,
+    );
+  }
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end tablet:items-center tablet:justify-center tablet:p-8"
@@ -1925,20 +1962,23 @@ function V37NeedRow({
   lead,
   chip,
   screen = null,
+  onSample,
 }: {
   index: number;
   name: string;
   lead: string | null;
   chip: string | null;
   screen?: { requirements: string[]; formats: string } | null;
+  /** Opens the Good / Bad sample for this document. */
+  onSample?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const hasRules = (screen?.requirements.length ?? 0) > 0;
   return (
     <li className="flex items-start gap-3 border-t border-grey-100 px-4 py-3">
       <V37StepNo n={index + 1} />
-      <span className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="flex flex-col gap-1.5">
+      <span className="grid min-w-0 flex-1 grid-cols-1 items-start gap-2 tablet:grid-cols-[minmax(0,1fr)_auto] tablet:gap-x-4">
+        <span className="flex min-w-0 flex-col gap-1.5">
           <span className="flex flex-col items-start gap-1.5 tablet:flex-row tablet:flex-wrap tablet:items-center tablet:gap-2">
             <span className="block text-sm leading-[18px] font-bold text-black">{name}</span>
             {chip ? (
@@ -1952,33 +1992,43 @@ function V37NeedRow({
           ) : null}
         </span>
         {hasRules ? (
-          <>
-            <button
-              type="button"
-              aria-expanded={open}
-              onClick={() => setOpen((value) => !value)}
-              className="flex w-fit items-center gap-1 text-sm leading-[18px] font-bold text-purple-600 hover:text-purple-700 hover:underline focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] print:hidden"
-            >
-              {open ? "Hide Requirements" : "Show Requirements"}
-              <ChevronDown
-                className={cn("size-4 shrink-0", open && "rotate-180")}
-                aria-hidden
-              />
-            </button>
-            <span className={cn("flex-col gap-2", open ? "flex" : "hidden print:flex")}>
-              <span className="flex flex-col gap-1.5">
-                {screen!.requirements.map((line) => (
-                  <span key={line} className="flex gap-2 text-xs leading-4 text-grey-700">
-                    <span aria-hidden className="text-grey-400">·</span>
-                    <span>{line}</span>
-                  </span>
-                ))}
-              </span>
-              <span className="block text-xs leading-4 text-grey-500">
-                Formats: {screen!.formats}
-              </span>
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            className="inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap text-sm leading-[18px] font-bold text-purple-600 hover:text-purple-700 hover:underline focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] print:hidden tablet:col-start-1"
+          >
+            {open ? "Hide Requirements" : "Show Requirements"}
+            <ChevronDown
+              className={cn("size-4 shrink-0", open && "rotate-180")}
+              aria-hidden
+            />
+          </button>
+        ) : null}
+        {hasRules ? (
+          <span className={cn("flex-col gap-2 tablet:col-start-1", open ? "flex" : "hidden print:flex")}>
+            <span className="flex flex-col gap-1.5">
+              {screen!.requirements.map((line) => (
+                <span key={line} className="flex gap-2 text-xs leading-4 text-grey-700">
+                  <span aria-hidden className="text-grey-400">·</span>
+                  <span>{line}</span>
+                </span>
+              ))}
             </span>
-          </>
+            <span className="block text-xs leading-4 text-grey-500">
+              Formats: {screen!.formats}
+            </span>
+          </span>
+        ) : null}
+        {onSample ? (
+          <button
+            type="button"
+            onClick={onSample}
+            className="inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-[18px] font-bold text-purple-600 hover:text-purple-700 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] print:hidden tablet:col-start-2 tablet:row-start-1"
+          >
+            <img src={sampleIcon} alt="" width={20} height={20} />
+            Samples
+          </button>
         ) : null}
       </span>
     </li>
@@ -2160,6 +2210,25 @@ function v37AnswersCopy({
   return { title, lead: fromAnswers };
 }
 
+function v37PermitLead(role: Role, canWrite: boolean) {
+  if (canWrite) {
+    return {
+      pack: "Submit these in OneCalendar when you apply. Screening only checks the files.",
+      list: "Screen your documents, then submit in OneCalendar",
+    };
+  }
+  if (role === "tenant") {
+    return {
+      pack: "Your contractor submits these in OneCalendar. You can view the files.",
+      list: "Your contractor screens the documents, then submits in OneCalendar",
+    };
+  }
+  return {
+    pack: "The contractor submits these in OneCalendar. Review the files here.",
+    list: "The contractor screens the documents, then submits in OneCalendar",
+  };
+}
+
 /** Page shell inside a project. Matches TenantPOC: white, 8px corner, Grey/100 line, no shadow. */
 function v37PageCard(v37: boolean) {
   return v37
@@ -2243,7 +2312,7 @@ function V37BackToTop() {
   return createPortal(
     <div className="fixed z-30 print:hidden" style={pos}>
       <Button
-        type="Secondary (Mono)"
+        type="Secondary (Colored)"
         size="lg"
         aria-label="Back to top"
         onClick={() => document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" })}
@@ -2290,6 +2359,7 @@ function V37ScopeReady({
   onScreen: () => void;
   onGuide: () => void;
 }) {
+  const [sampleName, setSampleName] = useState<string | null>(null);
   const needs: { name: string; permits: string[]; kind: "all" | "each" | "one" }[] =
     docSummary && docSummary.fileCount > 0
       ? [
@@ -2354,7 +2424,7 @@ function V37ScopeReady({
                         <V37PackHead
                           icon={documentsOutlineIcon}
                           title="Permits and Documents"
-                          lead="Submit these in OneCalendar when you apply. Screening only checks the files."
+                          lead={v37PermitLead(role, canWrite).pack}
                         />
                         <div className="flex flex-col gap-4 px-4 pb-4">
                         {permits.length > 0 ? (
@@ -2370,7 +2440,7 @@ function V37ScopeReady({
                                   </span>
                                 </>
                               }
-                              lead="Screen your documents, then submit in OneCalendar"
+                              lead={v37PermitLead(role, canWrite).list}
                             />
                             <ol>
                               {permits.map((permit, index) => (
@@ -2419,6 +2489,7 @@ function V37ScopeReady({
                                   lead={row.lead}
                                   chip={row.chip}
                                   screen={v37DocumentScreen(row.name)}
+                                  onSample={() => setSampleName(row.name)}
                                 />
                               ))}
                             </ol>
@@ -2520,6 +2591,9 @@ function V37ScopeReady({
           ) : null}
         </div>
       </article>
+      {sampleName ? (
+        <PermitSampleModal name={sampleName} onClose={() => setSampleName(null)} />
+      ) : null}
     </section>
   );
 }
@@ -2565,6 +2639,7 @@ function V37PastReady({
     ...later.map((step) => v28PackCard(step).title),
   ];
   const [gotPack, setGotPack] = useState(false);
+  const [sampleName, setSampleName] = useState<string | null>(null);
   const attachments = readV28Attachments(unit.id, selected.id);
 
   const takeZip = () => {
@@ -2708,6 +2783,7 @@ function V37PastReady({
                               lead={row.lead}
                               chip={row.chip}
                               screen={v37DocumentScreen(row.name)}
+                              onSample={() => setSampleName(row.name)}
                             />
                           ))}
                         </ol>
@@ -2767,6 +2843,9 @@ function V37PastReady({
           />
         </div>
       </article>
+      {sampleName ? (
+        <PermitSampleModal name={sampleName} onClose={() => setSampleName(null)} />
+      ) : null}
     </section>
   );
 }

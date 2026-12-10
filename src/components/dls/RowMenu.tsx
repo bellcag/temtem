@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MoreHorizontal, MoreVertical } from "lucide-react";
-import { IconFullRoundedButton } from "@/components/dls/ActionButton";
+import { ActionButtonIcon, IconFullRoundedButton, IconSemiMonoButton } from "@/components/dls/ActionButton";
+import moreVerticalIcon from "@/assets/figma/more-vertical.svg";
 import { cn } from "@/lib/utils";
 
 export type RowMenuItem = {
@@ -18,12 +19,15 @@ export function RowMenu({
   vertical = false,
   className,
   iconFullRounded = false,
+  semiRounded = false,
 }: {
   label: string;
   items: RowMenuItem[];
   vertical?: boolean;
   className?: string;
   iconFullRounded?: boolean;
+  /** Buttons/Icon Semi-Rounded, Type Tertiary (Mono), Size sm. 28px, 16px icon, no fill. */
+  semiRounded?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -55,7 +59,18 @@ export function RowMenu({
 
   return (
     <>
-      {iconFullRounded ? (
+      {semiRounded ? (
+        <IconSemiMonoButton
+          ref={buttonRef}
+          aria-label={label}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className={cn(open && "bg-grey-50", className)}
+        >
+          <ActionButtonIcon src={moreVerticalIcon} className="size-4" />
+        </IconSemiMonoButton>
+      ) : iconFullRounded ? (
         <IconFullRoundedButton
           ref={buttonRef}
           aria-label={label}
@@ -96,11 +111,11 @@ export function RowMenu({
                 role="menu"
                 aria-label={label}
                 style={{ top: box.top, right: box.right }}
-                className="fixed z-50 min-w-40 overflow-hidden rounded-[var(--radius-md)] border border-grey-100 bg-white py-1 shadow-[var(--shadow-light-bg)]"
+                className="fixed z-50 min-w-40 overflow-hidden rounded-[var(--radius-md)] border border-grey-200 bg-white shadow-[var(--shadow-lg)]"
               >
                 {items.map((item) => (
+                  <div key={item.id} className="p-0.5">
                   <button
-                    key={item.id}
                     type="button"
                     role="menuitem"
                     onClick={() => {
@@ -108,12 +123,13 @@ export function RowMenu({
                       item.onSelect();
                     }}
                     className={cn(
-                      "flex w-full px-3 py-2 text-left text-sm leading-[18px] font-bold hover:bg-grey-50 focus-visible:outline-none focus-visible:bg-grey-50",
-                      item.danger ? "text-error-600" : "text-black",
+                      "flex min-h-9 w-full items-center rounded-[6px] px-3 py-2 text-left text-sm leading-[18px] text-black hover:bg-grey-50 focus-visible:bg-grey-50 focus-visible:outline-none",
+                      item.danger && "text-error-600",
                     )}
                   >
                     {item.label}
                   </button>
+                  </div>
                 ))}
               </div>
             </>,
