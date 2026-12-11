@@ -12,7 +12,7 @@ import { applyV31WorksStory, readV31WorksStory, V31_WORKS_STORY_CHANGED, V37_WOR
 import { DEMO_EMAILS } from "@/lib/auth-accounts";
 import { V37_CHANGED, v37SignedInLabel } from "@/lib/process-v37";
 import { clearV41OfficerUnit } from "@/lib/v41-officer-units";
-import { resetAskLanding, seedAskClarify, seedAskConflict, seedAskConflicts, seedAskDlsStates, seedAskMonths, seedAskNotFound, seedAskOffTopic, seedAskSources } from "@/pages/ChatV42";
+import { resetAskLanding, seedAskAnswer, seedAskClarify, seedAskConflict, seedAskConflicts, seedAskDlsStates, seedAskList, seedAskMonths, seedAskNotFound, seedAskOffTopic, seedAskSources } from "@/pages/ChatV42";
 import { CONTRACTOR, OFFICER, TENANT } from "@/lib/tenancy-data";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/figma-setup/logo.svg";
@@ -105,28 +105,50 @@ const SCREEN_GROUPS = [
   { id: "chats", label: "Chats" },
 ] as const;
 
+/** v50 chat module. Flows first, then the answer screens those flows open. */
+const CHAT_SCREENS: { id: string; label: string }[] = [
+  { id: "open", label: "Open Ask TeMPo AI" },
+  { id: "ask", label: "Ask a question" },
+  { id: "answer", label: "Get an answer" },
+  { id: "list", label: "Manage chats" },
+  { id: "accuracy", label: "Search accuracy" },
+  { id: "panel", label: "Show or hide the panel" },
+  { id: "clarify", label: "Clarification" },
+  { id: "off-topic", label: "Off-topic" },
+  { id: "not-found", label: "Not in the library" },
+  { id: "sources", label: "Multiple sources" },
+  { id: "conflict", label: "Conflicting sources" },
+  { id: "conflicts", label: "Several conflicts" },
+  { id: "months", label: "Across months" },
+  { id: "states", label: "Message states" },
+];
+
 type ScreenGroupId = (typeof SCREEN_GROUPS)[number]["id"];
 
 function dashMenuLabel(label: string) {
   return label.replace(/^Dashboard · /, "");
 }
 
-/** v50 account menu. Projects and Dashboard hold the key screens. Chats sits beside them. */
+/** v50 account menu. Projects, Dashboard, and Chats each open their key screens. */
 function ScreenGroups({
   open,
   projectStory,
   dashId,
+  chatId,
   onToggle,
   onStory,
   onDash,
+  onChat,
   list,
 }: {
   open: Record<ScreenGroupId, boolean>;
   projectStory: V31WorksStory | null;
   dashId: string | null;
+  chatId: string | null;
   onToggle: (id: ScreenGroupId) => void;
   onStory: (story: V31WorksStory) => void;
   onDash: (id: string) => void;
+  onChat: (id: string) => void;
   list?: boolean;
 }) {
   return (
@@ -179,6 +201,23 @@ function ScreenGroups({
                     {dashMenuLabel(screen.label)}
                   </button>
                 ))
+              : group.id === "chats" && expanded
+                ? CHAT_SCREENS.map((screen) => (
+                    <button
+                      key={screen.id}
+                      type="button"
+                      role={list ? "option" : "menuitem"}
+                      aria-current={list ? undefined : chatId === screen.id ? "true" : undefined}
+                      aria-selected={list ? chatId === screen.id : undefined}
+                      onClick={() => onChat(screen.id)}
+                      className={cn(
+                        "flex min-h-9 w-full items-center px-6 py-1.5 text-left text-sm leading-[18px]",
+                        chatId === screen.id ? "bg-purple-100 font-bold text-purple-700" : "text-grey-900 hover:bg-grey-50",
+                      )}
+                    >
+                      {screen.label}
+                    </button>
+                  ))
               : null;
         return list ? (
           <li key={group.id}>
@@ -243,6 +282,7 @@ export function TopNav() {
     dashboard: false,
     chats: false,
   });
+  const [chatScreen, setChatScreen] = useState<string | null>(null);
   const [dashTick, setDashTick] = useState(0);
   useEffect(() => {
     const sync = () => setProjectStory(readV31WorksStory());
@@ -301,6 +341,80 @@ export function TopNav() {
     const list = story === "archive" ? "?list=archived" : story === "past" ? "?list=past" : "";
     navigate(`/works-${prefix}${list}`);
     queueMicrotask(() => window.dispatchEvent(new CustomEvent(V37_CHANGED)));
+  };
+  const openChatScreen = (id: string) => {
+    setChatScreen(id);
+    setAccountOpen(false);
+    setRoleOpen(false);
+    setMenuOpen(false);
+    const go = (state?: object) => navigate(`/chat-${prefix}`, { state });
+    if (id === "open") {
+      resetAskLanding(prefix);
+      go({ empty: true });
+      return;
+    }
+    if (id === "ask") {
+      go({ question: "What must a Letter of Indemnity say about the work location?" });
+      return;
+    }
+    if (id === "list") {
+      seedAskList(prefix);
+      go({ open: "ask-list-loi" });
+      return;
+    }
+    if (id === "accuracy") {
+      setRole("officer");
+      seedAskAnswer(prefix);
+      go({ open: "ask-answer", panel: "sources" });
+      return;
+    }
+    if (id === "answer") {
+      seedAskAnswer(prefix);
+      go({ open: "ask-answer" });
+      return;
+    }
+    if (id === "panel") {
+      seedAskAnswer(prefix);
+      go({ open: "ask-answer", panel: "sources" });
+      return;
+    }
+    if (id === "clarify") {
+      seedAskClarify(prefix);
+      go({ open: "ask-clarify" });
+      return;
+    }
+    if (id === "off-topic") {
+      seedAskOffTopic(prefix);
+      go({ open: "ask-off-topic" });
+      return;
+    }
+    if (id === "not-found") {
+      seedAskNotFound(prefix);
+      go({ open: "ask-not-found" });
+      return;
+    }
+    if (id === "sources") {
+      seedAskSources(prefix);
+      go({ open: "ask-sources" });
+      return;
+    }
+    if (id === "conflict") {
+      seedAskConflict(prefix);
+      go({ open: "ask-conflict" });
+      return;
+    }
+    if (id === "conflicts") {
+      seedAskConflicts(prefix);
+      go({ open: "ask-conflicts" });
+      return;
+    }
+    if (id === "months") {
+      seedAskMonths(prefix);
+      go({ open: "ask-across-months" });
+      return;
+    }
+    seedAskDlsStates(prefix);
+    go({ open: "ask-dls-states" });
   };
   void dashTick;
   const items = navFor(prefix);
@@ -514,9 +628,11 @@ export function TopNav() {
                     open={screenGroups}
                     projectStory={projectStory}
                     dashId={dashScreen?.id ?? null}
+                    chatId={chatScreen}
                     onToggle={(id) => setScreenGroups((current) => ({ ...current, [id]: !current[id] }))}
                     onStory={openProjectStory}
                     onDash={openDashById}
+                    onChat={openChatScreen}
                   />
                 </div>
               ) : <>
@@ -811,9 +927,11 @@ export function TopNav() {
                       open={screenGroups}
                       projectStory={projectStory}
                       dashId={dashScreen?.id ?? null}
+                      chatId={chatScreen}
                       onToggle={(id) => setScreenGroups((current) => ({ ...current, [id]: !current[id] }))}
                       onStory={openProjectStory}
                       onDash={openDashById}
+                      onChat={openChatScreen}
                     />
                     <li className="mx-3 my-1 h-px bg-grey-100" aria-hidden />
                   </>

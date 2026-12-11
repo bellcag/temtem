@@ -169,9 +169,6 @@ export function DocumentPreviewDrawer({
         <footer className="flex flex-col gap-2 border-t border-grey-75 bg-white p-4">
           {doc && (
             <>
-              <p className="line-clamp-2 text-xs leading-relaxed text-grey-500">
-                {doc.changelog}
-              </p>
               {pdfOnly ? (
                 <a
                   href={pdfSrcFor(doc)}

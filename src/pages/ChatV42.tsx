@@ -46,6 +46,8 @@ import closeIcon from "@/assets/figma/close.svg";
 import { ActionButton, ActionButtonIcon, IconFullRoundedButton, IconSemiMonoButton, IconSemiPrimaryButton } from "@/components/dls/ActionButton";
 import { DlsCheckbox } from "@/components/dls/Checkbox";
 import plus16Icon from "@/assets/figma/plus-16.svg";
+import file20Icon from "@/assets/figma/file-20.svg";
+import moreVertical20Icon from "@/assets/figma/more-vertical-20.svg";
 import { TempoLogo } from "@/components/TempoLogo";
 import editIcon from "@/assets/figma/edit.svg";
 import refreshRestartIcon from "@/assets/figma/refresh-restart.svg";
@@ -56,6 +58,7 @@ import arrowTopIcon from "@/assets/figma/arrow-top-icon.svg";
 import stopActionIcon from "@/assets/figma/stop-action.svg";
 import tickIcon from "@/assets/figma/tick-icon.svg";
 import closeGlyph from "@/assets/figma/close-icon.svg";
+import xClose from "@/assets/figma/x-close.svg";
 import historyIcon from "@/assets/figma/history.svg";
 import fileOutlineIcon from "@/assets/figma/file-outline.svg";
 import singleFolderIcon from "@/assets/figma/single-folder.svg";
@@ -193,6 +196,41 @@ export function seedAskConflicts(cut: AskCut) {
 export const ASK_DLS_STATES_ID = "ask-dls-states";
 
 /** One thread that pins every Chat DLS state for stakeholder walkthroughs. */
+const ASK_ANSWER_ID = "ask-answer";
+
+/** A settled answer with its sources, for the Get an answer screen. */
+export function seedAskAnswer(cut: AskCut) {
+  seedOneQuestion(cut, ASK_ANSWER_ID, "What must a Letter of Indemnity say about the work location?");
+}
+
+/** Three saved chats, so Manage chats opens on a list. */
+export function seedAskList(cut: AskCut) {
+  const now = Date.now();
+  const specs = [
+    ["ask-list-loi", "What must a Letter of Indemnity say about the work location?"],
+    ["ask-list-noisy", "When are noisy works allowed?"],
+    ["ask-list-hot", "Do hot works need a permit?"],
+  ] as const;
+  const threads: Thread[] = specs.map(([id, text], index) => {
+    const at = new Date(now - (index + 1) * 3_600_000).toISOString();
+    const messages = monthsVisit(text, at, undefined, cut);
+    return {
+      id,
+      title: threadTitle(text),
+      unitId: "all",
+      mode: "unit",
+      terminal: "all",
+      zone: "all",
+      tenancyType: "all",
+      messages,
+      updatedAt: messages[messages.length - 1].at ?? at,
+    };
+  });
+  const keys = threadKeys(cut);
+  localStorage.setItem(keys.threads, JSON.stringify(threads));
+  localStorage.setItem(keys.list, "shown");
+}
+
 export function seedAskDlsStates(cut: AskCut) {
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
@@ -1337,20 +1375,33 @@ export function ChatV42Page() {
   }
 
   const openId = (location.state as { open?: string } | null)?.open;
+  const openPanel = (location.state as { panel?: "sources" } | null)?.panel;
   useEffect(() => {
     if (!openId) return;
     if (openId === ASK_MONTHS_ID) pinMonthsTop.current = true;
     if (thinkingTimer.current) window.clearTimeout(thinkingTimer.current);
     setThinking(false);
     setStreamingId(null);
-    setThreads(loadThreads(storeKey));
+    const loaded = loadThreads(storeKey);
+    setThreads(loaded);
     setActiveId(openId);
     setDraft(openId === ASK_DLS_STATES_ID ? "What must a Letter of Indemnity say about the work location?" : "");
-    setSearchQuery("");
-    setCited(null);
     setListHidden(false);
+    if (openPanel === "sources") {
+      const thread = loaded.find((item) => item.id === openId);
+      const answer = [...(thread?.messages ?? [])].reverse().find((message) => message.role === "assistant" && message.sources?.length);
+      const question = thread?.messages.find((message) => message.role === "user")?.text ?? "";
+      setCitedSources(answer?.sources ?? []);
+      setSourcePane("sources");
+      setSearchQuery(question);
+      setCited(answer?.sources ? { query: question, ids: answer.sources.map((source) => source.id), sources: answer.sources } : null);
+    } else {
+      setCitedSources(null);
+      setCited(null);
+      setSearchQuery("");
+    }
     navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
-  }, [openId, storeKey, location.pathname, location.search, navigate]);
+  }, [openId, openPanel, storeKey, location.pathname, location.search, navigate]);
 
   const landing = (location.state as { empty?: boolean } | null)?.empty;
   useEffect(() => {
@@ -1469,7 +1520,7 @@ export function ChatV42Page() {
             libraryToggle={chat45}
             dlsToggle={askNext}
             navHeader={navRail}
-            projectsHref={navRail ? cutWorksHref(location.pathname) : undefined}
+            projectsHref={navRail && !askV50 ? cutWorksHref(location.pathname) : undefined}
             generatingId={generating && activeId ? activeId : null}
             className={cn(
               showList
@@ -1495,7 +1546,10 @@ export function ChatV42Page() {
           ) : null}
           <div className={cn(
             "flex min-h-0 min-w-0 flex-1 flex-col",
-            drawer ? "desktop:grid desktop:grid-cols-subgrid" : "desktop:flex-row",
+            drawer ? "desktop:grid" : "desktop:flex-row",
+            drawer && navRail && sourcesOpen
+              ? "desktop:grid-cols-[minmax(0,1fr)_380px] desktop:grid-rows-[minmax(0,1fr)]"
+              : drawer && "desktop:grid-cols-subgrid",
             drawer && (chat45 ? v45PaneSpan : listHidden ? "desktop:col-span-11" : "desktop:col-span-10"),
           )}>
           <div className={cn(
@@ -1514,9 +1568,9 @@ export function ChatV42Page() {
                   title="Chats"
                   aria-expanded={showList}
                   onClick={() => setShowList(true)}
-                  className="desktop:hidden"
+                  className="size-6 desktop:hidden"
                 >
-                  <ActionButtonIcon src={sidebarToggleGlyph} />
+                  <ActionButtonIcon src={sidebarToggleGlyph} className="size-5" />
                 </IconSemiMonoButton>
               ) : (
               <IconFullRoundedButton
@@ -1586,12 +1640,15 @@ export function ChatV42Page() {
               </p>
             </div>
             {askNext && active ? (
-              <div className="flex shrink-0 items-center gap-1">
-              <IconSemiMonoButton aria-label="New chat" title="New chat" onClick={() => openThread(null)}>
-                <ActionButtonIcon src={plus16Icon} className="size-4" />
+              <div className="flex shrink-0 items-center gap-2">
+              <IconSemiMonoButton aria-label="New chat" title="New chat" onClick={() => openThread(null)} className="size-6">
+                <ActionButtonIcon src={file20Icon} className="size-5" />
               </IconSemiMonoButton>
               <RowMenu
                 semiRounded
+                className="size-6"
+                iconSrc={moreVertical20Icon}
+                iconClassName="size-5"
                 label="Chat actions"
                 items={[
                   { id: "pin", label: active.pinned ? "Unpin" : "Pin", onSelect: () => pinThread(active.id) },
@@ -2252,7 +2309,10 @@ export function ChatV42Page() {
                 pane={pageHeader && isOfficer && !askNext ? sourcePane : undefined}
                 onPane={pageHeader && isOfficer && !askNext ? setSourcePane : undefined}
                 search={(pageHeader || askNext) && isOfficer ? { query: searchQuery, hits, searching, hideScore: askNext, cited: replySources, onOpenDoc: (id) => openPreview(id, replySources.find((source) => source.id === id) ?? (cited?.query === searchQuery.trim() ? cited.sources.find((source) => source.id === id) : undefined)) } : undefined}
-                className="desktop:col-span-4 desktop:m-0 desktop:w-auto desktop:min-w-0 desktop:rounded-none desktop:border-y-0 desktop:border-r-0 desktop:border-l desktop:border-grey-100 desktop:bg-white desktop:shadow-none"
+                className={cn(
+                  "desktop:m-0 desktop:h-full desktop:w-auto desktop:min-w-0 desktop:rounded-none desktop:border-y-0 desktop:border-r-0 desktop:border-l desktop:border-grey-100 desktop:bg-white desktop:shadow-none",
+                  navRail ? "desktop:col-span-1" : "desktop:col-span-4",
+                )}
               />
             </>
           ) : null}
@@ -2492,7 +2552,7 @@ const PROMPT_CHIP =
 
 /** One step above the source chip: 32px, 12px type, 12px padding. */
 const SOURCE_LIST_CHIP =
-  "inline-flex h-8 max-w-full items-center gap-1 rounded-full border border-grey-100 bg-grey-25 px-3 text-xs leading-4 font-bold text-grey-700 hover:border-grey-300 hover:text-black focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
+  "inline-flex h-8 max-w-full items-center gap-1 rounded-full border border-grey-100 bg-grey-50 px-3 text-xs leading-4 font-bold text-grey-700 hover:border-grey-300 hover:text-black focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
 
 function SourcesButton({ sources, open, onOpen, chip = false }: { sources: Source[]; open: boolean; onOpen: () => void; chip?: boolean }) {
   const count = sources.length;
@@ -2606,9 +2666,15 @@ function SourcesPanel({
               </svg>
             </button>
           ) : (
-            <IconFullRoundedButton aria-label="Hide sources" title="Hide" onClick={onClose}>
-              <SidebarToggleIcon className="size-5" />
-            </IconFullRoundedButton>
+            <button
+              type="button"
+              aria-label="Hide sources"
+              title="Hide"
+              onClick={onClose}
+              className="grid size-5 shrink-0 place-items-center rounded-[var(--radius-sm)] text-grey-700 hover:text-black focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
+            >
+              <ActionButtonIcon src={xClose} className="size-5" />
+            </button>
           )}
         </div>
       </header>
@@ -3675,8 +3741,10 @@ function AnswerActions({
     setNoteOpen(true);
   }
 
+  const noteReady = Boolean(reason || note.trim());
+
   function sendNote() {
-    if (!onFeedback || !feedback) return;
+    if (!noteReady || !onFeedback || !feedback) return;
     if (independent && noteSide) {
       const detail = { reason: reason || undefined, note: note.trim() || undefined };
       onFeedback(noteSide === "up" ? { up: detail } : { down: detail });
@@ -3730,7 +3798,7 @@ function AnswerActions({
         <ActionButton variant="secondaryMono" className={MODAL_BUTTON} onClick={() => setNoteOpen(false)}>
           {independent ? "Skip" : "Cancel"}
         </ActionButton>
-        <ActionButton className={MODAL_BUTTON} onClick={sendNote}>
+        <ActionButton className={MODAL_BUTTON} onClick={sendNote} disabled={!noteReady}>
           Send
         </ActionButton>
       </ModalActions>
@@ -3738,13 +3806,14 @@ function AnswerActions({
   ) : null;
 
   const feedIcon = "grid size-4 shrink-0 place-items-center text-grey-700 focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] focus-visible:outline-none";
-  const Hit = independent ? IconSemiMonoButton : "button";
-  const hitClass = (on?: boolean) => (independent ? cn(on && "text-purple-600") : cn(feedIcon, on && "text-purple-600"));
+  const Hit = "button";
+  const hitClass = (on?: boolean) => cn(feedIcon, on && "text-purple-600");
 
   if (onRetry) {
     return (
       <>
-      <div ref={rowRef} className={cn("flex items-center", independent ? "gap-0" : "gap-3")}>
+      {/* Actions 3374:2475: 16px icons, 12px between them, including before the time. */}
+      <div ref={rowRef} className="flex items-center gap-3">
         <ActionTip label={copied ? "Copied" : "Copy"}>
           <Hit type="button" aria-label={copied ? "Copied" : "Copy"} onClick={() => void copy()} className={hitClass()}>
             {copied ? <ActionButtonIcon src={tickIcon} /> : <ActionButtonIcon src={actionCopyIcon} />}

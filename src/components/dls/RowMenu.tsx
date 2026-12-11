@@ -20,6 +20,8 @@ export function RowMenu({
   className,
   iconFullRounded = false,
   semiRounded = false,
+  iconSrc = moreVerticalIcon,
+  iconClassName = "size-4",
 }: {
   label: string;
   items: RowMenuItem[];
@@ -28,6 +30,9 @@ export function RowMenu({
   iconFullRounded?: boolean;
   /** Buttons/Icon Semi-Rounded, Type Tertiary (Mono), Size sm. 28px, 16px icon, no fill. */
   semiRounded?: boolean;
+  /** Icons/Black glyph. Toolbar uses the 20px More-Vertical. */
+  iconSrc?: string;
+  iconClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -68,7 +73,7 @@ export function RowMenu({
           onClick={() => setOpen((value) => !value)}
           className={cn(open && "bg-grey-50", className)}
         >
-          <ActionButtonIcon src={moreVerticalIcon} className="size-4" />
+          <ActionButtonIcon src={iconSrc} className={iconClassName} />
         </IconSemiMonoButton>
       ) : iconFullRounded ? (
         <IconFullRoundedButton

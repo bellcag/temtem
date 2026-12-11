@@ -28,6 +28,7 @@ const DEVICES = {
   mobile: { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
 };
 const DEVICE = process.env.DEVICE;
+const ROLE = process.env.ROLE;
 const ROLES = ["tenant", "officer"];
 const ONLY = process.env.ONLY;
 const want = (scenario) => !ONLY || scenario.startsWith(ONLY);
@@ -997,6 +998,7 @@ for (const id of which.length ? which : Object.keys(FLOWS)) {
   for (const device of Object.keys(DEVICES)) {
     if (DEVICE && device !== DEVICE) continue;
     for (const role of ROLES) {
+      if (ROLE && role !== ROLE) continue;
       try {
         await flow.run(browser, device, role);
       } catch (error) {

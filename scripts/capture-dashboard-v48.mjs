@@ -13,8 +13,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = path.join(ROOT, "screens/dashboard-v48");
+const CUT = process.env.TEMPO_CUT ?? "v48";
+const OUT = path.join(ROOT, "screens", `dashboard-${CUT}`);
 const BASE = process.env.PROTO_URL ?? "http://localhost:5173";
+const HOME = `/home-${CUT}`;
+const STORAGE = CUT === "v50" ? "tempo:v50-dash-screen" : "tempo:v48-dash-screen";
+/** Keep the viewport at the slot size so the PNG aspect matches the Figma frame. */
+const LOCK = process.env.LOCK_VIEWPORT === "1";
 
 const DEVICES = {
   desktop: { width: 1440, height: 900 },
@@ -54,14 +59,14 @@ async function shot(browser, screen, device) {
     isMobile: device === "mobile",
     hasTouch: device === "mobile",
   });
-  await context.addInitScript((id) => {
-    sessionStorage.setItem("tempo:v48-dash-screen", id);
-  }, screen.id);
+  await context.addInitScript((payload) => {
+    sessionStorage.setItem(payload.key, payload.id);
+  }, { key: STORAGE, id: screen.id });
   const page = await context.newPage();
-  await page.goto(`${BASE}/home-v48?role=${screen.role}`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}${HOME}?role=${screen.role}`, { waitUntil: "networkidle" });
   await page.getByRole("heading", { level: 1 }).waitFor({ timeout: 20000 });
   await page.waitForTimeout(500);
-  if (device !== "mobile" && !screen.menu) {
+  if (!LOCK && device !== "mobile" && !screen.menu) {
     const fit = async () =>
       page.evaluate(() => {
         const main = document.querySelector("main");

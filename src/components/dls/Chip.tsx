@@ -6,7 +6,7 @@ const CHIP_FOCUS =
 
 /** ➗ Filter Chip · Style=Outline Pill. sm is 26px, md is 30px. Icon stays off unless the caller draws one. */
 const OUTLINE_PILL = {
-  sm: "h-[26px] gap-1 rounded-full border border-grey-100 bg-grey-25 px-2 text-[11px] leading-[14px] font-bold text-grey-700 hover:border-grey-200 hover:text-black",
+  sm: "h-[26px] gap-1 rounded-full border border-grey-100 bg-grey-50 px-2 text-[11px] leading-[14px] font-bold text-grey-700 hover:border-grey-200 hover:text-black",
   md: "h-[30px] gap-0.5 rounded-full border border-grey-100 bg-grey-25 px-2.5 text-sm leading-[18px] font-bold text-grey-700 hover:border-grey-200 hover:text-black",
 } as const;
 

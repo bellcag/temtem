@@ -2115,7 +2115,7 @@ function DocBlock({
                         <span aria-hidden="true">·</span>
                         <span>{doc.version}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{v35FormatDate(`${doc.effective}T00:00:00`)}</span>
+                        <span>Last updated {v35FormatDate(`${doc.effective}T00:00:00`)}</span>
                       </span>
                     </span>
                   </Link>
