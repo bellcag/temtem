@@ -1,8 +1,9 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import xClose from "@/assets/figma/x-close.svg";
-import { ActionButtonIcon } from "@/components/dls/ActionButton";
+import { ActionButton, ActionButtonIcon } from "@/components/dls/ActionButton";
+import checkCompleteIcon from "@/assets/figma/check-complete.svg";
 
 const PHONE = 768;
 /** Room above a phone sheet so the rounded top and title stay on screen. */
@@ -120,6 +121,82 @@ export function SheetFrame({
 }
 
 /**
+ * `_Components/Projects/MarkedDoneDialog` used as the send result.
+ * Success and failure share the card. The words are the result of emailing the team.
+ */
+export function SendTeamDialog({
+  outcome = "sent",
+  onClose,
+  onRetry,
+}: {
+  outcome?: "sent" | "failed";
+  onClose: () => void;
+  /** Failed send only. Sends the same flag again. */
+  onRetry?: () => void;
+}) {
+  const titleId = useId();
+  const sent = outcome === "sent";
+  const title = sent ? "Sent to the team" : "Not sent to the team";
+  const body = sent
+    ? "We’ll email this reply so the team can look into it."
+    : "The send did not go through.";
+  return createPortal(
+    <SheetFrame onClose={onClose} closeLabel="Close" titleId={titleId}>
+      <div className="flex flex-col items-center px-8 pt-8 pb-6 text-center">
+        {sent ? (
+          <img src={checkCompleteIcon} alt="" width={56} height={56} />
+        ) : (
+          <SendFailedIcon />
+        )}
+        <div className="mt-4 flex flex-col gap-2">
+          <h2 id={titleId} className="text-xl leading-7 font-bold text-black">
+            {title}
+          </h2>
+          <p className="text-sm leading-[18px] text-grey-600">{body}</p>
+        </div>
+        {sent ? (
+          <ActionButton className="mt-6 w-full rounded-[var(--radius-md)]" onClick={onClose}>
+            Close
+          </ActionButton>
+        ) : (
+          <div className="mt-6 flex w-full flex-col gap-3 tablet:flex-row">
+            <ActionButton variant="secondary" className="order-2 w-full rounded-[var(--radius-md)] tablet:order-1 tablet:min-w-0 tablet:flex-1" onClick={onClose}>
+              Close
+            </ActionButton>
+            <ActionButton className="order-1 w-full rounded-[var(--radius-md)] tablet:order-2 tablet:min-w-0 tablet:flex-1" onClick={onRetry}>
+              Try Again
+            </ActionButton>
+          </div>
+        )}
+      </div>
+    </SheetFrame>,
+    document.body,
+  );
+}
+
+function SendFailedIcon() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 16 16" aria-hidden>
+      <path
+        d="M7.99992 14.6668C11.6818 14.6668 14.6666 11.6821 14.6666 8.00016C14.6666 4.31826 11.6818 1.3335 7.99992 1.3335C4.31802 1.3335 1.33325 4.31826 1.33325 8.00016C1.33325 11.6821 4.31802 14.6668 7.99992 14.6668Z"
+        fill="white"
+      />
+      <path
+        fillRule="evenodd"
+        d="M7.99992 13.3335C10.9454 13.3335 13.3333 10.9457 13.3333 8.00016C13.3333 5.05464 10.9454 2.66683 7.99992 2.66683C5.0544 2.66683 2.66659 5.05464 2.66659 8.00016C2.66659 10.9457 5.0544 13.3335 7.99992 13.3335ZM14.6666 8.00016C14.6666 11.6821 11.6818 14.6668 7.99992 14.6668C4.31802 14.6668 1.33325 11.6821 1.33325 8.00016C1.33325 4.31826 4.31802 1.3335 7.99992 1.3335C11.6818 1.3335 14.6666 4.31826 14.6666 8.00016Z"
+        fill="#cc1000"
+      />
+      <path
+        d="M5.4 5.4 L10.6 10.6 M10.6 5.4 L5.4 10.6"
+        stroke="#cc1000"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
  * Runway Modal, Type=Checkboxes. 400px card, 12px radius, 44px close.
  * Phone is the same card, inset 16, with the actions stacked and the primary on top.
  */
@@ -192,6 +269,7 @@ export function DlsCheckboxModal({
 export function TempoModal({
   onClose,
   closeLabel = "Close",
+  closeIcon,
   titleId,
   title,
   subtitle,
@@ -199,6 +277,8 @@ export function TempoModal({
 }: {
   onClose: () => void;
   closeLabel?: string;
+  /** Icons/Black/Close. The default stays the 20px stroke used by the other dialogs. */
+  closeIcon?: string;
   titleId: string;
   title: string;
   subtitle?: ReactNode;
@@ -235,20 +315,38 @@ export function TempoModal({
         style={phonePanelStyle(frame)}
         className="relative flex max-h-[calc(100svh-3.5rem)] w-full min-h-0 flex-col overflow-hidden rounded-t-[var(--radius-md)] bg-white shadow-[var(--shadow-light-bg)] tablet:max-h-[80vh] tablet:max-w-[576px] tablet:gap-6 tablet:rounded-[var(--radius-2xl)] tablet:p-8"
       >
-        <header className="flex shrink-0 items-start gap-4 px-6 pt-6 pb-2 tablet:p-0">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h2 id={titleId} className="text-[20px] leading-7 font-bold text-black tablet:text-[18px] tablet:leading-[22px]">
-              {title}
-            </h2>
-            {subtitle ? <p className="text-sm leading-[18px] text-grey-600 tablet:text-grey-700">{subtitle}</p> : null}
+        <header className="shrink-0 px-6 pt-6 pb-2 tablet:flex tablet:items-start tablet:gap-4 tablet:p-0">
+          <div className="min-w-0 tablet:flex-1">
+            <div className="flex items-center gap-4">
+              <h2 id={titleId} className="min-w-0 flex-1 text-[20px] leading-7 font-bold text-black tablet:text-[18px] tablet:leading-[22px]">
+                {title}
+              </h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={onClose}
+                className={cn(
+                  "grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)] hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] tablet:hidden",
+                  closeIcon ? "text-grey-700" : "text-black",
+                )}
+              >
+                <ActionButtonIcon src={closeIcon ?? xClose} className={closeIcon ? "size-6" : "size-4"} />
+              </button>
+            </div>
+            {subtitle ? <p className="mt-1 text-sm leading-[18px] text-grey-600 tablet:text-grey-700">{subtitle}</p> : null}
           </div>
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)] text-black hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] tablet:size-5 tablet:rounded-[var(--radius-sm)] tablet:text-grey-700 tablet:hover:bg-transparent tablet:hover:text-black"
+            className={cn(
+              "hidden shrink-0 place-items-center hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] tablet:grid",
+              closeIcon
+                ? "text-grey-700 tablet:size-6"
+                : "size-10 rounded-[var(--radius-md)] text-black tablet:size-5 tablet:rounded-[var(--radius-sm)] tablet:text-grey-700 tablet:hover:bg-transparent tablet:hover:text-black",
+            )}
           >
-            <ActionButtonIcon src={xClose} className="size-4 tablet:size-5" />
+            <ActionButtonIcon src={closeIcon ?? xClose} className={closeIcon ? "size-6" : "size-5"} />
           </button>
         </header>
         {children ? (

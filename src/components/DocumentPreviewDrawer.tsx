@@ -2,9 +2,12 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, FileText, X } from "lucide-react";
 import knowledge from "@/lib/ask-next-knowledge.json" with { type: "json" };
+import { ActionButtonIcon } from "@/components/dls/ActionButton";
 import { DOCUMENTS, type DocItem } from "@/lib/tenancy-data";
 import { useApp } from "@/lib/app-state";
 import { publicUrl } from "@/lib/public-url";
+import { cn } from "@/lib/utils";
+import xClose from "@/assets/figma/x-close.svg";
 
 type GuideRow = { document: string; docType: string; text: string };
 
@@ -36,12 +39,15 @@ export function DocumentPreviewDrawer({
   citation,
   onClose,
   pdfOnly = false,
+  dlsClose = false,
 }: {
   docId: string | null;
   citation?: { page: string; clause: string; passage: string } | null;
   onClose: () => void;
   /** Chat preview: one action, the file in a new tab. The header X and the backdrop close the drawer. */
   pdfOnly?: boolean;
+  /** v50: phone uses the sheet X. Desktop uses the 36px panel close. */
+  dlsClose?: boolean;
 }) {
   const { trackDoc } = useApp();
   const doc = docId ? DOCUMENTS.find((d) => d.id === docId) : undefined;
@@ -112,10 +118,14 @@ export function DocumentPreviewDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-[var(--radius-sm)] p-1.5 text-grey-500 hover:bg-grey-50 hover:text-black"
             aria-label="Close"
+            className={cn(
+              dlsClose
+                ? "grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)] text-black hover:bg-grey-50 active:bg-grey-100 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] desktop:size-9 desktop:border desktop:border-grey-300 desktop:bg-white desktop:text-grey-700"
+                : "shrink-0 rounded-[var(--radius-sm)] p-1.5 text-grey-500 hover:bg-grey-50 hover:text-black",
+            )}
           >
-            <X className="h-4 w-4" />
+            {dlsClose ? <ActionButtonIcon src={xClose} className="size-4 desktop:size-5" /> : <X className="h-4 w-4" />}
           </button>
         </header>
 
@@ -174,7 +184,7 @@ export function DocumentPreviewDrawer({
                   href={pdfSrcFor(doc)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-purple-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-purple-700"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-purple-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-purple-700 active:bg-purple-800"
                 >
                   Open PDF
                   <ExternalLink className="h-3.5 w-3.5" />

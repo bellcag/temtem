@@ -21,7 +21,7 @@ const VARIANT: Record<ActionButtonVariant, string> = {
   primary:
     "bg-purple-600 text-white hover:bg-purple-700 active:bg-purple-800 disabled:bg-grey-100 disabled:text-grey-300",
   secondary:
-    "border border-grey-200 bg-white text-black hover:bg-grey-50 disabled:border-grey-100 disabled:text-grey-300",
+    "border border-grey-200 bg-white text-black hover:bg-grey-50 active:bg-grey-100 disabled:border-grey-100 disabled:text-grey-300",
   /** Buttons/Text Semi-Rounded · Type Secondary (Colored). Purple/300 stroke, Purple/600 label. */
   secondaryColored:
     "h-9 gap-1.5 rounded-[var(--radius-md)] border border-purple-300 bg-grey-25 px-3 text-purple-600 hover:bg-purple-100 hover:text-purple-500 disabled:border-grey-100 disabled:text-grey-300",
