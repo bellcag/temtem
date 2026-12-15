@@ -2,9 +2,9 @@
 
 15 Dec 2026. Follows the recap in `reviews/screener-conditions/notes.md`. Design only. The page in the product is still `V37ScopeReady` in `src/pages/WorksV28.tsx` (`/works-v46` to `/works-v50`).
 
-The recap leaned towards putting each permit’s conditions inside that permit row, as “N conditions to follow”. This pass gives Permits and documents, Checks, and Conditions each their own card. The mock is `design/results-page-conditions-mock.html`.
+The recap leaned towards putting each permit’s conditions inside that permit row, as “N conditions to follow”. This pass keeps the three jobs apart, and puts them in one numbered path so the order is visible. The mock is `design/results-page-conditions-mock.html`.
 
-The UI follows [Remote’s self-enrollment screen](https://mobbin.com/screens/156170a2-7331-438f-9a0a-e7eba294b489?utm_source=cursor&utm_medium=ai-assistant&utm_source_platform=mcp): a narrow column, a large headline, two lines of grey copy, then a stack of white cards. Each card is one row, with a pastel icon, a title, one grey line, and a circle chevron. Opening a card follows [Navan’s checklist](https://mobbin.com/screens/e73510c9-1252-4a05-b5b4-730d99f2c91a?utm_source=cursor&utm_medium=ai-assistant&utm_source_platform=mcp): a purple edge, the list inside the card, and that card’s button at the bottom of the card.
+The three jobs stay distinct, and they now read as one path. The list follows [Hers’ “What’s next” screen](https://mobbin.com/screens/fcd9f589-d477-4466-8f92-9cf45f35765d?utm_source=cursor&utm_medium=ai-assistant&utm_source_platform=mcp): a numbered step, a title, and one line that says why that step comes then. The step you do now is open, the way [Graphite’s setup](https://mobbin.com/screens/d5e25ee0-a30a-4bbe-bc78-e2fb213e811d?utm_source=cursor&utm_medium=ai-assistant&utm_source_platform=mcp) opens the current step and leaves the later ones as one line each.
 
 Condition sentences, clauses, report lines and screener wording come from `reviews/screener-conditions/tempo-conditions-prototype.html`. The hot-work list below is that set, with the recap’s hot-work critique applied.
 
@@ -110,15 +110,17 @@ TeMPo can borrow the difference between a quiz result and an ongoing rule. Condi
 
 ## 2. Page structure and order
 
-The page is Remote’s column. There is no outer white card, no numbered index, and no fixed bar.
+The page is one numbered path, on a white column. The numbers are the order you meet the work. They are not three equal sections.
 
-1. **Pill and headline.** Formulas unchanged, below. The pill sits above the headline as a small status. The headline is the large type on the page.
-2. **One grey sentence.** For a permit project: “Submit these in OneCalendar when you apply. Screening only checks the files.”
-3. **Permits and documents.** One card. Open on arrival, because Start Screening sits at the bottom of this card. Inside: a “Permits” label, the permit names, a “Documents” label, then each document with one grey line naming its permit.
-4. **Checks.** The next card, same shape, closed on arrival. Lead: “You still need to do these. Screening does not cover them.” On a no-permit project: “You still need to do these at CAG, even without a permit.” View Full Guide is a text link inside the open card.
-5. **Conditions.** A third card, only when the screener returned at least one. Same closed shape as the others: title, “20 rules to follow while the work runs.” Open, the phases are rows (name, count, chevron). Before you start starts open. A rule opens to the explainer, the clause, the report line, and the screener wording.
+1. **Pill and headline.** Formulas unchanged, below.
+2. **One grey sentence.** “Work through these in order.”
+3. **Step 1, open. Apply for the permits.** Grey line: “Screening checks these files. You submit them in OneCalendar.” Inside: the permit names, then the documents, then “This doesn’t submit. You apply in OneCalendar.” and Start Screening.
+4. **Step 2, closed until opened. Do the checks at CAG.** Grey line: “Do each one once. Screening does not cover them.” View Full Guide is a text link inside the open step.
+5. **Step 3, only when the screener returned a condition, closed until opened. Follow the rules while you work.** Grey line: “20 conditions. They stay in force the whole time, and they are not a task to finish.” Open, the phases are rows. Before you start starts open. A rule opens to the explainer, the clause, the report line, and the screener wording.
 
-Start Screening is the filled button inside the Permits and documents card, with “This doesn’t submit. You apply in OneCalendar.” directly above it. On a no-permit project that still has checks, View Full Guide is the filled button inside the Checks card, with “Complete the CAG checks for this project” above it. “You May Proceed with These Works.” has no filled button.
+Steps 2 and 3 stay one line each on arrival, so the order is visible with step 1. Opening a step shows its list under that same number.
+
+On a no-permit project the path is two steps: do the checks, then keep the Project Officer informed. There is no conditions step. “You May Proceed with These Works.” has no numbered path and no filled button. View Full Guide is the filled button inside the checks step, with “Complete the CAG checks for this project” above it.
 
 Headline formulas, unchanged:
 
@@ -130,7 +132,7 @@ A no-permit project shows no Conditions section, including no “0 conditions”
 
 ## 3. Where the conditions list sits
 
-The list sits in the Conditions card. A permit row, inside the Permits and documents card, is the permit name only.
+The list sits in step 3. A permit row, inside step 1, is the permit name only.
 
 The 15 Dec proposal put “N conditions to follow” on the permit row and opened the full list there. That list is 19 hot-work rules today, 20 after the fire-station call is split. The row already lives inside Permits to Apply, which lives inside Permits and Documents. Opening the rules there puts ongoing site rules inside the apply-and-submit list.
 
@@ -141,7 +143,7 @@ The Mobbin evidence points the other way:
 - Deel keeps the outcome count and the task list apart.
 - Binance keeps an ongoing rule out of the checklist.
 
-The count lives on the Conditions card (“20 rules to follow while the work runs”), the way Remote puts the description on the card and Turo puts the count on the group.
+The count lives on step 3’s grey line (“20 conditions…”).
 
 A project whose screener returns rules from more than one permit stacks those rules in this same section, in phase order. The permit name is not a heading and not a tab. Whether the screener ties a condition to a permit or to the project is still open. This layout reads one list either way. If the answer later is “per permit”, the permit name can join the expand panel beside the clause, in the same place as the report line. The mock does not add that line.
 
@@ -151,15 +153,15 @@ Renovation (Terminal) brings no conditions in the prototype, so its row is uncha
 
 The mock shows three frames, in the contractor voice (the person who can edit and who sees Start Screening). Tenant and officer copy stays on the leads `v37PermitLead` and `V37NonePack` already use. Rebuild those leads with the same strings; only the Conditions block is new, and it uses the same sentences for every role. Print and Share are how the sheet leaves the page. They are not an acknowledgement.
 
-In the product every card can start closed. The mock opens Permits and documents, because that card holds Start Screening, and opens Conditions so the rules are on the page. The flashback-arrestor row starts open so its panel is visible. Checks starts closed.
+Step 1 starts open, because it holds Start Screening. Steps 2 and 3 start closed, so the three lines stay in view together. The flashback-arrestor row starts open, and it shows once step 3 is opened. Before you start starts open inside that step.
 
 ### Shared anatomy
 
-Every card matches Remote’s row: 40px pastel icon, bold title, one grey line, 32px circle chevron on the right. White card, 12px corner, hairline border, 12px between cards. The open card keeps that header and adds a purple edge, the way Navan’s open step does. The column is 560px, left-aligned, on a light grey page.
+The path matches Hers: a 28px black circle with the step number, a bold title, one grey line, and a chevron. Hairline between steps. No separate card per step. The column is about 520px. The open step keeps that header and shows its list underneath, the way Graphite opens only the current step.
 
-Conditions, when open:
+Step 3, when open:
 
-- Title **Conditions**. Grey line: **20 rules to follow while the work runs. Screening does not cover them.**
+- Title **Follow the rules while you work**. Grey line: **20 conditions. They stay in force the whole time, and they are not a task to finish.**
 - **Print on-site sheet** and **Share with contractor** are text links under that header. Print prints the sentences with every panel closed. Share keeps the prototype’s meaning: anyone with the link can read the conditions. Neither writes a CAG record.
 - Phases, in order, omitted when empty: **Before you start**, **While working**, **When you finish**, **At all times**. Each phase is a row with its count and a chevron. Before you start starts open.
 - Inside Before you start, three quiet labels from the recap’s sketch: Get approval first, Do on the day, before hot work starts, Prepare the work area.
@@ -169,21 +171,21 @@ Conditions, when open:
 
 ### Permit case — hot work
 
-Pill **Permit Required**. Headline **This Project Needs 2 Permits and 2 Checks**. Grey sentence: “Submit these in OneCalendar when you apply. Screening only checks the files.”
+Pill **Permit Required**. Headline **This Project Needs 2 Permits and 2 Checks**. Grey sentence: “Work through these in order.”
 
-**Permits and documents**, open. Label Permits: Renovation (Terminal), Hotwork Permit. Label Documents. Names from the blueprint backup’s Hotwork row. These are the files you submit. The fire patroller’s certificate is a condition (put it up on site), so it is not in this list. The CAG Fire Safety Manual is the “at all times” rule, so it is not in this list.
+**Step 1. Apply for the 2 permits.** Open. Grey line: “Screening checks these files. You submit them in OneCalendar.” Label Permits: Renovation (Terminal), Hotwork Permit. Label Documents. Names from the blueprint backup’s Hotwork row. These are the files you submit. The fire patroller’s certificate is a condition (put it up on site), so it is not in this list. The CAG Fire Safety Manual is the “at all times” rule, so it is not in this list.
 
 - Hot Works Permit Form — grey line Hotwork Permit
 - Hot Work Checklist — grey line Hotwork Permit
 
-**Checks**, closed until opened. Grey line “You still need to do these. Screening does not cover them.” Then View Full Guide.
+**Step 2. Do the 2 checks at CAG.** Closed until opened. Grey line: “Do each one once. Screening does not cover them.” Then View Full Guide.
 
 - Temporary Power Request
 - Gas Leak Test
 
 These two names are the recap’s examples of checks, so the mock can show a Checks list beside the hot-work rules. A real project’s checks still come from the blueprint checklist rows. They are not produced by the hot-work conditions.
 
-**Conditions**, open in the mock. Grey line “20 rules to follow while the work runs. Screening does not cover them.” The prototype has 19 hot-work conditions. Splitting the fire-station call into a start row and a finish row makes 20. The safety-net pair stays one row.
+**Step 3. Follow the rules while you work.** Closed until opened, so it stays on screen with the first two steps. Grey line: “20 conditions. They stay in force the whole time, and they are not a task to finish.” The prototype has 19 hot-work conditions. Splitting the fire-station call into a start row and a finish row makes 20. The safety-net pair stays one row.
 
 Before you start. Three subgroups, from the recap’s sketch.
 
@@ -227,37 +229,38 @@ At all times
 
 Under the list, one grey line, from the prototype’s footer: “The original clause applies. If a condition looks wrong, flag it.”
 
-Inside the Permits and documents card: “This doesn’t submit. You apply in OneCalendar.” and the filled button **Start Screening**.
+Inside step 1: “This doesn’t submit. You apply in OneCalendar.” and the filled button **Start Screening**.
 
 ### No-permit case — checks remain
 
 Pill **No Permit Required**. Headline **Proceed Once the CAG Checks Are Complete**.
 
-**What to do next**, open. Grey line: “Keep your Project Officer informed while works are in progress.”
+Grey sentence: “Work through these in order.”
 
-- Share your works dates — Tell your Project Officer when works start and finish
-- Complete the CAG checks below — These still apply on site, even without a permit
-- Flag changes early — Edit scope if the works change, so we can check whether a permit is now required
-
-**Checks**, open. Grey line: “You still need to do these at CAG, even without a permit.”
+**Step 1. Do the 2 checks at CAG.** Open. Grey line: “Do each one once, on site. There is no permit to apply for.”
 
 - Ceiling Inspection Sign-Off
 - Waterproofing Checks & Water Ponding Test
 
-Inside the Checks card: “Complete the CAG checks for this project” and the filled button **View Full Guide**.
+Inside the step: “Complete the CAG checks for this project” and the filled button **View Full Guide**.
 
-No Conditions card, no empty state, no print or share.
+**Step 2. Keep your Project Officer informed.** Grey line: “While the works are in progress.”
+
+- Share your works dates — Tell your Project Officer when works start and finish
+- Flag changes early — Edit scope if the works change, so we can check whether a permit is now required
+
+The old “Complete the CAG checks below” row is step 1, so it is not repeated here. No conditions step, no empty state, no print or share.
 
 ### No-permit case — nothing else to do
 
 Pill **No Permit Required**. Headline **You May Proceed with These Works.**
 
-**What to do next**, open. Same grey line. Two rows only:
+No numbered path. The grey sentence stays “Keep your Project Officer informed while works are in progress.” Two rows only:
 
 - Share your works dates — Tell your Project Officer when works start and finish
 - Flag changes early — Edit scope if the works change, so we can check whether a permit is now required
 
-No Checks card, no Conditions card, no filled button.
+No checks step, no conditions step, no filled button.
 
 ## 5. Unchanged, and still open
 
@@ -267,7 +270,7 @@ Unchanged:
 - The three headlines and the two pills, including the full stop on “You May Proceed with These Works.”
 - A no-permit project shows no conditions.
 - Document “Show Requirements” and Samples stay as they are in the product. This mock does not redraw them.
-- Start Screening versus View Screening, and the words on View Full Guide. The filled button now sits inside the card it belongs to.
+- Start Screening versus View Screening, and the words on View Full Guide. The filled button sits inside the step it belongs to.
 - Role leads for tenant and officer.
 - The hot-work critique: no “Needs action first” on each row, no “Partly covered” bookkeeping, the fire-station finish call is its own row, and the clause and report line stay in the expand panel.
 
