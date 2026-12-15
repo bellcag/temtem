@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TemPo prototype: Tenancy Work Permit project</title><style>
+  :root{
+    --ink:#1b1f24; --muted:#5b6470; --line:#e3e6ea; --bg:#f5f6f8; --card:#fff;
+    --brand:#1f4fd1; --brand-soft:#e9effd; --ok:#17734a; --ok-soft:#e5f4ec;
+    --warn:#8a5a00; --warn-soft:#fff4dc; --stop:#a4262c; --stop-soft:#fdeceb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+  .top{background:#fff;border-bottom:1px solid var(--line);padding:14px 40px;display:flex;align-items:center;gap:24px}
+  .logo{font-weight:700;font-size:18px;color:var(--brand)}
+  .nav{color:var(--muted);display:flex;gap:20px}
+  .nav b{color:var(--ink)}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px 40px 48px;display:grid;grid-template-columns:1fr 300px;gap:24px}
+  .crumb{color:var(--muted);font-size:13px;margin-bottom:6px}
+  h1{font-size:24px;margin:0 0 4px}
+  .meta{color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .pill{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.stop{background:var(--stop-soft);color:var(--stop)}
+  .pill.info{background:var(--brand-soft);color:var(--brand)}
+  .pill.grey{background:#eef0f3;color:var(--muted)}
+  .tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:20px 0 16px}
+  .tabs div{padding:10px 0;color:var(--muted)}
+  .tabs .on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--brand)}
+  .summary{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;display:flex;gap:28px;align-items:center}
+  .stat{min-width:110px}
+  .stat .n{font-size:26px;font-weight:700}
+  .stat .l{color:var(--muted);font-size:12.5px}
+  .stat.stopc .n{color:var(--stop)}
+  .summary .grow{flex:1}
+  .lead{color:var(--muted);font-size:13.5px;margin:14px 0 0}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font-weight:600;font-size:13px;color:var(--ink);display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.done{background:var(--ok-soft);border-color:var(--ok-soft);color:var(--ok)}
+  .filters{margin:18px 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .filters .lbl{color:var(--muted);font-size:13px;margin-right:4px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+  .chip.on{background:var(--brand-soft);border-color:#c5d3f7;color:var(--brand);font-weight:600}
+  .chip .c{opacity:.75;font-weight:500;margin-left:4px}
+  .chip.off{color:#8a929c;border-style:dashed}
+  .hint{color:var(--muted);font-size:12.5px;margin-bottom:16px}
+  .hint a, a{color:var(--brand);text-decoration:none}
+  .group{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+  .gh{display:flex;align-items:center;gap:12px;padding:14px 18px}
+  .gh .t{font-weight:700;font-size:15.5px}
+  .gh .sub{color:var(--muted);font-size:13px;flex:1;min-width:0}
+  .gh .t{white-space:nowrap}
+  .gh .sp{flex:1}
+  .chev{color:var(--muted);font-size:13px;width:14px}
+  .phase{padding:6px 18px 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:#fafbfc;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:1fr auto;gap:16px;padding:11px 18px;border-bottom:1px solid #f0f1f3}
+  .row:last-child{border-bottom:none}
+  .row .what{font-size:14px}
+  .row .why{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .row .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .src{font-size:12.5px;white-space:nowrap;text-align:right}
+  .src a{font-weight:600}
+  .src .ln{display:block;color:#8a929c;font-size:11.5px}
+  .note{font-size:12px;border-radius:6px;padding:2px 8px}
+  .note.dup{background:#eef0f3;color:var(--muted)}
+  .note.ovl{background:var(--warn-soft);color:var(--warn)}
+  .ack{background:#f7f9ff;border-top:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:16px}
+  .ack p{margin:0;flex:1;font-size:13.5px}
+  .ack.done{background:var(--ok-soft)}
+  .side .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+  .side h3{margin:0 0 10px;font-size:14px}
+  .side ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+  .side li{margin-bottom:6px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+  .kv span{color:var(--muted)}
+  .prog{height:8px;background:#eef0f3;border-radius:999px;overflow:hidden;margin:8px 0 6px}
+  .prog i{display:block;height:100%;width:25%;background:var(--ok)}
+  .foot{color:var(--muted);font-size:12px;margin-top:6px}
+  .contact{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #f0f1f3}
+  .contact:last-child{border:none}
+  .wrap{max-width:1400px;grid-template-columns:270px 1fr 270px}
+  button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;text-align:left}
+  .btn{cursor:pointer}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .link{color:var(--brand);font-size:12.5px}
+  .link.b{font-weight:600}
+  .small{font-size:12.5px} .muted{color:var(--muted)} .red{color:var(--stop)} .green{color:var(--ok)}
+  .protobadge{background:#fff4dc;color:#8a5a00;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+  .snav{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:start;position:sticky;top:16px}
+  .snav h3{margin:0;padding:14px 16px 4px;font-size:14px}
+  .snav .cap{padding:0 16px 10px;color:var(--muted);font-size:12.5px;border-bottom:1px solid var(--line)}
+  .sgrp{padding:8px 16px 4px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:#fafbfc;border-bottom:1px solid var(--line)}
+  .sp-item{display:flex;width:100%;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid #f0f1f3;font-size:13.5px}
+  .sp-item:hover{background:#f7f9ff}
+  .sp-item .nm{flex:1}
+  .sp-item .ct{color:var(--muted);font-size:12px;font-weight:400}
+  .sp-item.sel{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand);font-weight:600}
+  .sp-item.no{color:#8a929c}
+  .navfoot{padding:10px 16px}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .dot.ok{background:var(--ok)} .dot.todo{background:#d08a00} .dot.no{background:#cfd4da} .dot.cur{background:var(--brand)}
+  .answers{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:16px}
+  .answers .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .answers .hd b{font-size:14px}
+  .agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 18px;font-size:13px}
+  .agrid span{display:block;color:var(--muted);font-size:12px}
+  .agrid b{font-weight:500}
+  .works{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;align-items:center}
+  .works .w{background:#eef0f3;border-radius:6px;padding:2px 8px}
+  .sph{display:flex;align-items:flex-start;gap:16px;margin:20px 0 12px}
+  .sph h2{margin:0;font-size:20px}
+  .sph .d{color:var(--muted);font-size:13px;margin-top:4px}
+  .sph .grow{flex:1}
+  .acts{display:flex;gap:8px}
+  .callout{background:var(--warn-soft);border-radius:8px;padding:10px 14px;font-size:13px;color:#5c3d00;margin-bottom:12px}
+  .callout.grey{background:#eef0f3;color:var(--muted)}
+  .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .toolbar input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;background:#fff}
+  .group.empty{padding:16px 18px}
+  .group.empty p{margin:0 0 6px}
+  .phase .pc{background:#eef0f3;border-radius:999px;padding:0 7px;margin-left:4px;font-weight:600}
+  .row .what{font-size:14px;display:flex;gap:6px;align-items:flex-start}
+  .row .what:hover{color:var(--brand)}
+  .caret{color:var(--muted);font-size:11px;width:10px;flex:none;margin-top:3px}
+  .row .why,.row .tags{margin-left:16px}
+  .orig{margin:10px 0 2px 16px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .olabel{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .otext{font-size:13px;color:#3a414a;margin-bottom:4px}
+  .oact{margin-top:6px;font-size:12.5px;color:var(--muted)}
+  .ackl{flex:1;display:flex;gap:10px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+  .ackl input{margin-top:3px;width:16px;height:16px}
+  .ack.done p{color:var(--ok)}
+  .side ul{padding-left:18px}
+  .side li b{color:var(--ink)}
+  .overlay{position:fixed;inset:0;background:rgba(20,24,30,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+  .overlay[hidden]{display:none}
+  .modal{background:#fff;border-radius:12px;padding:20px 22px;width:440px;max-width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+  .modal.wide{width:640px}
+  .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:16px}
+  .x{font-size:22px;color:var(--muted)}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .form label,.modal label.small{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+  .modal input:not([type=checkbox]):not([type=radio]),.modal select,.modal textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;color:var(--ink);background:#fff}
+  .modal textarea{width:100%;min-height:70px;margin-top:8px}
+  .flabel{font-weight:600;font-size:13px;margin:6px 0 8px}
+  .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+  .wopt,.radio{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0;cursor:pointer}
+  .linkbox{display:flex;gap:8px;align-items:center;margin-top:12px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 12px;font-size:12.5px}
+  .linkbox span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1b1f24;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;opacity:0;transition:.2s;pointer-events:none;z-index:30;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  @media print{
+    .top,.snav,.side,.answers,.toolbar,.acts,.ack,.foot,.callout.grey,.oact,.caret{display:none!important}
+    body{background:#fff}.wrap{display:block;padding:0}
+    .group{border:1px solid #999}
+  }
+  @media (max-width:1100px){ .wrap{grid-template-columns:240px 1fr} .side{grid-column:1/-1} }
+  @media (max-width:760px){ .wrap{grid-template-columns:1fr;padding:16px} .snav{position:static} .agrid{grid-template-columns:1fr 1fr} .sph{flex-direction:column} .row{grid-template-columns:1fr} .src{text-align:left} }
+</style></head><body>
+<div class="top">
+  <div class="logo">TemPo</div>
+  <div class="nav"><b>Projects</b><span>Calendar</span><span>Guidelines</span><span>Help</span></div>
+  <div style="flex:1"></div>
+  <span class="protobadge">Prototype · sample data</span>
+  <a class="small" id="resetBtn" href="#">Reset</a>
+</div>
+
+<div class="wrap">
+  <nav class="snav" id="snav"></nav>
+
+  <main id="main">
+    <div class="crumb">Projects / Tenancy Work Permit</div>
+    <h1>Unit <span data-bind="unit"></span> renovation</h1>
+    <div class="meta">
+      <span class="pill info">Tenancy Work Permit</span>
+      <span>Project SAMPLE-0001</span>
+      <span>Planned works start: <b data-bind="startPretty"></b></span>
+    </div>
+
+    <div class="answers">
+      <div class="hd"><b>Screened against CAG renovation requirements using your answers</b><a href="#" id="editBtn">Edit answers</a></div>
+      <div class="agrid">
+        <div><span>Unit</span><b data-bind="unit"></b></div>
+        <div><span>Terminal</span><b data-bind="terminal"></b></div>
+        <div><span>Tenancy type</span><b data-bind="tenancy"></b></div>
+        <div><span>Screened on</span><b data-bind="screened"></b></div>
+      </div>
+      <div class="works" id="worksList"></div>
+    </div>
+
+    <div id="detail"></div>
+
+    <div class="foot">Conditions were found automatically in CAG's renovation requirements (version and date to be confirmed). If a condition looks wrong or missing, use “Flag” on that condition. The original clause always applies.</div>
+  </main>
+
+  <aside class="side">
+    <div class="box">
+      <h3>Project progress</h3>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="small muted" id="progText"></div>
+      <div style="margin-top:12px" class="kv" id="progList"></div>
+    </div>
+    <div class="box">
+      <h3>Key dates</h3>
+      <ul id="dates"></ul>
+      <div style="margin-top:10px"><button class="btn" id="remindBtn">Add reminders to my calendar</button></div>
+    </div>
+    <div class="box">
+      <h3>Key contacts</h3>
+      <div class="contact"><span>Fire Station 1</span><b>6541 2526</b></div>
+      <div class="contact"><span>Airport Emergency Service</span><b>6541 2525</b></div>
+      <div class="contact"><span>Building maintenance (BMC)</span><b>To be confirmed</b></div>
+    </div>
+    <div class="box">
+      <h3>Words used here</h3>
+      <ul>
+        <li><b>Sub-permit</b>: a permit for one type of work inside this project.</li>
+        <li><b>Clause</b>: the numbered rule in CAG's requirements this condition comes from.</li>
+        <li><b>Partly covered</b>: the renovation checklist already asks for part of this.</li>
+        <li><b>Merged</b>: the same rule appeared more than once, so it is shown once.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<!-- Edit answers modal -->
+<div class="overlay" id="editModal" hidden>
+  <div class="modal wide">
+    <div class="mh"><b>Edit your answers</b><button class="x" data-close>×</button></div>
+    <p class="muted small" style="margin-top:0">Changing your answers runs the screener again. Sub-permits and conditions update to match.</p>
+    <div class="form">
+      <label>Unit<input id="fUnit"></label>
+      <label>Terminal<select id="fTerminal"><option>Terminal 1</option><option>Terminal 2</option><option>Terminal 3</option><option>Terminal 4</option><option>Jewel</option></select></label>
+      <label>Tenancy type<select id="fTenancy"><option>Retail</option><option>F&amp;B</option><option>Office</option><option>Airline lounge</option></select></label>
+      <label>Planned start date<input type="date" id="fStart"></label>
+    </div>
+    <div class="flabel">Which works will you carry out?</div>
+    <div class="wgrid" id="fWorks"></div>
+    <div class="mf"><button class="btn" data-close>Cancel</button><button class="btn primary" id="saveAnswers">Save and re-screen</button></div>
+  </div>
+</div>
+
+<!-- Share modal -->
+<div class="overlay" id="shareModal" hidden>
+  <div class="modal">
+    <div class="mh"><b>Share with contractor</b><button class="x" data-close>×</button></div>
+    <p class="small muted" style="margin-top:0">Anyone with this link can read the conditions for <b id="shareName"></b>. They don't need a TemPo account.</p>
+    <label class="small">Email (optional)<input id="shareEmail" placeholder="contractor@example.com"></label>
+    <div class="linkbox"><span id="shareLink"></span><button class="btn" id="copyLink">Copy link</button></div>
+    <div class="mf"><button class="btn" data-close>Close</button><button class="btn primary" id="sendShare">Send</button></div>
+  </div>
+</div>
+
+<!-- Flag modal -->
+<div class="overlay" id="flagModal" hidden>
+  <div class="modal">
+    <div class="mh"><b>Flag this condition</b><button class="x" data-close>×</button></div>
+    <p class="small" id="flagText" style="margin-top:0"></p>
+    <div class="flabel">What's wrong?</div>
+    <label class="radio"><input type="radio" name="flag" checked> It doesn't apply to my works</label>
+    <label class="radio"><input type="radio" name="flag"> The wording is unclear</label>
+    <label class="radio"><input type="radio" name="flag"> It conflicts with another condition</label>
+    <label class="radio"><input type="radio" name="flag"> Something else</label>
+    <textarea placeholder="Add details (optional)"></textarea>
+    <div class="mf"><button class="btn" data-close>Cancel</button><button class="btn primary" id="sendFlag">Send to CAG</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Data ----------
+// tag: approval | action | stop | info ; phase: before | during | after | always
+const WORKS = [
+  {id:'ceiling', label:'Ceiling works', permits:['ceiling']},
+  {id:'hot', label:'Welding, cutting or grinding', permits:['hot']},
+  {id:'fire', label:'Works near fire detectors or sprinklers', permits:['fai']},
+  {id:'mep', label:'Electrical, mechanical or plumbing changes', permits:['mep']},
+  {id:'arch', label:'Walls, layout or shopfront changes', permits:['arch']},
+  {id:'auth', label:'Works needing authority approval (e.g. BCA, SCDF)', permits:['auth']},
+  {id:'t3tel', label:'Telephone lines (T3 tenant lines)', permits:['sct3']},
+  {id:'data', label:'Data or network cabling', permits:['scio']},
+  {id:'telco', label:'New telco lines (Singtel, StarHub)', permits:['telco']},
+  {id:'catwalk', label:'Access to the catwalk', permits:['catwalk']},
+  {id:'extra', label:'Adding to a renovation already approved', permits:['renoadd']},
+];
+
+const PERMITS = [
+  {id:'reno', name:'Renovation (Terminal)', always:true, base:true,
+   why:'Every Tenancy Work Permit project needs this.', conditions:[]},
+  {id:'ceiling', name:'Ceiling', why:'Needed because you selected ceiling works.', conditions:[
+    {l:[24],c:[337],p:'during',t:'If your renovation blocks access to the space above the ceiling, add a 600 × 600 mm access panel.',o:['Provide 600×600 mm ceiling access panels where the renovation blocks access above the ceiling']},
+    {l:[30],c:[930],p:'during',t:'If you put in the ceiling yourself, add a 600 × 600 mm access panel for the TE/CP.',why:'The report doesn’t define TE/CP. Confirm the meaning with CAG.',o:['If the applicant provides the ceiling, provide a 600×600 mm access panel to the TE/CP']},
+    {l:[32],c:[976],p:'during',t:'Add an access panel if your fittings hide CAG’s WiFi equipment.',o:['Provide a ceiling access panel if fittings conceal the landlord’s WiFi equipment']},
+    {l:[34],c:[977],p:'during',t:'Every ceiling access panel must be at least 600 × 600 mm.',o:['Ceiling access panels must be at least 600×600 mm']},
+    {l:[26],c:[459],p:'during',t:'Run cables above the ceiling or hidden in walls inside metal conduits, trunking or trays.',o:['Lay above-ceiling or concealed cables in metal conduits, trunking, or trays']},
+    {l:[28],c:[922],p:'during',t:'Use metal cable supports above the ceiling and inside floors or walls.',o:['Cable supports above the ceiling, or embedded in floor or wall, must be metallic']},
+  ]},
+  {id:'fai', name:'Fire Alarm Isolation Permit', why:'Needed because you selected works near fire detectors or sprinklers.', deadline:true, conditions:[
+    {l:[59],c:[915],p:'before',tag:'action',also:'Also when you finish',t:'Sign in with the building maintenance contractor (BMC) before the isolation, and sign out after.',o:['Sign in and sign out with the BMC before and after fire-alarm isolation']},
+    {l:[55],c:[868],p:'before',tag:'info',t:'If OneCalendar is down, you can email your hot-work and isolation applications instead.',o:['If OneCalendar is down, hot-work and isolation applications may be sent manually by email']},
+    {l:[47],c:[679],p:'during',t:'Cover smoke detectors to keep dust out while the alarm is isolated. Don’t use plastic bags, tape or gloves.',o:['During fire-alarm isolation, protect smoke detectors from dust; plastic bags, tape, and gloves are not allowed']},
+  ]},
+  {id:'hot', name:'Hotwork Permit', why:'Needed because you selected welding, cutting or grinding.', deadline:true, conditions:[
+    {l:[136],c:[1172],p:'before',tag:'approval',overlap:'Partly covered: the hot-work permit is already step 6 of your renovation checklist',t:'Get a work-at-height, lifting or confined-space permit if the job needs one.',o:['Obtain a work-at-height, lifting, or confined-space permit before work. The hot-work half of this sentence is already step 6']},
+    {l:[130],c:[900],p:'before',tag:'action',also:'Also when you finish',t:'Call Fire Station 1 before hot work starts, and again when it finishes.',o:['Tell Fire Station 1 before hot work starts and after it finishes']},
+    {l:[134],c:[903],p:'before',tag:'action',overlap:'Partly covered: your checklist covers the permit, not the certificate',t:'Put up the hot-work permit and the fire patroller’s certificate at the work area.',o:['Display the hot-work permit and the fire-patroller certificate. The renovation step already covers displaying the permit; it does not cover the certificate']},
+    {l:[132],c:[902],p:'before',tag:'action',t:'Put up a hot-work warning sign.',o:['Display a hot-work warning sign']},
+    {l:[122],c:[889],p:'before',tag:'action',t:'Move anything that can burn away from below the work area.',o:['Remove combustibles beneath the hot work to a safe location']},
+    {l:[80],c:[121],p:'before',t:'Cover glass, aluminium panels and tiles so sparks and grinding can’t damage them.',o:['Protect glass, aluminium panels, and tiles from welding sparks and abrasive damage']},
+    {l:[116],c:[884],p:'before',t:'Protect flammable liquids, and hang fire-resistant covers to catch sparks.',o:['Protect combustible and flammable liquids, and hang fire-resistant covers to catch sparks']},
+    {l:[114],c:[881],p:'before',t:'Seal the edges of those covers so sparks can’t get underneath.',o:['Seal the edges of covers so sparks cannot get underneath']},
+    {l:[112],c:[875],p:'before',t:'Fit flashback arrestors at both ends of gas welding hoses.',why:'A flashback arrestor stops a flame travelling back up the hose into the gas tank.',o:['Gas welding hoses must have flashback arrestors at both ends']},
+    {l:[86],c:[695],p:'during',tag:'stop',t:'Stop hot work if the building’s fire alarm or sprinklers are switched off.',o:['No hot work while the building’s fire protection or detection system is out of service']},
+    {l:[106,120],c:[850,887],p:'during',merged:'2 identical rules merged',t:'No welding, cutting or grinding within 3 m of a safety net.',o:['No welding, cutting, or grinding within 3 m of a safety net','No welding, cutting, or grinding within 3 m of the safety net (same duty as line 106)']},
+    {l:[108],c:[851],p:'during',t:'If you can’t avoid working near a safety net, shield it with material that won’t burn.',o:['If that work is unavoidable, shield the safety net with non-combustible material']},
+    {l:[118],c:[886],p:'during',t:'No hot work within 3 m of an air-return duct, unless CAG agrees special arrangements.',o:['No hot work within 3 m of an air-return duct unless special arrangements are made']},
+    {l:[124],c:[892],p:'during',t:'Ventilate indoor hot work so fumes don’t spread to other areas.',o:['Ventilate indoor hot work so fumes do not spread into non-work spaces']},
+    {l:[84],c:[578],p:'during',t:'Extract or filter welding fumes so they don’t reach air-conditioned areas.',o:['Extract or filter welding fumes so the smell does not enter air-conditioned space']},
+    {l:[110],c:[869],p:'during',t:'Keep hot-work fumes out of nearby air-conditioning return air.',o:['Keep hot-work fumes out of nearby air-conditioning return air']},
+    {l:[82],c:[564],p:'during',t:'Use ionisers if hot work, painting or other smelly work could spread smells to nearby areas.',o:['Install ionisers where hot work, painting, or pungent work would smell into surrounding areas']},
+    {l:[78],c:[114],p:'always',t:'You are fully responsible for fire safety throughout the hot work.',o:['The applicant is fully responsible for fire-safety precautions throughout hot works']},
+    {l:[90],c:[791],p:'always',t:'Follow the CAG Fire Safety Manual and SCDF fire-safety practice.',why:'SCDF is the Singapore Civil Defence Force, which sets national fire-safety rules.',o:['Comply with the CAG Fire Safety Manual and SCDF fire-safety practice']},
+  ]},
+  {id:'arch', name:'Archi Changes', why:'Needed because you selected walls, layout or shopfront changes.', conditions:[]},
+  {id:'auth', name:'Authority Submission and Approvals', why:'Needed because your works need authority approval.', conditions:[]},
+  {id:'mep', name:'MEP Changes', why:'Needed because you selected electrical, mechanical or plumbing changes.', conditions:[
+    {l:[153],c:[422],p:'before',tag:'action',t:'Divert or move any M&E services your renovation affects, at your own cost.',why:'M&E means mechanical and electrical, such as air-con, lighting and power.',o:['Divert or relocate M&E services affected by the renovation, at the applicant’s cost']},
+    {l:[155],c:[423],p:'before',tag:'approval',t:'Switch off power to M&E control panels you don’t need during the works. Get IFM approval first.',o:['Power-isolate M&E control panels that are not needed during the works, with IFM approval']},
+    {l:[157,159],c:[470,515],p:'during',merged:'2 identical rules merged',t:'Make every cable joint mechanically and electrically sound and fully insulated.',o:['Cable joints must be mechanically and electrically sound and fully insulated','Joints must be mechanically and electrically sound and fully insulated (same duty as line 157)']},
+    {l:[169],c:[867],p:'during',t:'During a sprinkler isolation, the M&E maintenance contractor stays on standby in case the wrong zone releases water.',o:['The M&E maintenance contractor stands by during sprinkler isolation in case the wrong zone discharges water']},
+    {l:[171],c:[874],p:'during',t:'Keep hot-work equipment in good mechanical and electrical condition.',o:['Hot-work equipment must be in good mechanical and electrical condition']},
+    {l:[173],c:[931],p:'during',t:'Don’t let your cables or cable supports block access to existing CAG services.',o:['Applicant cabling and cable supports must not block access to existing CAG services']},
+    {l:[151],c:[196],p:'always',t:'Keep the M&E systems in your premises in good condition.',o:['Keep M&E systems in the premises in good condition']},
+    {l:[175],c:[1513],p:'always',t:'Inspect kitchen exhausts, air-cleaning units and other M&E facilities regularly.',o:['Inspect kitchen exhausts, air-cleaning, and other M&E facilities regularly']},
+  ]},
+  {id:'sct3', name:'Structured Cabling (T3 Tenant Telephone lines)', why:'Needed because you selected T3 telephone lines.', conditions:[
+    {l:[182],c:[937],p:'after',t:'Repair any damage to CAG’s STC telephone enclosure, at your own cost.',o:['Make good any damage to the CAG STC telephone enclosure at the applicant’s cost']},
+  ]},
+  {id:'scio', name:'Structured Cabling Indoor/Outdoor', why:'Needed because you selected data or network cabling.', conditions:[
+    {l:[195],c:[961],p:'during',t:'Don’t remove, move or block the structured-cabling consolidation point.',why:'The consolidation point is the box where CAG’s building cabling connects to your unit.',o:['Do not remove, relocate, or obstruct the structured-cabling consolidation point']},
+    {l:[193],c:[956],p:'after',t:'Repair any damage to CAG’s structured cabling, at your own cost.',o:['Make good any damage to the CAG structured cabling system at the applicant’s cost']},
+    {l:[197],c:[963],p:'after',t:'Pay to repair or replace a consolidation point that is damaged or missing.',o:['Pay for repair or replacement of a damaged or missing consolidation point']},
+    {l:[191],c:[947],p:'always',tag:'info',t:'Following these cabling rules doesn’t replace getting authority approval.',o:['Structured-cabling rules do not remove the duty to get authority approval']},
+  ]},
+  {id:'telco', name:'Telco Cabling', why:'Needed because you selected new telco lines.', conditions:[
+    {l:[202],c:[918],p:'before',tag:'action',t:'Apply to Singtel or StarHub to activate phone, fax, ADSL or ISDN lines.',o:['Apply to the telco (Singtel or StarHub) to activate TEL, FAX, ADSL, or ISDN']},
+    {l:[204],c:[951],p:'during',t:'Use a 110-type punch-down tool at the telecommunications enclosure.',o:['Use a 110-type punch-down tool at the telecommunications enclosure']},
+    {l:[206],c:[959],p:'during',t:'Telco installers must follow CAG’s cable and cable-support specifications.',o:['Telco installers must follow the landlord’s cable and cable-support specifications']},
+  ]},
+  {id:'catwalk', name:'Catwalk Access', why:'Needed because you selected access to the catwalk.', conditions:[]},
+  {id:'renoadd', name:'Renovation (Terminal - Additional)', why:'Needed because you are adding to an approved renovation.', conditions:[]},
+];
+
+const PHASES = [
+  {id:'before', label:'Before you start'},
+  {id:'during', label:'While working'},
+  {id:'after', label:'When you finish'},
+  {id:'always', label:'At all times'},
+];
+const TAGS = {
+  approval:['stop','Needs approval first'],
+  action:['stop','Needs action first'],
+  stop:['stop','Can stop your work'],
+  info:['grey','Good to know'],
+};
+const HOLIDAYS = ['2027-01-01','2026-12-25']; // sample public holidays
+
+// ---------- State ----------
+const DEFAULT = {
+  unit:'02-14', terminal:'Terminal 3', tenancy:'Retail', start:'2027-01-05',
+  works:['ceiling','hot','fire','mep'],
+  confirmed:{reno:{by:'Applied in OneCalendar', applied:true}},
+  selected:'hot', viewOthers:{}, open:{}, screened:'15 Dec 2026',
+};
+let S = JSON.parse(JSON.stringify(DEFAULT));
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const fmtShort = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const iso = d => d.toISOString().slice(0,10);
+function workingDaysBefore(dateStr, n){
+  const d = new Date(dateStr+'T00:00:00Z'); let c = 0;
+  while(c < n){ d.setUTCDate(d.getUTCDate()-1); const w=d.getUTCDay(); if(w!==0 && w!==6 && !HOLIDAYS.includes(iso(d))) c++; }
+  return d;
+}
+function neededIds(){
+  const ids = new Set(['reno']);
+  S.works.forEach(w => WORKS.find(x=>x.id===w).permits.forEach(p=>ids.add(p)));
+  return ids;
+}
+function permit(id){ return PERMITS.find(p=>p.id===id); }
+function blockers(p){ return p.conditions.filter(c=>['approval','action'].includes(c.tag)).length; }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+
+// ---------- Render ----------
+function render(){
+  const need = neededIds();
+  if(!need.has(S.selected) && !S.viewOthers[S.selected]) S.selected = [...need].find(id=>id!=='reno') || 'reno';
+  document.querySelectorAll('[data-bind]').forEach(el=>{
+    const k=el.dataset.bind;
+    el.textContent = k==='startPretty' ? fmt(new Date(S.start+'T00:00:00Z')) : S[k];
+  });
+  $('#worksList').innerHTML = '<span class="muted">Works you’ll carry out:</span>' +
+    S.works.map(w=>`<span class="w">${esc(WORKS.find(x=>x.id===w).label)}</span>`).join('');
+  renderNav(need); renderDetail(need); renderSide(need);
+}
+
+function statusOf(id){
+  const c = S.confirmed[id];
+  if(!c) return ['todo','To confirm'];
+  return c.applied ? ['ok','Applied'] : ['ok','Confirmed'];
+}
+
+function renderNav(need){
+  const needed = PERMITS.filter(p=>need.has(p.id));
+  const others = PERMITS.filter(p=>!need.has(p.id));
+  let h = `<h3>Sub-permits</h3><div class="cap">${needed.length} of ${PERMITS.length} needed for this project</div>`;
+  h += `<div class="sgrp">Needed for your works (${needed.length})</div>`;
+  needed.forEach(p=>{
+    const [cls,label] = statusOf(p.id);
+    const sub = p.base ? 'Renovation checklist' : `${p.conditions.length} condition${p.conditions.length===1?'':'s'}`;
+    h += `<button class="sp-item${S.selected===p.id?' sel':''}" data-sel="${p.id}"><span class="dot ${S.selected===p.id?'cur':cls}"></span><span class="nm">${esc(p.name)}<br><span class="ct">${sub} · ${label}</span></span></button>`;
+  });
+  h += `<div class="sgrp">Not needed, based on your answers (${others.length})</div>`;
+  others.forEach(p=>{
+    h += `<button class="sp-item no${S.selected===p.id?' sel':''}" data-sel="${p.id}" data-other="1"><span class="dot no"></span><span class="nm">${esc(p.name)}${p.conditions.length?`<br><span class="ct">${p.conditions.length} condition${p.conditions.length===1?"":"s"} if needed</span>`:''}</span></button>`;
+  });
+  h += `<div class="navfoot small muted">Think one of these is needed? <a href="#" data-edit>Edit your answers</a></div>`;
+  $('#snav').innerHTML = h;
+}
+
+function condRow(p, c, i){
+  const key = p.id+':'+i; const open = !!S.open[key];
+  const tags = [];
+  if(c.tag) tags.push(`<span class="pill ${TAGS[c.tag][0]}">${TAGS[c.tag][1]}</span>`);
+  if(c.also) tags.push(`<span class="pill grey">${c.also}</span>`);
+  if(c.overlap) tags.push(`<span class="note ovl">${esc(c.overlap)}</span>`);
+  if(c.merged) tags.push(`<span class="note dup">${c.merged} (lines ${c.l.join(' and ')})</span>`);
+  const clauses = c.c.length>1 ? `Clauses ${c.c.join(', ')}` : `Clause ${c.c[0]}`;
+  const lines = c.l.length>1 ? `Report lines ${c.l.join(', ')}` : `Report line ${c.l[0]}`;
+  return `<div class="row${open?' open':''}">
+    <div>
+      <button class="what" data-toggle="${key}"><span class="caret">${open?'▾':'▸'}</span>${esc(c.t)}</button>
+      ${c.why?`<div class="why">${esc(c.why)}</div>`:''}
+      ${tags.length?`<div class="tags">${tags.join('')}</div>`:''}
+      ${open?`<div class="orig">
+        <div class="olabel">Screener output</div>
+        ${c.o.map(o=>`<div class="otext">“${esc(o)}”</div>`).join('')}
+        <div class="oact"><button class="link" data-clause="${c.c.join(', ')}">Read ${clauses} in full</button> · <button class="link" data-flag="${key}">Flag this condition</button></div>
+      </div>`:''}
+    </div>
+    <div class="src"><button class="link b" data-clause="${c.c.join(', ')}">${clauses}</button><span class="ln">${lines}</span></div>
+  </div>`;
+}
+
+function renderDetail(need){
+  const p = permit(S.selected); const isNeeded = need.has(p.id);
+  let h = `<div class="sph"><div class="grow"><h2>${esc(p.name)}</h2><div class="d">`;
+  if(isNeeded){
+    h += esc(p.why);
+    if(p.conditions.length) h += ` ${p.conditions.length} condition${p.conditions.length===1?' applies':'s apply'}.`;
+    const b = blockers(p); if(b) h += ` <b class="red">${b} must be done before work starts.</b>`;
+  } else h += 'Not needed, based on your answers. Shown for reference only.';
+  h += `</div></div>`;
+  if(p.conditions.length) h += `<div class="acts"><button class="btn" id="printBtn">Print on-site sheet</button><button class="btn" id="shareBtn">Share with contractor</button></div>`;
+  h += `</div>`;
+
+  if(isNeeded && p.deadline){
+    const d = workingDaysBefore(S.start, 3);
+    h += `<div class="callout"><b>Next step:</b> apply for the ${esc(p.name)} in OneCalendar at least 3 working days before work starts (by ${fmtShort(d)}).</div>`;
+  }
+  if(!isNeeded) h += `<div class="callout grey">You didn’t select works that need this sub-permit. If that’s wrong, <a href="#" data-edit>edit your answers</a>.</div>`;
+
+  if(p.base){
+    h += `<section class="group empty"><p><b>Covered by your renovation checklist in OneCalendar.</b></p><p class="muted">The screener found no extra conditions for this sub-permit. Some conditions in other sub-permits are marked “Partly covered” where they overlap with this checklist.</p></section>`;
+  } else if(!p.conditions.length){
+    h += `<section class="group empty"><p><b>No conditions found.</b></p><p class="muted">The screener found no conditions for this sub-permit in the requirements report. In the real product, this would show any that apply.</p></section>`;
+  } else {
+    h += `<div class="toolbar"><input id="search" placeholder="Search these conditions" value="${esc(S.q||'')}"><button class="link" id="expandAll">${Object.keys(S.open).some(k=>k.startsWith(p.id+':'))?'Collapse all':'Show screener wording for all'}</button></div>`;
+    h += `<section class="group">`;
+    const q = (S.q||'').toLowerCase(); let shown = 0;
+    PHASES.forEach(ph=>{
+      const items = p.conditions.map((c,i)=>[c,i]).filter(([c])=>c.p===ph.id && (!q || (c.t+' '+c.o.join(' ')+' '+c.c.join(' ')).toLowerCase().includes(q)));
+      if(!items.length) return; shown += items.length;
+      h += `<div class="phase">${ph.label} <span class="pc">${items.length}</span></div>` + items.map(([c,i])=>condRow(p,c,i)).join('');
+    });
+    if(!shown) h += `<div class="row"><div class="muted">No conditions match “${esc(S.q)}”.</div></div>`;
+    if(isNeeded){
+      const conf = S.confirmed[p.id];
+      h += conf
+        ? `<div class="ack done"><p>✓ <b>Confirmed</b> by ${esc(conf.by)} on ${esc(conf.on)}. Your team and contractors will follow these ${p.conditions.length} conditions on site.</p><button class="link" id="undoConfirm">Undo</button></div>`
+        : `<div class="ack"><label class="ackl"><input type="checkbox" id="ackCheck"> I confirm that my team and contractors have read these <b>${p.conditions.length} ${esc(p.name.replace(' Permit','').toLowerCase())} conditions</b> and will follow them on site.</label><button class="btn primary" id="confirmBtn" disabled>Confirm conditions</button></div>`;
+    }
+    h += `</section>`;
+  }
+  $('#detail').innerHTML = h;
+  const s = $('#search'); if(s && S._focusSearch){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); }
+}
+
+function renderSide(need){
+  const needed = PERMITS.filter(p=>need.has(p.id));
+  const done = needed.filter(p=>S.confirmed[p.id]).length;
+  $('#progBar').style.width = (100*done/needed.length)+'%';
+  $('#progText').textContent = `${done} of ${needed.length} sub-permits ready`;
+  $('#progList').innerHTML = needed.map(p=>{
+    const [cls,label]=statusOf(p.id);
+    return `<span>${esc(p.name.replace(' Permit',''))}</span><b class="${cls==='ok'?'green':''}">${label}</b>`;
+  }).join('');
+  const items = [];
+  const dl = workingDaysBefore(S.start, 3);
+  const withDeadline = needed.filter(p=>p.deadline).map(p=>p.name.replace(' Permit',''));
+  if(withDeadline.length) items.push(`<li><b>${fmtShort(dl)}</b>: last day to apply for ${withDeadline.join(' and ')} permits (3 working days ahead)</li>`);
+  const st = fmtShort(new Date(S.start+'T00:00:00Z'));
+  if(need.has('fai')) items.push(`<li><b>${st}</b>: sign in with the BMC before fire alarm isolation</li>`);
+  if(need.has('hot')) items.push(`<li><b>${st}</b>: call Fire Station 1 before hot work starts</li>`);
+  if(need.has('telco')) items.push(`<li><b>Before ${st}</b>: apply to Singtel or StarHub to activate lines</li>`);
+  if(!items.length) items.push('<li>No key dates for your works.</li>');
+  $('#dates').innerHTML = items.join('');
+}
+
+// ---------- Events ----------
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button, a'); if(!t) return;
+  if(t.matches('a[href="#"]')) e.preventDefault();
+  if(t.dataset.sel){ S.selected=t.dataset.sel; if(t.dataset.other) S.viewOthers[t.dataset.sel]=true; S.q=''; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(t.dataset.toggle){ const k=t.dataset.toggle; S.open[k]=!S.open[k]; if(!S.open[k]) delete S.open[k]; render(); return; }
+  if(t.dataset.clause){ toast(`In the real product, this opens the full text of clause ${t.dataset.clause}.`); return; }
+  if(t.dataset.flag){ const [pid,i]=t.dataset.flag.split(':'); $('#flagText').textContent='“'+permit(pid).conditions[i].t+'”'; open('#flagModal'); return; }
+  if(t.dataset.edit!==undefined || t.id==='editBtn'){ openEdit(); return; }
+  if(t.dataset.close!==undefined){ t.closest('.overlay').hidden=true; return; }
+  switch(t.id){
+    case 'expandAll': {
+      const p=permit(S.selected); const any=Object.keys(S.open).some(k=>k.startsWith(p.id+':'));
+      p.conditions.forEach((c,i)=>{ const k=p.id+':'+i; if(any) delete S.open[k]; else S.open[k]=true; });
+      render(); break; }
+    case 'confirmBtn': {
+      S.confirmed[S.selected]={by:'you', on:fmt(new Date())}; render();
+      toast(`${permit(S.selected).name} conditions confirmed.`);
+      const next = PERMITS.find(p=>neededIds().has(p.id) && !S.confirmed[p.id]);
+      if(next) setTimeout(()=>toast(`Next: ${next.name}`),2700);
+      break; }
+    case 'undoConfirm': delete S.confirmed[S.selected]; render(); toast('Confirmation removed.'); break;
+    case 'printBtn': document.body.classList.add('printing'); const p=permit(S.selected); p.conditions.forEach((c,i)=>delete S.open[p.id+':'+i]); render(); setTimeout(()=>{window.print(); document.body.classList.remove('printing');},50); break;
+    case 'shareBtn': {
+      const p=permit(S.selected); $('#shareName').textContent=p.name;
+      $('#shareLink').textContent=`https://tempo.example/share/SAMPLE-0001/${p.id}`; open('#shareModal'); break; }
+    case 'copyLink': navigator.clipboard && navigator.clipboard.writeText($('#shareLink').textContent).catch(()=>{}); toast('Link copied (sample link only).'); break;
+    case 'sendShare': $('#shareModal').hidden=true; toast($('#shareEmail').value ? `Sent to ${$('#shareEmail').value} (prototype: nothing was sent).` : 'Shared (prototype: nothing was sent).'); break;
+    case 'sendFlag': $('#flagModal').hidden=true; toast('Thanks. Your flag was sent to CAG (prototype: nothing was sent).'); break;
+    case 'remindBtn': toast('In the real product, this adds the key dates to your calendar.'); break;
+    case 'saveAnswers': saveEdit(); break;
+    case 'resetBtn': S=JSON.parse(JSON.stringify(DEFAULT)); render(); toast('Prototype reset.'); break;
+  }
+});
+document.addEventListener('change', e=>{
+  if(e.target.id==='ackCheck') $('#confirmBtn').disabled = !e.target.checked;
+});
+document.addEventListener('input', e=>{
+  if(e.target.id==='search'){ S.q=e.target.value; S._focusSearch=true; render(); S._focusSearch=false; }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySelectorAll('.overlay').forEach(o=>o.hidden=true); });
+
+function open(sel){ $(sel).hidden=false; const f=$(sel).querySelector('input,button.primary'); f&&f.focus(); }
+function openEdit(){
+  $('#fUnit').value=S.unit; $('#fTerminal').value=S.terminal; $('#fTenancy').value=S.tenancy; $('#fStart').value=S.start;
+  $('#fWorks').innerHTML = WORKS.map(w=>`<label class="wopt"><input type="checkbox" value="${w.id}" ${S.works.includes(w.id)?'checked':''}> ${esc(w.label)}</label>`).join('');
+  open('#editModal');
+}
+function saveEdit(){
+  const before = neededIds();
+  S.unit=$('#fUnit').value||S.unit; S.terminal=$('#fTerminal').value; S.tenancy=$('#fTenancy').value; S.start=$('#fStart').value||S.start;
+  S.works=[...document.querySelectorAll('#fWorks input:checked')].map(i=>i.value);
+  S.screened=fmt(new Date()); S.viewOthers={};
+  const after = neededIds();
+  Object.keys(S.confirmed).forEach(id=>{ if(!after.has(id)) delete S.confirmed[id]; });
+  const added=[...after].filter(x=>!before.has(x)).length, removed=[...before].filter(x=>!after.has(x)).length;
+  $('#editModal').hidden=true; render();
+  toast(`Re-screened. ${added} sub-permit${added===1?'':'s'} added, ${removed} removed.`);
+}
+
+render();
+
+</script></body></html>
