@@ -1,0 +1,12 @@
+c-edit-a-sent-message/desktop/tenant/01=6253:5577
+c-edit-a-sent-message/desktop/tenant/02=6253:5584
+c-edit-a-sent-message/desktop/tenant/03=6253:5591
+c-edit-a-sent-message/desktop/officer/01=6253:5601
+c-edit-a-sent-message/desktop/officer/02=6253:5604
+c-edit-a-sent-message/desktop/officer/03=6253:5607
+c-edit-a-sent-message/mobile/tenant/01=6253:5615
+c-edit-a-sent-message/mobile/tenant/02=6253:5618
+c-edit-a-sent-message/mobile/tenant/03=6253:5621
+c-edit-a-sent-message/mobile/officer/01=6253:5627
+c-edit-a-sent-message/mobile/officer/02=6253:5630
+c-edit-a-sent-message/mobile/officer/03=6253:5633

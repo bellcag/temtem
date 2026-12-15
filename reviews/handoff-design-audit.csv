@@ -1,0 +1,18 @@
+Priority,Module,Screen,Issue,Must-fix vs later,Resolution in this drop
+Must,Login,Sign in,Primary/secondary CTAs are raw buttons not shared DLS atoms,Must,Use ActionButton primary + secondary
+Must,Login,Sign in,Input anatomy is page-local not a reusable field,Must,Use TextField (+ password slot)
+Must,Dashboard,Home,Process doors deep-link /process-v24 instead of canonical /process,Must,Link /process?phase=
+Must,Dashboard,Home,Works promo sits above Process overview so eng may treat Works as this module,Must,Process overview first; Works is a quieter teaser
+Must,Dashboard,Home,Officer unscoped copy tells them to pick unit in the sidebar (no picker there),Must,Copy points to Process unit picker / full map
+Must,Dashboard,Home,Contractor subtitle uses company not Site Supervisor,Must,Use CONTRACTOR.role
+Must,Dashboard,Search,Hits still mention IFM quiz on Process and /process-v24,Must,Hits go to /process or /works teaser only
+Must,Process,Guide,Quiz sticky/sheets still mount even though whenSlugs cards left the rail,Must,Park quiz: showQuiz=false so the guide is directory + step cards
+Must,Process,Guide,Mobile pin DOM id still process-v23-mobile-pin,Must,Rename to process-guide-mobile-pin
+Must,Process,Search,Search field duplicated vs dashboard search,Must,Shared SearchField atom
+Must,Shell,SideNav,Settings row looks tappable but does nothing,Must,Disabled + “Not in this drop”
+Later,Login,Microsoft,Always signs in as officer; password never checked,Later,Document as demo-only in Jira sheet
+Later,Shell,SideNav,Role switcher + Reset Works,Later,Keep for prototype; hide in recordings; Jira Demo only
+Later,Process,v16–v23,Experiment routes still in App.tsx,Later,Leave files; nav already uses /process
+Later,Dashboard,Assistant,Search submits to assistant seed not Process find,Later,Keep; Jira notes assistant is out of Process module
+Later,Process,Step card,PathStep still ~800 lines inside ProcessV24,Later,Shell + chips extracted; full card split after handoff
+Later,Shell,Works,Works not in primary nav,Later,Out of this module drop

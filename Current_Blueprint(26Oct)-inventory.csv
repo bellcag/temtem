@@ -1,0 +1,601 @@
+﻿,,,,,,,,,,,,,,Unit Type,Area/Location,Work Scope,Unit Features,Tenant Type,Project Officer Type,,,Highlight key,
+Phase,Stage,Step,Task,Task Group,Dependency Type,Stakeholder Role,Stakeholder Action,Delivery Channel System (How Task Is Excecuted),Target System (What Is Being Acted Upon),Input Artefact Type,Input Artefact(s),Output Artefact Type,Output Artefact,"Task apply to only specific Unit Type (Catergory,Duplex, Event Space)","Task apply to only specific Area/Location (Airside, Landside,Apron, Terminal 1/2/3/4)",Task apply to only specific Work Scope,Task apply to only specific Unit Features,Task apply to only specific Tenant Type,Applies to certain Divsion's Project Officer Scope Of Work Only,Audience,PO feedback note,"Green: this cell's system is on a v37 step card, in Tenancy Journey or the project module.",Open question from PO feedback
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,"Project Officer creates Tenant, Brand and Outlet in OneCalendar",1.1.1,Sequential,Project Officer,Create,OneCalendar,OneCalendar,Record,"Tenant Details, Brand Details, Outlet Details",Record,OneCalendar Tenant / Brand / Outlet Record & Account,NA,Facing Travelling Pax,NA,NA,NA,,,,Blue: this cell's document is on a v37 step card Documents row.,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,Contractor creates OneCalendar account for access & work permit application,1.1.2,Sequential,Contractor,Create,OneCalendar,OneCalendar,Record,Contractor Details,Record,OneCalendar Account,NA,NA,NA,NA,NA,,,,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,Contractor applies terminal access through OneCalendar,1.1.3,Sequential,Contractor,Submit,OneCalendar,OneCalendar,Details,Terminal Access Details,Application,Terminal Access Application,NA,NA,NA,NA,NA,,,,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,Project Officer approves contractor terminal access in OneCalendar,1.1.4,Sequential,Project Officer,Approve,OneCalendar,OneCalendar,Application,Terminal Access Application,Approval,Terminal Access,NA,NA,NA,NA,NA,,,,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,Contractor applies unit access through OneCalendar,1.1.5,Sequential,Contractor,Submit,OneCalendar,OneCalendar,Details,Unit Access Details,Application,Unit Access Application,NA,NA,NA,NA,NA,,,,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,Tenant approves contractor unit access in OneCalendar,1.1.6,Sequential,Tenant,Approve,OneCalendar,OneCalendar,Application,Unit Access Application,Approval,Unit Access,NA,NA,NA,NA,NA,,,,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,Project Officer creates the tenant's Access Control System account. The tenant uses it to approve supplier and contractor access.,4.1.9,Parallel,Project Officer,Communicate,Access Control & Scheduling System,Access Control & Scheduling System,Details,"Tenant, Unit Details",Access,Access Control & Scheduling System Tenant Account,NA,NA,NA,NA,NA,,,Moved from Post-Kickoff into Tenancy Platform Onboarding.,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,Project Officer remind Contractors to create Access Control & Scheduling System account for loading bay access,4.1.10,Sequential,Project Officer,Communicate,Access Control & Scheduling System,Access Control & Scheduling System,Reminder,"Tenant, Unit, Contractor Details",Reminder,Access Control & Scheduling System Contractor Account,NA,NA,NA,NA,NA,,,Moved with the Access Control account setup into Tenancy Platform Onboarding.,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Works and Setup,Project Officer creates the Airport Pass,New,Sequential,Project Officer,Create,Airport Pass In Changi,Airport Pass In Changi,Record,NA,Record,Airport Pass,NA,NA,NA,NA,NA,,Officer,"Officer view only. Separate from the contractor obtaining airport passes during Build, which is if applicable.",,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Staff,"Tenant registers staff for Quality Service Management training, guided by Proejct Officer",1.2.1,Parallel,Tenant,Submit,ONE Changi App,"ONE Changi App, Quality Service Management",Record,Staff Information,Record,Quality Service Management Training Registration,NA,Facing Travelling Pax,NA,NA,NA,,,,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Operations,Project Officer remind tenants to submit WebEpic application form via Enterprise Portal,1.3.1,Parallel,Project Officer,Communicate,Email,WebEpic,Reminder,WebEpic Account Creation Form,Email,Reminder,NA,NA,NA,NA,NA,,,,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Operations,Tenant applies WebEpic account directly on WebEpic,1.3.2,Parallel,Tenant,Submit,WebEpic,WebEpic,Details,WebEpic Account Creation Form,Application,WebEpic Account Application,NA,NA,NA,NA,NA,Landside Concessions Only,,,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Operations,Project Officer links Tenant with CAG's POS vendor for Point of Sales setup. POS setup has its own track and must be ready before Operate.,1.3.3,Sequential,Project Officer,Coordinate,Email,Point of Sales (CAG's POS vendor),Request,Point of Sales Installation Request,Installed Point of Sales,Point of Sales installed in Physical Unit,"Retail, F&B Only",NA,NA,NA,NA,,,NEC replaced with CAG's POS vendor.,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Operations,"Project Officer emails Viseo for Tenant Salesforce account creation, for feedback and staff declaration (depending on access availability for Landside Concessions Division)",4.1.11,Parallel,Project Officer,Create,Email,Salesforce,Details,Tenant Details,Access,Salesforce Tenant Account,NA,NA,NA,NA,NA,,,Moved from Post-Kickoff into Tenancy Platform Onboarding.,,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Operations,Lease Management System account is created for the tenant,New,Sequential,Project Officer,Create,Lease Management System,Lease Management System,Record,NA,Record,Lease Management System account,NA,NA,NA,NA,NA,,,"Added to account setup. The handwritten note did not name who creates it; recorded as the Project Officer, with the other account-setup items.",,
+Setup,Tenancy Platform Onboarding,Set Up Systems Required for Operations,Project Officer creates the TOPAZ tenant account for service report submissions,11.5.1,Sequential,Project Officer,Create,TOPAZ,TOPAZ,Record,"Tenant Details: Company Name, Outlet Name, Tenancy Start, Tenancy End, Business Operationalised on, Tenant Email Address(s), Terminal, Outlet Area, Unit Number
+Unit Type, Type of Service Report(s), POC: IFM, AES",Access,TOPAZ Tenant Account,NA,NA,NA,NA,NA,,Officer,Moved from Operate. Officer view only. Absorbs the old Operate TOPAZ account step.,,
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Project Officer accesses own set of base building drawing (layout),2.1.1,Parallel,Project Officer,Coordinate,OneDrive,OneDrive,Record,Unit Details,Drawing,Base building drawing (layout),NA,NA,NA,NA,NA,,,Stage renamed from Pre-Kickoff to Kickoff Meeting. Confirm whether it merges into the KickOff stage instead.,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Project Officer retrieves base building drawing (layout) from officers with Newforma access,2.1.2,Parallel,Project Officer,Coordinate,Newforma,Newforma,Record,Unit Details,Drawing,Base building drawing (layout),NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Project Officer requests base building drawing (layout) from Master Planning,2.1.3,Parallel,Project Officer,Coordinate,Email,SharePoint,Record,Unit Details,Drawing,Base building drawing (layout),NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Project Officer access own set of Mechanical and Electrical Drawings,2.1.4,Parallel,Project Officer,Coordinate,Email,SharePoint,Record,Unit Details,Drawing,Mechanical and Electrical Drawings,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Project Officer requests Mechanical and Electrical Drawings from Integrated Facilities Management,2.1.5,Parallel,Project Officer,Coordinate,Email,"SharePoint, Hard Disk",Record,Unit Details,Drawing,Mechanical and Electrical Drawings,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Integrated Facilities Management reviews provision list and available drawings,2.1.6,Parallel,Integrated Facilities Management,Verify,SharePoint,SharePoint,Document,"Provision List, Any Available Drawings",Comments,Drawing / Provision Check Comments,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Integrated Facilities Management shares Mechanical and Electrical Drawings with Project Officer,2.1.7,Parallel,Integrated Facilities Management,Provide,Email,SharePoint,Drawing,Mechanical & Electrical Drawings,Drawing,Mechanical & Electrical Drawings,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Master Planning shares base building drawing (layout) with Project Officer,2.1.8,Parallel,Master Planning,Provide,Email,SharePoint,Drawing,Architectural Plans,Drawing,Architectural Plans,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Integrated Facilities Management shares renovation requirements shares with Project Officer through email if design is shared earlier,2.1.9,Parallel,Integrated Facilities Management,Provide,Email,OneCalendar,Document,Renovation Requirements,Document,Renovation Requirements,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Kickoff Documents Gathered & Shared,Project Officer compiles kickoff package for Tenant. The package items are all to be done after the kickoff meeting.,2.1.10,Sequential,Project Officer,Coordinate,Email,Email,Guide,"1. List of Submissions​
+2. OneCalendar Access info​
+3. Renovation Requirements​
+4. Joint Site Inspection requirements​
+5. Letter of No Objection & Fire Safety Certificate requirements​
+6. Singapore Food Agency Licence Requirements [for Food & Beverage] ​
+7. Basement Loading bay booking info​
+8. Tenant-Contractor Kit4​
+9. OneCalendar 3.0​
+10. Base building drawing (layout) and provisions list",Guide,"1. List of Submissions​
+2. OneCalendar Access info​
+3. Renovation Requirements​
+4. Joint Site Inspection requirements​
+5. Letter of No Objection & Fire Safety Certificate requirements​
+6. Singapore Food Agency Licence Requirements [for Food & Beverage] ​
+7. Basement Loading bay booking info​
+8. Tenant-Contractor Kit4​
+9. OneCalendar 3.0​
+10. Base building drawing (layout) and provisions list",Duplex,NA,,NA,NA,,,Tenant-facing drawings in the package are the base building drawing (layout) and the provisions list.,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Change of Use,Record URA change of use for internal CAG information. Tenants do not see this step.,New,Sequential,Project Officer,Record,Email,URA,Record,Change of use information,Record,Change of use record,NA,NA,NA,NA,NA,,Officer,Officer view only.,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Design Review (perspective / look & feel of outlet),Tenant submits the design concept (perspective / look and feel of outlet) to the Project Officer by email,2.2.1,Parallel,Tenant,Share,Email,Email,Drawing,Design Concept,Drawing,Design Concept,NA,NA,NA,NA,NA,,,"Duplex and large-scale gates cleared: the Project Officer struck that limit, so this applies to all units. Confirm.",,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Design Review (perspective / look & feel of outlet),Project Officer routes the design concept to Design Management,2.2.2,Sequential,Project Officer,Coordinate,Email,Email,Drawing,Design Concept,Comments,Preliminary Design Comments,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Design Review (perspective / look & feel of outlet),Design Management shares design feedback with Project Officer,2.2.3,Sequential,Design Management,Review,Email,Email,Comments,Design Concept,Comments,Design Feedback,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Design Review (perspective / look & feel of outlet),Project Officer shares design feedback with Tenant,2.2.4,Sequential,Project Officer,Communicate,Email,Email,Comments,Design Feedback,Comments,Preliminary Design Comments,NA,NA,NA,NA,NA,,,,,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff Meeting,Who should attend the kickoff meeting?,Confirm who should attend the kickoff meeting,2.3.1,Sequential,Project Officer,Confirm,Outlook Meeting Scheduler,Outlook Meeting Scheduler,Outlook Meeting Scheduler,Kickoff meeting attendee list,Outlook Meeting Scheduler,Kickoff meeting attendee list,NA,NA,NA,NA,NA,,,"Removed who sets the meeting, and the Project Officer confirming attendees.",,"Is the Pre-KickOff stage renamed to Kickoff Meeting, or merged with KickOff?"
+Setup,Kickoff,Requirements & Plan Alignment,Airport Emergency & Safety reviews tenancy requirements by premise type,3.1.1,Parallel,Airport Emergency & Safety,Review,Physical Meeting,Email,Document,Renovation Requirements & Work Permit Requirements Related to Fire Safety,Comments,"Renovation Requirements, Work Permit Requirements Related to Fire Safety for unit",NA,NA,NA,NA,NA,,,,,"Who is the email sender (""CM"") in the requirements and plan alignment note?"
+Setup,Kickoff,Requirements & Plan Alignment,Project Officer introduces project stakeholders to Tenant,3.1.2,Sequential,Project Officer,Communicate,Physical Meeting,Email,Record,Stakeholder List,-,-,NA,NA,NA,NA,NA,,,,,"Who is the email sender (""CM"") in the requirements and plan alignment note?"
+Setup,Kickoff,Requirements & Plan Alignment,Tenant presents renovation intentions to stakeholders,3.1.3,Sequential,Tenant,Present,Physical Meeting,Email,Drawing,Preliminary Store Design,Comments,"Renovation Requirements, Work Permit Requirements",NA,NA,NA,NA,NA,,,,,"Who is the email sender (""CM"") in the requirements and plan alignment note?"
+Setup,Kickoff,Requirements & Plan Alignment,"Integrated Facilities Management explains renovation requirements to Tenant. Flag that fire alarm interlock and sprinkler draining can only be done by the Building Maintenance Contractor, so the wait is long.",3.1.4,Parallel,Integrated Facilities Management,Communicate,Physical Meeting,Email,Document,Renovation Requirements,Comments,"Renovation Requirements, Work Permit Requirements",NA,NA,NA,NA,NA,,,Cross-reference from fire alarm isolation and the Build fire safety tests.,,"Who is the email sender (""CM"") in the requirements and plan alignment note?"
+Setup,Kickoff,Requirements & Plan Alignment,Project Officer records agreed actions from Kickoff meeting,3.1.5,Sequential,Project Officer,Record,Physical Meeting,Email,Document,"Renovation Requirements, Joint Site Inspection Requirements
+Letter of No Objection Requirements, Fire Safety Certificate or Minor Addition & Alteration Requirements, Singapore Food Agency Licence Requirements, basement loading bay information,",Document,"Renovation Requirements, Joint Site Inspection Requirements
+Letter of No Objection Requirements, Fire Safety Certificate or Minor Addition & Alteration Requirements, Singapore Food Agency Licence Requirements",NA,NA,,NA,NA,,,,,"Who is the email sender (""CM"") in the requirements and plan alignment note?"
+Setup,Post-Kickoff,Onboarding Guidelines Shared,"Project Officer gathers Kickoff notes and documents, submission checklist Post-KickOff Meeting Email to Tenant",4.1.1,Sequential,Project Officer,Consolidate,Email,Email,Document,"Renovation Requirements, Joint Site Inspection Requirements
+Letter of No Objection Requirements, Fire Safety Certificate or Minor Addition & Alteration Requirements, Singapore Food Agency Licence Requirements, basement loading bay information, Work at Heights Permit Requirements, Structured Ceiling Permit (Terminal 3 only)​",Document,"Renovation Requirements, Joint Site Inspection Requirements
+Letter of No Objection Requirements, Fire Safety Certificate or Minor Addition & Alteration Requirements, Singapore Food Agency Licence Requirements, Tenant-Contractor Kit,",NA,Terminal 3 (Structured Ceiling Permit),,NA,NA,,,,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer adds renovation requirements with Tenant into Post-KickOff Meeting Email,4.1.2,Parallel,Project Officer,Collate,Email,Email,Document,"Renovation Requirements, Joint Site Inspection Requirements
+Letter of No Objection Requirements, Fire Safety Certificate Requirements",Document,Renovation Requirements,NA,NA,,NA,NA,,,,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer adds Joint Site Inspection requirements with Tenant into Post-KickOff Meeting Email,4.1.3,Parallel,Project Officer,Collate,Email,Email,Document,Joint Site Inspection Requirements,Document,Joint Site Inspection Requirements,NA,NA,Fire Alarm Isolation / Above-Ceiling Works / Roof Works,NA,NA,,,,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer adds Letter of No Objection and Fire Safety Certificate or Minor Addition & Alteration requirements with Tenant  into Post-KickOff Meeting Email,4.1.4,Parallel,Project Officer,Collate,Email,Email,Document,"Letter of No Objection Requirements, Fire Safety Certificate or Minor Addition & Alteration Requirements",Document,"Letter of No Objection Requirements, Fire Safety Certificate or Minor Addition & Alteration Requirements",NA,Approval Specific,Authority / Technical Approval,NA,NA,,,,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer adds Basement Access information with Tenant into Post-KickOff Meeting Email,4.1.5,Parallel,Project Officer,Collate,Email,Email,Document,Basement Access information,Document,Basement Access information,NA,NA,NA,NA,NA,,,,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer adds Tenant-Contractor Kit with Tenant into Post-KickOff Meeting Email,4.1.6,Parallel,Project Officer,Collate,Email,Email,Document,Tenant-Contractor Kit,Document,Tenant-Contractor Kit,NA,NA,NA,NA,NA,,,,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officers send Post-KickOff Meeting Email to Tenant,4.1.7,Parallel,Project Officer,Communicate,Email,Email,Document,"Renovation Requirements, Joint Site Inspection Requirements
+Letter of No Objection Requirements, Fire Safety Certificate or Minor Addition & Alteration Requirements, Singapore Food Agency Licence Requirements, basement loading bay information,",Document,"Renovation Requirements, Joint Site Inspection Requirements
+Letter of No Objection Requirements, Fire Safety Certificate or Minor Addition & Alteration Requirements, Singapore Food Agency Licence Requirements",NA,NA,,NA,NA,,,,,"Who is the email sender (""CM"") in the requirements and plan alignment note?"
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer adds the Renovation Guide to the Post-KickOff Meeting Email,New,Sequential,Project Officer,Collate,Email,Email,Guide,Renovation Guide,Guide,Renovation Guide,NA,NA,NA,NA,NA,,,,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer emails the Changi Rewards Team to initiate set up of the Changi Rewards tenant portal account for CRev declaration,4.1.12,Parallel,Project Officer,Request,Changi Rewards,Changi Rewards,Details,Tenant Details,Access,Changi Rewards Account,NA,NA,NA,NA,NA,,,,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer requests digital assets for listing on changiairport.com from Tenant,4.1.13,Parallel,Project Officer,Request,Email,changiairport.com,Request,Digital assets for listing on changiairport.com,Details,Digital assets for listing on changiairport.com,NA,NA,NA,NA,NA,,,Replaces Tenant Directory Taxonomy.,,
+Setup,Post-Kickoff,Onboarding Guidelines Shared,Project Officer initiates iShopChangi onboarding for Tenant,4.1.14,Parallel,Project Officer,Initiate,Email,iShopChangi,Details,iShopChangi Onboarding Form,Details,iShopChangi Onboarding Initiation,NA,NA,NA,NA,NA,,,,,
+Setup,Post-Kickoff,Fire Safety Submission Route,Airport Emergency & Safety advises the fire safety submission route,4.1.8,Parallel,Airport Emergency & Safety,Communicate,Email,Email,Document,Fire Safety Requirements in Renovation Requirements & Possible Renovation Works,Fire Safety Certificate (Fire Safety Certificate) or Minor Addition & Alteration (Minor Addition & Alteration) Confirmation,Fire Safety Certificate (Fire Safety Certificate) or Minor Addition & Alteration (Minor Addition & Alteration) ,NA,NA,Fire Safety Submission,NA,NA,,Officer,Officer view only. Tenants do not see this step.,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Tenant submits coloured perspectives to Project Officer,5.1.1,Parallel,Tenant,Submit,Email,Email,Drawing,Coloured Design Perspectives,Drawing,Coloured Design Perspectives,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Tenant submits architectural plans to Project Officer,5.1.2,Parallel,Tenant,Submit,Email,Email,Drawing,Architectural Plans,Drawing,Architectural Plans,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Tenant submits elevation plans to Project Officer,5.1.3,Parallel,Tenant,Submit,Email,Email,Drawing,Elevation Plans,Drawing,Elevation Plans,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Tenant submits ceiling layout to Project Officer,5.1.4,Parallel,Tenant,Submit,Email,Email,Drawing,Ceiling Layout Plan,Drawing,Ceiling Layout Plan,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Tenant submits signage drawings to Project Officer,5.1.5,Parallel,Tenant,Submit,Email,Email,Drawing,Signage Drawings,Drawing,Signage Drawings,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Tenant submits Hoarding Plan to Project Officer,5.1.6,Parallel,Tenant,Submit,Email,Email,Drawing,Hoarding Plan,Drawing,Hoarding Plan,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Project Officer shares design proposal to Design Management,5.1.7,Sequential,Project Officer,Coordinate,Email,Email,Document Pack,"Coloured Design Perspectives, Architectural Plans, Elevation Plans, Ceiling Layout Plan, Signage Drawings, Hoarding Plan",Comments,Store Design Review Comments,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Project Officer review design proposal from operational perspective,5.1.8,Sequential,Project Officer,Coordinate,Email,Email,Document Pack,"Coloured Design Perspectives, Architectural Plans, Elevation Plans, Ceiling Layout Plan, Signage Drawings, Hoarding Plan",Comments,Store Design Review Comments,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Design Management reviews store design and shares comments with Project Officer,5.1.9,Sequential,Design Management,Review,Email,Email,Comments,Store Design Review Comments,Comments,Store Design Review Comments,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Tenant submits material sample board to Project Officer upon request for further assessment,5.1.10,Parallel,Tenant,Submit,Physical Board,NA,Sample,Material Sample Board,NA,NA,NA,NA,If Futher Clarifcation On Materials Used Is Needed Only,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Project Officer compile design review comments,5.1.11,Sequential,Project Officer,Consolidate,Email,Email,Comments,Store Design Review Comments,Comments,Store Design Review Comments,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Project Officer shares design review comments with Tenant,5.1.12,Sequential,Project Officer,Communicate,Email,Email,Comments,Store Design Review Comments,Comments,Store Design Review Comments,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 1: Architectural design review (layout),Design Management approves the architectural layout to lock in the design,5.1.14,Sequential,Design Management,Approve,Email,Email,Document,"Revised Coloured Design Perspectives, Architectural Plans, Elevation Plans, Ceiling Layout Plan, Signage Drawings, Hoarding Plan",Approval,Design Approval,NA,NA,NA,NA,NA,,,"Removed the tenant instruction to revise and resubmit until the Project Officer communicates written approval. Layout approval stays, as the lock for stage 1.",,
+Setup,Design Review,Stage 2: Systems drawings review,"Tenant submits systems drawings after the architectural layout is locked: electrical single-line diagram (SLD) / PA system, mechanical ventilation, air-conditioning, sprinkler / fire protection, plumbing / sanitary",New,Sequential,Tenant,Submit,Email,Email,Drawing,"Electrical SLD / PA, mechanical ventilation, air-conditioning, sprinkler / fire protection, plumbing / sanitary drawings",Drawing,Systems drawings submitted,NA,NA,NA,NA,NA,,,,,
+Setup,Design Review,Stage 2: Systems drawings review,Project Officer routes the systems drawings for review,New,Sequential,Project Officer,Coordinate,Email,Email,Drawing,Systems drawings,Comments,Systems drawings review comments,NA,NA,NA,NA,NA,,,,,
+Build,Handover,"Site Walkthrough, Technical Verification & Handover Sign Off",Project Officer schedules handover meeting with Integrated Facilities Management and Tenant,6.1.1,Sequential,Project Officer,Coordinate,Outlook Meeting Scheduler,Outlook Meeting Scheduler,Record,Tenancy Start Date,Physical Meeting,Physical Meeting,NA,NA,NA,NA,NA,,,,,
+Build,Handover,"Site Walkthrough, Technical Verification & Handover Sign Off",Integrated Facilities Management retrieves unit drawing keys from Key Management System,6.1.2,Sequential,Integrated Facilities Management,Retrieve,Key Management System,Key Management System,Record,Unit Reference / Unit Number,Keys,Drawn Keys,NA,NA,NA,NA,NA,,Officer,Removed from the tenant view. Tenants are not shown the Key Management System. The walkthrough and key handover stay.,,
+Build,Handover,"Site Walkthrough, Technical Verification & Handover Sign Off",Tenant walks through site with Integrated Facilities Management,6.1.3,Sequential,Tenant,Attend,Physical Site,Physical Unit,Record,Unit Condition,NA,NA,NA,NA,NA,NA,NA,,,,,
+Build,Handover,"Site Walkthrough, Technical Verification & Handover Sign Off",Integrated Facilities Management facilitates handover of keys to Tenant,6.1.4,Sequential,Integrated Facilities Management,Facilitate,Physical Site,Physical Unit,Record,KABA Keys,Keys,Key Set Handed Over,NA,NA,NA,NA,NA,,,,,
+Build,Handover,"Site Walkthrough, Technical Verification & Handover Sign Off",Integrated Facilities Management fills handover form with Tenant,6.1.5,Parallel,Integrated Facilities Management,Prepare,Physical Site,Sharepoint,Form,"Unit Condition, Sign-Off",Form,Handover Form,NA,NA,NA,NA,NA,,,,,
+Build,Handover,"Site Walkthrough, Technical Verification & Handover Sign Off",Tenant signs handover form with Integrated Facilities Management,6.1.6,Parallel,Tenant,Sign,Physical Site,Sharepoint,Form,Handover Form,Signed Form,Signed Handover Form,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Integrated Facilities Management Pre-Renovation Briefing,Integrated Facilities Management arranges pre-renovation briefing with Contractor to confirm final answers to Works Quiz for Permit Application Preparation Works,7.1.1,Parallel,Integrated Facilities Management,Confirm,"Outlook Meeting Scheduler, TemPo Portal","Outlook Meeting Scheduler, TemPo Portal",Record,"Meeting Invite from Airport Planning & Leasing, Works Quiz",Outlook Meeting Scheduler,Meeting Invite Acceptance Email Notification,NA,NA,NA,NA,NA,,,Confirm as policy before keeping this. Not every IFM runs a pre-renovation briefing.,,Should IFM's pre-renovation briefing be cleared as policy before it is included?
+Build,Kickoff,Requirements & Plan Alignment,Integrated Facilities Management explains work permit requirements to Contractor & Project Officer,8.1.1,Parallel,Integrated Facilities Management,Communicate,Physical Meeting,Email,Document,Work Permit Requirements,Comments,"Renovation Requirements, Work Permit Requirements",NA,NA,NA,NA,NA,,,,,
+Build,Kickoff,Requirements & Plan Alignment,Integrated Facilities Management clarifies onsite questions with Tenant and Contractor,8.1.2,Parallel,Integrated Facilities Management,Clarify,Physical Meeting,Email,Document,"Site Conditions, Unit Drawings, Preliminary Store Design",Comments,Onsite Context Comments,NA,NA,NA,NA,NA,,,,,
+Build,Kickoff,Requirements & Plan Alignment,Tenant does site measurements for renovation planning,8.1.3,Parallel,Tenant,Record Measurements,Physical Meeting,Email,Record,Unit Site Conditions,Record,Site Measurement Notes,NA,NA,NA,NA,NA,,,,,
+Build,Kickoff,Requirements & Plan Alignment,Airport Emergency & Safety explains fire safety renovation requirements to Tenant,8.1.4,Parallel,Airport Emergency & Safety,Communicate,Physical Meeting,Email,Document,Fire Safety Requirements in Renovation Requirements,Comments,"Renovation Requirements, Work Permit Requirements Related to Fire Safety & Onsite Context Comments",NA,NA,NA,NA,NA,,,,,
+Setup,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Project Officer confirms with the Contractor on final set of answers in Works Quiz that determines the SubPermits and Conditional Steps to take for renovation works. Apply at least 4 weeks before works.,9.1.1,Sequential,Project Officer,Communicate,Email,Email,Guide,Nessary Permit Applications to apply for renovation works,Approval,Permit Application,NA,NA,NA,NA,NA,,,Lead time changed from at least 2 weeks to 4 weeks.,,"What does the mark above ""permits"" mean?"
+Setup,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor prepares and submits the required supporting documents for each sub-permit shortlisted through the Works Quiz.,9.1.2,Sequential,Contractor,Prepare & Submit,OneCalendar,OneCalendar,Document(s),Required supporting documents for each sub-permit shortlisted as required in the Works Quiz,Application,Permit application preparation initiated for each required sub-permit,NA,NA,Based on sub-permits shortlisted as required in the Works Quiz,NA,NA,NA,,,,"What does the mark above ""permits"" mean?"
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,"Contractor selects the Tenancy Project work type in OneCalendar based on planned works. At this point, call for tenants to use the permit screener, to encourage take-up. Drawings need to be endorsed by the Qualified Person (QP).",9.1.3,Sequential,Contractor,Selects & Fill up,OneCalendar,OneCalendar,Details,Selection,System-generated permit and document requirements,"Applicable permit types are pre-selected under the Tenancy Project work type and the required supporting documents are displayed The OneCalendar pre-selected permit types include: Renovation (Terminal), Ceiling, Fire Alarm Isolation Permit, Hotwork Permit, Architectural Changes, MEP Changes, Structured Cabling (T3 Tenant Telephone lines), Structured Cabling Indoor/Outdoor, Telco Cabling, Catwalk Access (Terminal 4 only), and Renovation (Terminal - Additional).",NA,NA,Based on selected permit type / applicable works,NA,NA,,,,,"What does the mark above ""permits"" mean?"
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up Tenancy Project work details  in OneCalendar,9.1.4,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Project Title *
+
+Scope of Work * Select form:
+- Public
+- Maintenance
+
+Description
+
+Tenant Area?
+- Yes
+- No
+
+Work at Skytrain Height?
+- Yes
+- No
+
+Applicant Name
+
+Site Supervisor
+
+Other Company
+
+Other Company Site Supervisor
+
+Mandatory Supporting Documents
+- Letter of Indemnity *
+
+Optional Supporting Documents
+- Architectural drawings
+- Method of statement
+- Risk Assessment
+- Schedule Timeline
+- Mechanical Drawings (aircon, sprinklers, exhaust, etc.)
+- Electrical Drawings (SLD, Power and Fire Alarm Layout and Schematic Drawings)
+- Heat Load Calculation
+- Submission of Building Information Modelling - BIM
+- Letter of No Objection (LONO)
+- Hoarding Support and Design",Application,Permit Application,NA,NA,NA,NA,NA,NA,,"BIM submission is very rare. Confirm requirements with Master Planning (DMO), Esther and Lily.",,
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up  Tenancy Work Permit project type in OneCalendar,9.1.5,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Work Period:
+Start Date
+Start Time
+End Date
+End Time
+Location
+Sublocation
+Description
+Map Annotation: Yes / No
+Nature of Work, selected from:
+Facade Works
+Electrical
+Sprinkler
+Fire Safety Systems
+ACMV
+Plumbing
+Architectural
+Telco
+Working near/on Sytrain
+Others
+Permit Acknowledgement:
+Read and understood CAG Renovation Requirements document
+Will comply with relevant Singapore regulations and CAG requirements
+
+Supporting Document: Letter of Indemnity, Method of Statement, Risk Assessment",Application,Permit Application,NA,NA,Renovation or fit-out works involving one or more of the following: Facade Works; Electrical; Sprinkler; Fire Safety Systems; ACMV; Plumbing; Architectural; Telco; Working near/on Skytrain; or Others.,NA,NA,NA,,,,
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up  Ceiling permit in OneCalendar,9.1.6,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Work Period
+- Start Date
+- Start Time
+- End Date
+- End Time
+
+Work Location
+- Location
+- Sublocation
+- Description
+- Map Annotation
+
+Nature Of Work
+- Ceiling Pipe Works
+- Ceiling Cable Works
+- Others
+
+Checklist
+- Conducted Joint site inspection with BMC
+- Aware of opening/closing method of ceiling panels/access panels
+- Ceiling inspection with photo records completed
+- Contractor responsible for rectification of damages/non-compliance
+
+Supporting Document: Letter of Indemnity, Method of Statement, Risk Assessment",Application,Permit Application,NA,NA,"Ceiling Pipe Works; Ceiling Cable Works; or Other ceiling works. Applies where the contractor must open, close, access or work on ceiling panels or access panels. Joint site inspection with BMC, ceiling inspection and photo records are required.",NA,NA,NA,,,,
+Build,Permit Application,Joint Site Inspection,Contractor books a Joint Site Inspection slot with Building Maintenance Contractor,9.2.1,Sequential,Contractor,Book,"Web link / QR booking, Walk-in (dropdown)",Building Maintenance Contractor Joint Site Inspection Booking,Booking Details,"Terminal and booking method (dropdown on this card):
+- Terminal 1: Web link / QR booking
+- Terminal 3: Web link / QR booking
+- Terminal 4: Web link / QR booking
+- Terminal 2: Walk-in
+Preferred Joint Site Inspection date and time",Booking,Joint Site Inspection slot booked with Building Maintenance Contractor,NA,"Terminal 1, Terminal 2, Terminal 3, Terminal 4",Works requiring Joint Site Inspection with Building Maintenance Contractor,NA,NA,NA,,"T4 books by web link / QR, with T1 and T3. Only T2 is walk-in. Booking method is a dropdown on the card.",,
+Build,Permit Application,Joint Site Inspection,Contractor identifies fire alarm isolation and fire protection system required for works with Building Maintenance Contractor,9.2.2,Sequential,Contractor,Assess,Physical Site,Building Management System,"Document, Comments","Proposed Works, Site Conditions, Building Maintenance Contractor  Advice",Confirmation,"Isolation of alarm spots from Building Management System, based on Fire Alarm Isolation Permit or Fire Sprinkler Isolation Permit's request, Isolation Permit Form",NA,NA,Affected fire protection systems,NA,NA,,,,,
+Build,Permit Application,Joint Site Inspection,Building Maintenance Contractor endorses Joint Site Inspection form as part of Fire Alarm Isolation Permit submission,9.2.3,Sequential,Building Maintenance Contractor,Endorse,OneCalendar,OneCalendar,Form,"Joint Site Inspection Form (Fire Alarm Isolation Permit or Fire Sprinkler Isolation Permit, if isolation permits are required)",Signed Endorsement Form,"Signed-off Joint Site Inspection Form, Isolation Permit Form",NA,NA,Affected fire protection systems,NA,NA,,,,,
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up Fire Alarm Isolation Permit in OneCalendar,9.3.1,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Basic Permit Information
+Work Period
+Work Period (calendar selection section)
+Work Location
+Location *
+Sublocation *
+Description *
+Map Annotation (Yes / No)
+Nature Of Work
+Nature Of Work * (dropdown selection) from: 
+Smoke Detector
+Heat Detector
+Beam-Type Detector
+Fire Sprinkler
+Total Gas Flooding System
+Fire Hose reel
+Manual Call Point
+Kitchen Fire Suppression System
+Fire Alarm Panel
+Flame Detector
+Others
+
+Additional Info
+Brief description of isolation / scope and detail of work *
+Supporting Document: Joint Site Inspection Checklist",Application,Permit Application,NA,NA,"Works requiring isolation of, or affecting, any of the following: Smoke Detector; Heat Detector; Beam-Type Detector; Fire Sprinkler; Total Gas Flooding System; Fire Hose Reel; Manual Call Point; Kitchen Fire Suppression System; Fire Alarm Panel; Flame Detector; or Others. Also applies where works may cause false fire alarm activation due to dust, where the fire alarm system must be isolated, where the sprinkler system must be drained, or where sprinkler works are carried out.",NA,NA,NA,,,,
+Build,Permit Application,Fire Alarm Isolation Permit,"Only the Building Maintenance Contractor can carry out fire alarm interlock and sprinkler draining. The main contractor's subcontractors (M&E, electrical, fire protection and others) cannot. Integrated Facilities Management gives the tenant the Building Maintenance Contractor contact.",New,Sequential,Building Maintenance Contractor,Perform,Physical Site,Fire alarm and sprinkler systems,Record,Fire Alarm Isolation Permit,Record,Fire alarm interlock or sprinkler draining by Building Maintenance Contractor,NA,NA,NA,NA,NA,,,Raise this at kickoff. Wait times are long because only the Building Maintenance Contractor can do it.,,
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up Hotwork Permit in OneCalendar,9.3.2,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Work Period
+- Start Date
+- Start Time
+- End Date
+- End Time
+
+Work Location
+- Location
+- Sublocation
+- Description
+- Map Annotation
+
+Nature Of Work
+- Mandatory dropdown
+
+Type of Hotwork
+- Welding
+- Arc/oxy-fuel cutting
+- Use of electrical equipment involving grinding
+- Others
+
+Nature Of Work- Brief description of hotwork
+- Describe protection measures for surrounding combustible areas
+
+Contractor Hotwork Checklist
+- 17 acknowledgement items
+
+AES Fire Safety & Safeguard Checklist
+- Multiple Yes/No declarations covering:
+  • Fire Detection & Protection Systems
+  • Documents
+  • Within 30ft of Hot Works
+  • Within 35ft of Hot Works
+  • Above Hot Work Area
+  • Hot Work in Enclosed/Confined Space
+  • Below Hot Work Area
+  • Hot Work on Upper Floor
+
+Confirmation & Agreement
+Indemnity Declaration
+
+Supporting Document: Fire Patroller Certificate",Application,Permit Application,NA,NA,Hot works involving Welding; Arc/oxy-fuel cutting; use of electrical equipment involving grinding; or Other hotwork activities.,NA,NA,NA,,,,
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,"Contractor selects and fill up Archi Changes, Authority Submission and Approvals permit in OneCalendar",9.3.3,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Location
+Sublocation
+Description
+
+Authority Approval Required / Obtained:
+CAAS
+URA
+SCDF
+BCA
+PUB
+NEA
+LTA
+NPARKS
+IRAS
+OTHERS
+N.A.
+
+Authority Approval Status:
+CAAS (Yes/No)
+URA (Yes/No)
+SCDF (Yes/No)
+BCA (Yes/No)
+LTA (Yes/No)
+NEA (Yes/No)
+PUB (Yes/No)
+NParks (Yes/No)
+IRAS (Yes/No)
+Others (Yes/No)
+
+Supporting Document: As-built Drawing (.rvt, .dwg, .pdf)",Application,Permit Application,NA,NA,"Architectural changes requiring authority approval or confirmation of whether authority approval is required or obtained from CAAS, URA, SCDF, BCA, PUB, NEA, LTA, NPARKS, IRAS or Other authorities. Includes changes requiring submission of as-built drawings and changes to building plans, fire protection plans or mechanical ventilation plans that require the applicable fire safety submission or approval.",NA,NA,NA,,Project Officer marked this step ???. Confirm whether architectural changes and authority approvals stay.,,Should architectural changes and authority approvals stay?
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up MEP Changes permit in OneCalendar,9.3.4,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Location *
+Sublocation *
+Description *
+
+Map Annotation
+- Yes
+- No
+
+Nature Of Work
+- Select from: add / removal of existing Mechanical, Electrical,
+Others
+
+Type of MEP *
+
+Supporting Document
+- MEP details *",Application,Permit Application,NA,NA,"Addition or removal of existing Mechanical or Electrical systems, or Other MEP changes. Includes applicable works involving electrical systems, ACMV, plumbing and sanitary systems, sprinklers, fire safety systems, heat-load calculations or PA systems where the relevant MEP details or drawings are required.",NA,NA,NA,,,,
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up Structured Cabling (T3 Tenant Telephone lines) permit in OneCalendar,9.3.5,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Location *
+Sublocation
+Description *
+
+Map Annotation
+- Yes
+- No
+
+Airport Map Selection
+- All
+- T1
+- T2
+- T3
+- T4
+- Jewel
+
+Nature Of Work Select from:
+- Decommission of Tenant's Telephone Line
+- Commission of Tenant's Telephone Line
+- Others
+
+Supporting Documents: Work Request Form To Connect/Disconnect To/From CAG Structured Cabling System In Terminal 3 (For STC), As-built drawing telephone layout plan",Application,Permit Application,NA,NA,"Commissioning or decommissioning of a tenant telephone line through the CAG Structured Cabling system in Terminal 3, or Other related T3 tenant telephone-line works. Also applies to connection or disconnection of telephone, fax, ADSL, leased-line or data services through the T3 STC system.",NA,NA,NA,,"Confirm whether this permit stays. It was bracketed with the structured cabling, telco and catwalk permits.",,"Should the structured cabling, telco and catwalk permits stay?"
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up Structured Cabling Indoor/Outdoor permit in OneCalendar,9.3.6,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Location *
+Sublocation *
+Description *
+
+Map Annotation *
+- Yes
+- No
+
+Airport Area Selection
+- All
+- T1
+- T2
+- T3
+- T4
+- Jewel
+
+Nature Of Work select from:
+- Cable pulling
+- Patching Works
+- Decommission of system
+- Others
+
+Supporting Documents
+
+Required:
+- OSTC/STC assigned ports (Email correspondence) *
+- CAG approved Permit to Work in MCER/CRR/LR. *
+- Physical Topology (Single Line Diagram , Network Diagram, cable routing) *
+
+Optional:
+- OSTC Work Request Form
+- STC Work Request Form",Application,Permit Application,NA,NA,"Structured cabling works involving Cable Pulling; Patching Works; Decommission of System; or Others, where assigned OSTC/STC ports, an approved Permit to Work for MCER/CRR/LR, and a physical topology, single-line diagram, network diagram or cable-routing plan are applicable.",NA,NA,NA,,"Confirm whether this permit stays. It was bracketed with the structured cabling, telco and catwalk permits.",,"Should the structured cabling, telco and catwalk permits stay?"
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up Telco Cabling permit in OneCalendar,9.3.7,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Work Period
+- Start Date
+- Start Time
+- End Date
+- End Time
+
+Work Location
+- Location *
+- Sublocation
+- Description *
+
+Map Annotation
+- Yes
+- No
+
+Nature Of Work select from: Project
+- Relocation / Reinstatement
+- Troubleshooting
+- Others
+
+Supporting Documents
+- Telco Letter of Authorisation *
+- Method of Statement (MOS) *
+- Cable Routing (with Cable Containment Label) *
+- Letter of Indemnity (LOI) *
+- Risk Assessment (RA) *",Application,Permit Application,NA,NA,"Telco cabling works for a Project; Relocation/Reinstatement; Troubleshooting; or Others, involving an authorised telco and an identified cable route with cable-containment labelling.",NA,NA,NA,,"Confirm whether this permit stays. It was bracketed with the structured cabling, telco and catwalk permits.",,"Should the structured cabling, telco and catwalk permits stay?"
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up Catwalk Access permit in OneCalendar,9.3.8,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Worker Name list
+Certificate for bizSAFE Level 3 or above (or equivalent)
+
+Work Period
+- Start Date
+- Start Time
+- End Date
+- End Time
+
+Work Location
+- Location *
+- Sublocation
+- Description *
+
+Map Annotation
+- Yes
+- No
+
+Permit Checklist
+T4 Catwalk Access Request Application Form
+
+1. Familiar on location of PRD / CRD *
+
+2. Familiar with escape route at Catwalk *
+
+3. If required, fall arrest protection such as full-body harness, connectors, energy absorbers and lanyards shall be used together with designated anchor points. *
+
+4. All persons accessing the catwalk shall be equipped with reflective vest/clothing, safety helmet with chin strap and other necessary personal protective equipment. *
+
+5. Catwalk access is only allowed between 0100hrs and 0500hrs. *
+
+6. Contractor shall be responsible for all safety & risk when working on the Catwalk. *
+
+7. A qualified supervisor shall be present to supervise workers working at heights at all times, and ensure that all necessary measures indicated in the Code of Practice for Working Safely at Heights are properly implemented. *
+
+8. Acknowledged that catwalk access application must comes with fire alarm isolation permit application in the same project category. *
+
+9. All tools and other items shall be put kept in a hands free bag when walking in the catwalk. No tools/toolboxes are allowed. All tools and other items shall be properly secured at all times during work to prevent tools and other items from dropping. *
+
+10. Any installation/modification works carried out on catwalk shall have a safety ""look-out"" below the catwalk to cordon off the area and prevent public from going under the working zone. *
+
+11. All persons accessing the catwalk shall have airport pass ""D"" *
+
+12. Any Fire Alarm isolation required shall be approved and attached with this application form. *
+
+13. To check and remove all items and equipment from the catwalk after work. *
+
+14. The last person to exit from catwalk is required to switch off the catwalk lights. *
+
+15. No food and drinks are allowed on the catwalk. *
+
+Supporting Documents
+- Worker Name list *
+- Certificate for bizSAFE Level 3 or above (or equivalent) *",Application,Permit Application,NA,Terminal 4 only,"Terminal 4 catwalk access for approved works. Applies only when workers are required to access the T4 catwalk. Catwalk access is allowed only between 0100hrs and 0500hrs and must be accompanied by a Fire Alarm Isolation Permit application in the same project category. Where fire alarm isolation is required, the approved isolation must be attached.",NA,NA,NA,,"Confirm whether this permit stays. It was bracketed with the structured cabling, telco and catwalk permits.",,"Should the structured cabling, telco and catwalk permits stay?"
+Build,Permit Application,T4 transit security requirements (Tools permit),Tenant completes the tools declaration on the MS Form,New,Sequential,Tenant,Submit,MS Form,MS Form,Record,Tools declaration,Record,Submitted tools declaration,NA,Terminal 4,NA,NA,NA,,,Link to the tools-declaration MS Form still needs to be added. The handwritten note asked for the link and did not include the URL.,,
+Build,Permit Application,Permit Selection & Document Preparation by Tenant/Contractor,Contractor selects and fill up Renovation (Terminal - Additional) permit in OneCalendar,9.3.9,Parallel,Contractor,Selects & Fill up,OneCalendar,OneCalendar,"Details, Document(s)","Work Period
+- Start Date
+- Start Time
+- End Date
+- End Time
+
+Work Location
+- Location *
+- Sublocation
+- Description *
+
+Map Annotation
+- Yes
+- No
+
+Nature Of Work *
+- Facade Works
+- Electrical
+- Sprinkler
+- Fire Safety Systems
+- ACMV
+- Plumbing
+- Architectural
+- Telco
+- Working near/on Skytrain
+- Others
+
+Permit Acknowledgement
+
+1. I have read and understood CAG Renovation Requirements document. *
+
+2. I will comply and fulfil all the relevant requirements according to Singapore regulations and CAG requirements. *
+
+Mandatory Supporting Documents
+- Risk Assessment *
+- Method of Statement *
+- Letter of Indemnity *
+
+Optional Supporting Documents
+- Additional drawings/Information
+- Fall Prevention Plan
+- Permit-to-Work (Work At Height) Form
+- Appointment of Authorised Manager & Safety Assessor
+- Schedule Timeline
+- Architectural Drawings",Application,Permit Application,NA,NA,Additional renovation works involving one or more of the following: Facade Works; Electrical; Sprinkler; Fire Safety Systems; ACMV; Plumbing; Architectural; Telco; Working near/on Skytrain; or Others.,NA,NA,NA,,,,
+Build,Permit Application,Permit Selection & Supporting Document Submission,Contractor completes remaining steps & submit all required permits as 1 Permit To Work application in OneCalendar,9.4.1,Sequential,Contractor,Submit,OneCalendar,OneCalendar,"Details, Document(s)",Main and required sub permits,Approval,Permit to Work,NA,NA,Incoming Tenant takes over items from Exiting Tenant,NA,NA,,,,,
+Build,Permit Application,Permit Selection & Supporting Document Submission,Contractor is to provide the Qualified Person endorsed Letter of Undertaking to the Project Officer (e.g. the hoarding),9.4.2,Parallel,Contractor,Submit,Email,Project Officer,Document,Qualified Person Endorsed Letter of Undertaking,Approval,Permit to Work,NA,NA,Incoming Tenant takes over items from Exiting Tenant,NA,NA,,,"PO struck 'This is handled outside OneCalendar today'. Whether the hoarding structural-integrity clause is also struck was unclear, so it is unchanged.",,Is the hoarding structural-integrity clause struck?
+Build,Permit Application,Permit Selection & Supporting Document Submission,"Contractor engage Qualified Person/ Professional Engineer to assess whether the proposed works require Fire Safety Certificate, Minor Addition & Alteration or Temporary Fire Permit is required",9.4.3,Sequential,Contractor,Rectify,Physical Site,Physical Unit,Record,Inspection Comments,Reconmendation,"Fire Safety Certificate, Minor Addition & Alteration or Temporary Fire Permit permit",NA,NA,NA,NA,NA,,,Confirm whether this Qualified Person assessment merges into Operate document submission.,,Does the Qualified Person fire safety assessment merge into the Operate document submission?
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,"Project Officer reviews & endorses the relevance, completeness and accuracy of all permit documents",9.5.1,Sequential,Project Officer,Endorse,OneCalendar,OneCalendar,Document,Endorsed Store Design Submission & Isolation Permits,"Document, Endorsement",Endorsed Store Design Submission & Isolation Permits,NA,NA,NA,NA,NA,,,Confirm: 'You track status here — do not chase reviewers directly.',,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Project Officer endorsed submissions is routed to internal stakeholders for approval,9.5.2,Sequential,Project Officer,Coordinate,OneCalendar,OneCalendar,"Drawing, Documents & Permits","Drawing, Documents & Permits","Drawing, Documents & Permits","Endorsed Drawing, Documents & Permits",NA,NA,NA,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Building Maintenance Contractor review Hot Works and Fire Alarm Isolation Permit required in OneCalendar,9.5.3,Sequential,Building Maintenance Contractor,Review,OneCalendar,OneCalendar,Application,"Fire Alarm Isolation Permit or Fire Sprinkler Isolation Permit if required, Signed-off Joint Site Inspection Form","Approval, Comments",Building Maintenance Contractor Isolation Comments / Approval,NA,NA,Affect fire protection systems / Fire Alarm Isolation / Above-Ceiling Works / Roof Works,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Contractor revises documents and resubmits applications via OneCalendar if rejected or requested by Building Maintenance Contractor to refile,9.5.4,Sequential,Contractor,Submit,OneCalendar,OneCalendar,Comments,Consolidated Review Comments,Document,Revised Relevant Submissions,NA,NA,NA,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Building Maintenance Contractor approves required Hot Work and Fire Alarm Isolation Permits,9.5.5,Sequential,Building Maintenance Contractor,Approve,"OneCalendar, Email, WhatsApp, Teams",OneCalendar,Document,"Hot Work Checklist, Fire Alarm Isolation Permit or Fire Sprinkler Isolation Permit if required",Approval,Building Maintenance Contractor Permit Comments / Approvals,NA,NA,Affect fire protection systems,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Airport Emergency & Safety review Hot Work and Fire Alarm Isolation Permits required for works in OneCalendar,9.5.6,Sequential,Airport Emergency & Safety,Review,OneCalendar,OneCalendar,Application,"Fire Alarm Isolation Permit or Fire Sprinkler Isolation Permit if required, Signed-off Joint Site Inspection Form","Approval, Comments",Airport Emergency & Safety Isolation Comments / Approval,NA,NA,Affect fire protection systems / Fire Alarm Isolation / Above-Ceiling Works / Roof Works,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Contractor revises documents and resubmits applications via OneCalendar if rejected or requested by Airport Emergency & Safety to refile,9.5.7,Sequential,Contractor,Submit,OneCalendar,OneCalendar,Comments,Consolidated Review Comments,Document,Revised Relevant Submissions,NA,NA,NA,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Airport Emergency & Safety approves Hot Work and Fire Alarm Isolation Permits required for works in OneCalendar,9.5.8,Sequential,Airport Emergency & Safety,Approve,"OneCalendar, Email, WhatsApp, Teams",OneCalendar,Document,"Hot Work Checklist, Fire Alarm Isolation Permit or Fire Sprinkler Isolation Permit if required",Approval,Airport Emergency & Safety Permit Comments / Approvals,NA,NA,Affect fire protection systems,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Integrated Facilities Management reviews all submitted applications sent to OneCalendar,9.5.9,Parallel,Integrated Facilities Management,Review,OneCalendar,OneCalendar,"Document, Endorsement",Endorsed Store Design Submission & Isolation Permits,"Approval, Comments",Endorsed Store Design Submission & Isolation Permits Comments / Approval,NA,NA,NA,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Contractor revises documents and resubmits applications via OneCalendar if rejected or requested by ntegrated Facilities Management to refile,9.5.10,Sequential,Contractor,Submit,OneCalendar,OneCalendar,Comments,Consolidated Review Comments,Document,Revised Relevant Submissions,NA,NA,NA,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,Integrated Facilities Management approves submissions,9.5.11,Sequential,Integrated Facilities Management,Approve,OneCalendar,OneCalendar,Application,Revised Relevant Submissions,Approval,Permit To Work Approval,NA,NA,NA,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Multi-Party Review by Changi Airport Group Stakeholders,OneCalendar issues Permit To Work to Contractor,9.5.12,Sequential,System,Issue,OneCalendar,OneCalendar,Approval,Permit To Work Approval,Permit,Permit To Work,NA,NA,NA,NA,NA,,,,,"Is ""You track status here — do not chase reviewers directly"" correct?"
+Build,Permit Application,Requests / Permissions Outside OneCalendar,Contractor upload and submits requests/ permissions outside of OneCalendar to Integrated Facilities Management ,9.6.1,Parallel,Contractor,Submit,Email,Email,Document,Email and Forms,Approval,Permit to Work,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Integrated Facilities Management Pre-Renovation Briefing,Integrated Facilities Management conducts pre-renovation briefing for Contractor,10.1.1,Parallel,Integrated Facilities Management,Conduct,Physical Meeting,Email,Document,Renovation Requirements,Comments,Readiness To Start Renovation Works,NA,NA,NA,NA,NA,,,Confirm as policy before keeping this. Not every IFM runs a pre-renovation briefing.,,Should IFM's pre-renovation briefing be cleared as policy before it is included?
+Build,Renovation,Pre-Renovation Works,Contractor obtains airport passes (if applicable) for work team,10.2.1,Sequential,Contractor,Submit,Airport Pass In Changi,Airport Pass In Changi,Application,Airport Pass Application,Access,Airport Access,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Pre-Renovation Works,Contractor installs hoarding,10.2.2,Sequential,Contractor,Execute,Physical Site,Physical Unit,Drawing,Hoarding Plan,Physical Asset,Installed Hoarding,NA,NA,NA,NA,NA,,,PO struck the line that the hoarding method statement and detail drawing must be certified by a Structural QP. That line was not its own task here.,,
+Build,Renovation,Pre-Renovation Works,Contractor requests temporary power from Integrated Facilities Management,10.2.3,Parallel,Contractor,Submit,OneCalendar,OneCalendar,Request,Details in Onecalendar Form,Approval,Permit to Work,NA,NA,NA,Lack of Perm Meter,NA,,,Confirm: the temporary power request may go through the Project Officer rather than OneCalendar. Channel left unchanged until confirmed.,,Does the temporary power request go through the Project Officer instead of OneCalendar?
+Build,Renovation,Pre-Renovation Works,Integrated Facilities Management activates temporary power turn on for Contractor,10.2.4,Sequential,Integrated Facilities Management,Verify,Physical Site,Physical Unit,Request,Details in Onecalendar Form,Physical Service,Temporary Power,NA,NA,NA,Lack of Perm Meter,NA,,,,,Does the temporary power request go through the Project Officer instead of OneCalendar?
+Build,Renovation,Renovation Works,Contractor performs renovation works for Tenant,10.3.1,Parallel,Contractor,Execute,Physical Site,Physical Unit,Drawing,"Permit To Work, Work Schedule, Method Statement, Hot Work Permits",Physical Works,Renovated Unit,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Renovation Works,Project Officer monitors renovation progress with Contractor and issue Stop Work Order if any non-compliance is found,10.3.2,Parallel,Project Officer,Verify,Physical Site,Physical Unit,"Documents, Permits","Permit To Work, Work Schedule, Method Statement, Hot Work Permits",Stop Work Order ,Stop Work Order Letter,NA,NA,Non-compliance Found,NA,NA,,,,,
+Build,Renovation,Renovation Works,Integrated Facilities Management conducts on-site checks during renovation and issue Stop Work Order if any non-compliance is found,10.3.3,Parallel,Integrated Facilities Management,Verify,Physical Site,Physical Unit,"Documents, Permits","Permit To Work, Work Schedule, Method Statement, Hot Work Permits",Stop Work Order ,Stop Work Order Letter,NA,NA,Non-compliance Found,NA,NA,,,,,
+Build,Renovation,Renovation Works,"If the works require a waterproofing layer, Integrated Facilities Management conducts waterproofing checks with the Contractor. Whether a layer is required is determined at the kickoff meeting, with Integrated Facilities Management.",10.3.4,Parallel,Integrated Facilities Management,Verify,Physical Site,Physical Unit,Record,Plumbing Drawings / Waterproofing Works,"Comments, Test Result",Waterproofing Check Result,NA,NA,Works require a waterproofing layer,NA,NA,,,,,
+Build,Renovation,Renovation Works,Project Officer notifies Airport Emergency & Safety required fire safety steps ready for review,10.3.5,Parallel,Project Officer,Communicate,"Email, Teams",OneCalendar,Record,Fire Safety Test Results,Notifcation,Fire Safety Test Results,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Renovation Works,"Fire safety tests, with a named performer for each: Public Announcement test by the Building Maintenance Contractor; sprinkler test by Airport Emergency & Safety and the Building Maintenance Contractor; power test by the Building Maintenance Contractor.",10.3.6,Parallel,"Building Maintenance Contractor, Airport Emergency & Safety",Verify,Physical Site,Physical Unit,Record,Inspection Checklist Form,Test Result,Signed Off Inspection Checklist Form,NA,NA,NA,NA,NA,,,Standalone Public Announcement test removed and merged here. Power test party is BMC; Engie was crossed out.,,
+Build,Renovation,Renovation Works,Building Management Centre compile and share signed off inspection checklist to Integrated Facilities Management,10.3.7,Parallel,Building Management Centre,Share,Email,Email,Record,Signed Off Inspection Checklist Form,Inspection Results,Signed Off Inspection Checklist Form,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Renovation Works,Integrated Facilities Management share signed off inspection checklist to Project Officer,10.3.8,Parallel,Integrated Facilities Management,Share,Email,Email,Record,Signed Off Inspection Checklist Form,Inspection Results,Signed Off Inspection Checklist Form,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Renovation Works,Integrated Facilities Management verifies ceiling inspection with Contractor,10.3.9,Parallel,Integrated Facilities Management,Verify,Physical Site,Physical Unit,Record,Preceiling Opening Inpection Form,Approval,Signed Off Preceiling Opening Inpection Form,NA,NA,NA,"Ceiling Panel, False Ceiling",NA,,,,,
+Build,Renovation,Renovation Works,Airport Emergency & Safety verifies ceiling inspection by fire safety terms,10.3.10,Parallel,Airport Emergency & Safety,Verify,Physical Site,Physical Unit,Record,Preceiling Opening Inpection Form,Approval,Signed Off Preceiling Opening Inpection Form,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Renovation Works,Integrated Facilities Management witnesses water ponding test with Contractor,10.3.11,Parallel,Integrated Facilities Management,Verify,Physical Site,Physical Unit,Record,Plumbing Drawings,Test Result,Water Ponding Test Result,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Renovation Works,Airport Emergency & Safety verifies Kitchen Fire Suppression System test completion for Food & Beverage,10.3.14,Parallel,Airport Emergency & Safety,Verify,OneCalendar,OneCalendar,Report,Kitchen Fire Suppression System Test,Test Result,Kitchen Fire Suppression System Test Result,F&B Operations Only,NA,NA,Deep Frying/Open Flame,NA,,,"Confirm whether deep-frying / open-flame is the right condition. Interlock to the fire alarm needs planning at Permit to Work / early Build. Only the Building Maintenance Contractor can do it, so the wait is long.",,
+Build,Renovation,Renovation Works,Airport Emergency & Safety verifies gas leak test + IBMS completion for Food & Beverage,10.3.15,Parallel,Airport Emergency & Safety,Verify,Email,Email,Report,Gas Leak Test + IBMS,Test Result,Gas Leak Test + IBMS Result,F&B Operations Only,NA,NA,NA,Need Gas,,,,,
+Build,Renovation,Renovation Works,Airport Emergency & Safety verifies Total Gas Fire Suppression System test completion,10.3.16,Parallel,Airport Emergency & Safety,Verify,OneCalendar,OneCalendar,Record,Total Gas Fire Suppression System Test,Test Result,Total Gas Fire Suppression System Test Result,NA,NA,NA,Servers/Computer Rooms,NA,,,,,
+Build,Renovation,Renovation Works,Contractor rectifies defects for stakeholders,10.3.18,Sequential,Contractor,Rectify,Physical Site,Physical Unit,Record,Inspection Comments,Physical Works,Rectified Works,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Pre-Opening Checks and Certifications,Project Officer schedules Pre-Opening Inspection with stakeholders,10.4.2,Sequential,Project Officer,Coordinate,Outlook Meeting Scheduler,OneCalendar,"Certificate, License, Renovated Unit","Fire Safety Certificate, Singapore Food Agency License, Renovated Unit",NA,NA,NA,NA,"New unit fit-out, Minor modifications to existing approved fire safety systems, Temporary occupation or phased works before final approval",NA,NA,,,,,
+Build,Renovation,Pre-Opening Checks and Certifications,Airport Emergency & Safety review Fire Safety Certificate or Minor Addition & Alteration permits,10.4.3,Parallel,Airport Emergency & Safety,Verify,OneCalendar,OneCalendar,Certificate,"Fire Safety Certificate, Minor Addition & Alteration or Temporary Fire Permit permit issued by Singapore Civil Defence Force",Record,"Fire Safety Certificate, Minor Addition & Alteration or Temporary Fire Permit permit",NA,NA,"New unit fit-out, Minor modifications to existing approved fire safety systems, Temporary occupation or phased works before final approval",NA,NA,,,,,
+Build,Renovation,Pre-Opening Checks and Certifications,Integrated Facilities Management checks requirement compliance during Pre-Opening Inspection,10.4.4,Parallel,Integrated Facilities Management,Verify,Physical Site,OneCalendar,Drawing,"Plans the tenant brings, all in A3: Layout; Sprinkler; Fire Safety Certificate (FSC); single-line diagram (SLD); ACMV. Renovated premises.",Comments,Integrated Facilities Management Pre-Opening Inspection Comments,NA,NA,NA,NA,NA,,,Tenant brings these A3 plans to the pre-opening inspection.,,
+Build,Renovation,Pre-Opening Checks and Certifications,Airport Emergency & Safety checks fire safety compliance during Pre-Opening Inspection,10.4.5,Parallel,Airport Emergency & Safety,Verify,Physical Site,OneCalendar,Drawing,"Renovated Premises, Fire Safety Certificate, Approved Drawing, Pre-Opening Inspection Form",Comments,Airport Emergency & Safety Pre-Opening Inspection Comments,NA,NA,"New unit fit-out, Minor modifications to existing approved fire safety systems, Temporary occupation or phased works before final approval",NA,NA,,,,,
+Build,Renovation,Pre-Opening Checks and Certifications,Integrated Facilities Management signs Pre-Opening Inspection form for Project Officer,10.4.6,Sequential,Integrated Facilities Management,Approve,Physical Site,OneCalendar,Form,Pre-Opening Inspection Form,Signed Form,Signed Pre-Opening Inspection Form by Integrated Facilities Management,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Pre-Opening Checks and Certifications,Airport Emergency & Safety signs Pre-Opening Inspection form for Project Officer,10.4.7,Sequential,Airport Emergency & Safety,Approve,Physical Site,OneCalendar,Form,Pre-Opening Inspection Form,Signed Form,Signed Pre-Opening Inspection Form Airport Emergency & Safety,NA,NA,NA,NA,NA,,,,,
+Build,Renovation,Pre-Opening Checks and Certifications,Project Officer includes the opening on changiairport.com,10.4.8,Sequential,Project Officer,Communicate,changiairport.com,changiairport.com,Approval,Signed Pre-Opening Inspection Form,Approval,Opening listing on changiairport.com,NA,NA,NA,NA,NA,,Officer,Officer view. Description replaced. Tenant Directory Taxonomy is now changiairport.com.,,
+Build,Renovation,Pre-Opening Checks and Certifications,Project Officer updates the changiairport.com listing before outlet opening,10.4.9,Sequential,Project Officer,Publish,changiairport.com,changiairport.com,Record,Store information for changiairport.com,Record,Updated changiairport.com listing,NA,NA,NA,NA,NA,,Officer,,,
+Build,Renovation,Pre-Opening Checks and Certifications,Project Officer publishes tenant information on changiairport.com,10.4.10,Sequential,Project Officer,Publish,changiairport.com,changiairport.com,Document,Tenant store information for changiairport.com,Record,Published changiairport.com listing,NA,NA,NA,NA,NA,,Officer,,,
+Operate,After store opening,Document Submission,"Congrats on store opening. Tenant logs in to OneCalendar and submits as-built drawings, Certificate of Fitness (COF), and FSSD documents (Fire Safety Certificate / Notice of Approval).",11.1.1,Parallel,Tenant,Submit,OneCalendar,OneCalendar,Drawing,As-Built Drawing,Record,Latest As-Built Drawing in Computer-Aided Design repository,NA,NA,NA,NA,NA,,,"Add a screenshot from OneCalendar or IFM for the project-closure guide. FSSD Notice of Approval is part of this step, not a separate Operate step.",,
+Operate,After store opening,Document Submission,Integrated Facilities Management requests Certificate of Fitness form from Tenant via OneCalendar,11.1.2,Parallel,Integrated Facilities Management,Request,OneCalendar,OneCalendar,Document,Certificate of Fitness Requirement,NA,NA,NA,NA,NA,NA,NA,,,,,
+Operate,After store opening,Document Submission,Tenant submits Fire Safety & Shelter Department Notice of Approval (NOA) to Integrated Facilities Management / Airport Emergency & Safety  via OneCalendar,11.1.3,Sequential,Tenant,Submit,"Email, OneCalendar",OneCalendar,Notice,Fire Safety & Shelter Department Document Notice of Approval (NOA),NA,NA,NA,NA,"Fire Protection, Fire Detection Addition or Alteration Works",NA,NA,,,,,
+Operate,After store opening,Document Submission,Tenant ensures As-Built drawings have been submitted to Integrated Facilities Management via OneCalendar,11.1.4,Sequential,Tenant,Submit,OneCalendar,OneCalendar,Drawing,As-Built Drawings,NA,NA,NA,NA,NA,NA,NA,,,,,
+Operate,After store opening,Document Submission,Tenant submits the Certificate of Fitness (COF) form in OneCalendar,11.1.5,Sequential,Tenant,Submit,OneCalendar,OneCalendar,Form,Certificate of Fitness Form,Form,Certificate of Fitness Form,NA,NA,NA,NA,NA,,,"COF submission channel aligned to OneCalendar, with the other closure documents.",,
+Operate,After store opening,Document Submission,Tenant submits the aircon balancing test report with the as-built drawings in OneCalendar,10.3.13,Parallel,Contractor,Submit,OneCalendar,OneCalendar,Report,Aircon Balancing Test Report,Test Result,Aircon Balancing Test Report,NA,NA,NA,NA,NA,,,Moved from Build. Submitted with as-built drawings in this closure step.,,
+Operate,After store opening,Document Submission,"Tenant submits the Fire Safety Certificate before operating, with the other FSSD documents in OneCalendar",10.4.1,Sequential,Tenant,Submit,OneCalendar,OneCalendar,Certificate or Permit,"Fire Safety Certificate, Minor Addition & Alteration or Temporary Fire Permit permit",Certificate or Permit,Fire Safety Certificate or Minor Addition & Alteration Permit,NA,NA,"New unit fit-out, Minor modifications to existing approved fire safety systems, Temporary occupation or phased works before final approval",NA,NA,,,Moved from Build. Fire Safety Certificate must be submitted before operating.,,
+Operate,After store opening,Store Opening,Project Officer sends store opening email to stakeholders,11.2.1,Sequential,Project Officer,Communicate,Email,Email,Record,Opening Announcement,Email,"Store Opening Email to Airport Operations, COMMERCIAL, Changi Airport Group ADVISER & CHANGI TMC, CMC etc. Recipients",NA,NA,NA,NA,NA,,Officer,Opening email kept for the officer. The tenant-facing step is now Capex Verification.,,
+Operate,After store opening,Capex Verification,Tenant prepares the invoice of renovation work,11.4.1,Parallel,Tenant,Prepare,Email,Email,Request,Capex Commitment,-,-,NA,NA,NA,NA,NA,,,Step title drops 'Store Opening &'.,,
+Operate,After store opening,Capex Verification,Tenant submits the invoice of renovation work to the CAG officer,11.4.2,Sequential,Tenant,Submit,Email,Email,Request,Renovation Invoice,Document,Renovation Invoice,NA,NA,NA,NA,NA,,,,,
+Operate,After store opening,Capex Verification,Project Officer verifies capex commitment fulfilment,11.4.3,Sequential,Project Officer,Verify,Email,Email,Invoice,"Renovation Invoice, Capex Commitment",Record,Capex Verification Record,NA,NA,NA,NA,NA,,,,,
+Operate,After store opening,Store Opening,Integrated Facilities Management follows up outstanding defects with Tenant if any,11.4.4,Parallel,Integrated Facilities Management,Follow-up,Email,Physical Unit,Record,Outstanding Defect List,"Comments, Record",Defect Follow-up Record,NA,NA,NA,NA,NA,,,,,
+Operate,After store opening,Store Opening,Tenant rectifies outstanding defects for Integrated Facilities Management,11.4.5,Sequential,Tenant,Rectify,Physical Site,Physical Unit,Record,Outstanding Defect List,Physical Works,Rectified Defects,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,"Project Officer shares a guide for regular servicing and report submission. Curate which reports apply from the tenant questionnaire (grease traps, fan coil units, kitchen exhaust and similar equipment).",New,Sequential,Project Officer,Share,TemPo Portal,TemPo Portal,Guide,"Servicing guide, tenant questionnaire",Guide,Curated servicing report list,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits pest control report to Integrated Facilities Management via TOPAZ,12.1.1,Parallel,Tenant,Submit,Email,TOPAZ,Report,Pest Control Report,Report,Pest Control Report,F&B,NA,NA,NA,NA,,,"Pest control is not its own journey step. It stays in this list, curated from the questionnaire.",,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Air Handling Unit servicing report to Integrated Facilities Management via TOPAZ,12.1.2,Parallel,Tenant,Submit,Email,TOPAZ,Report,Air Handling Unit Servicing Report,Report,Air Handling Unit Servicing Report,NA,NA,NA,Tenant-Maintained AHU,NA,,,"Air Handling Unit servicing is not its own journey step. It stays in this list, curated from the questionnaire.",,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Kitchen Waste Pipe report to Integrated Facilities Management via TOPAZ,12.1.3,Parallel,Tenant,Submit,Email,TOPAZ,Report,Kitchen Waste Pipe Report,Report,Kitchen Waste Pipe Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits FCU (Fan Coil Unit) Servicing report to Integrated Facilities Management via TOPAZ,12.1.4,Parallel,Tenant,Submit,Email,TOPAZ,Report,FCU (Fan Coil Unit) Servicing Report,Report,FCU (Fan Coil Unit) Servicing Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Grease Trap / Portable Grease Trap Servicing report to Integrated Facilities Management via TOPAZ,12.1.5,Parallel,Tenant,Submit,Email,TOPAZ,Report,Grease Trap / Portable Grease Trap Servicing Report,Report,Grease Trap / Portable Grease Trap Servicing Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Servicing of Floor Trap report to Integrated Facilities Management via TOPAZ,12.1.6,Parallel,Tenant,Submit,Email,TOPAZ,Report,Servicing of Floor Trap Report,Report,Servicing of Floor Trap Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Kitchen Fire Suppression System report to Airport Emergency & Safety via TOPAZ,12.1.7,Parallel,Tenant,Submit,Email,TOPAZ,Report,Kitchen Fire Suppression System Report,Report,Kitchen Fire Suppression System Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits kitchen supply and Kitchen Fan System Servicing report to Integrated Facilities Management via TOPAZ,12.1.8,Parallel,Tenant,Submit,Email,TOPAZ,Report,Kitchen Fan System Servicing Report,Report,Kitchen Fan System Servicing Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Cerfiticate Of Fitness report to Integrated Facilities Management via TOPAZ,12.1.9,Parallel,Tenant,Submit,Email,TOPAZ,Certificate, Cerfiticate Of Fitness,Certificate, Cerfiticate Of Fitness,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Fire Alarm System report to Integrated Facilities Management via TOPAZ,12.1.10,Parallel,Tenant,Submit,Email,TOPAZ,Report,Fire Alarm System Report,Report,Fire Alarm System Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Engineered Smoke Control System (ESCS) report to Integrated Facilities Management via TOPAZ,12.1.11,Parallel,Tenant,Submit,Email,TOPAZ,Report,Engineered Smoke Control System (ESCS) Report,Report,Engineered Smoke Control System (ESCS) Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits Total Gas Flooding System (TGFS) report to Integrated Facilities Management via TOPAZ,12.1.12,Parallel,Tenant,Submit,Email,TOPAZ,Report,Total Gas Flooding System (TGFS) Report,Report,Total Gas Flooding System (TGFS) Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Tenant submits kitchen duct cleaning report to Changi Airport Group via TOPAZ,12.1.13,Parallel,Tenant,Submit,Email,TOPAZ,Report,Kitchen Duct Cleaning Report,Report,Kitchen Duct Cleaning Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Conducting regular servicing and report submission,Integrated Facilities Management approves service reports in TOPAZ,12.1.14,Sequential,Integrated Facilities Management,Approve,Email,TOPAZ,Report,Service Reports,"Approval, Record",TOPAZ Report Approval,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Staff Reporting & Training,"Tenant to complete the fire safety training video, quiz and declaration on the Tenant Fire Safety Declaration Portal",12.2.1,Sequential,Tenant,Complete,Tenant Fire Safety Declaration Portal,Tenant Fire Safety Declaration Portal,Document,"Fire Safety Training video, quiz and declaration",Record in Excel,Training Completion Record,NA,NA,NA,NA,NA,,,Removed: AES tracks submissions and sends renewal reminders before year end.,,
+Operate,Operations,Staff Reporting & Training,Airport Emergency & Safety conducts a chargeable inspection for failure to submit,12.2.4,Sequential,Airport Emergency & Safety,Inspect,Physical Site,Physical Unit,Record,Missing Declaration Form,Report,Fire Safety Inspection Report,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Commercial Sales Declaration,Tenant submits monthly sales declaration through Lease Management System. Also submit the Changi Rewards (CR) declaration and the QSM staff declaration.,12.3.1,Sequential,Tenant,Submit,Lease Management System,Lease Management System,Declaration,Sales Data,Record,Monthly Sales Declaration,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Commercial Sales Declaration,Tenant submits the Changi Rewards (CR) declaration,New,Sequential,Tenant,Submit,Changi Rewards,Changi Rewards,Record,Changi Rewards declaration,Record,Changi Rewards (CR) declaration,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Commercial Sales Declaration,Tenant submits the QSM staff declaration,New,Sequential,Tenant,Submit,Salesforce,Salesforce,Record,QSM staff declaration,Record,QSM staff declaration,NA,NA,NA,NA,NA,,,Salesforce account is for feedback and staff declaration.,,
+Operate,Operations,Sales invoice retrieval,Tenant retrieves the sales invoice from WebEpic,New,Sequential,Tenant,Retrieve,WebEpic,WebEpic,Record,Sales invoice,Record,Sales invoice from WebEpic,NA,NA,NA,NA,NA,,,,,
+Operate,Operations,Yearly Certificate of Fitness,Tenant arranges annual electrical licensing with a licensed electrical worker and attaches the Certificate of Fitness (COF) form,New,Sequential,Tenant,Submit,Licensed electrical worker,Certificate of Fitness,Form,"Certificate of Fitness form, electrical licence",Form,Yearly Certificate of Fitness,NA,NA,NA,NA,NA,,,New yearly step. The servicing COF report submitted in TOPAZ is a separate task and is still in regular servicing.,,
+Exit,Reinstatement,Reinstatement Meeting,Tenant reaches out to the Project Officer for a reinstatement meeting. The meeting will share what the unit must be returned to.,13.2.1,Sequential,Tenant,Coordinate,Outlook Meeting Scheduler,Outlook Meeting Scheduler,Document,"Provision List, Base-Build Drawings",Outlook Meeting Scheduler,Physical Meeting,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Reinstatement Meeting,Integrated Facilities Management attends reinstatement meeting with Tenant,13.2.2,Sequential,Integrated Facilities Management,Attend,Outlook Meeting Scheduler,Outlook Meeting Scheduler,Document,Reinstatement Requirements,Outlook Meeting Scheduler,Physical Meeting,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Reinstatement Meeting,Integrated Facilities Management explains reinstatement requirements to Tenant,13.2.3,Parallel,Integrated Facilities Management,Communicate,Meeting,NA,Document,"Reinstatement Requirements, Base-Build Drawings, Provision List",Comments,Integrated Facilities Management Reinstatement Requirements,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Reinstatement Meeting,"Project Officer shares the Letter of Undertaking (LOU) template, and links the incoming Tenant with the outgoing Tenant if applicable",13.2.4,Parallel,Project Officer,Coordinate,Outlook Meeting Scheduler,Email,Document,Letter Of Undertaking,Document,Signed-Off Letter Of Undertaking,NA,NA,NA,NA,Outgoing Tenant,,,LOU template added.,,
+Exit,Reinstatement,Permit Submission via OneCal 3.0,Contractor submits reinstatement Permit to Work in OneCalendar. Please submit the permit one month in advance.,13.3.1,Sequential,Contractor,Submit,OneCalendar,OneCalendar,Application,"Reinstatement Scope, Method Statement, Safe Work Procedures",Application,Reinstatement Permit To Work Application,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Permit reviewed by stakeholders,Integrated Facilities Management reviews reinstatement Permit to Work against renovation requirements,13.4.1,Sequential,Integrated Facilities Management,Review,OneCalendar,OneCalendar,Application,"Reinstatement Permit To Work Application, Renovation Requirement","Approval, Comments",Integrated Facilities Management Reinstatement Permit To Work Comments / Approval,NA,NA,NA,NA,Outgoing Tenant,,,Step detail replaced with: Permit reviewed by stakeholders. The stakeholder review tasks stay so each reviewer is still named.,,
+Exit,Reinstatement,Permit reviewed by stakeholders,Airport Emergency & Safety reviews reinstatement Permit to Work against fire safety provisions,13.4.2,Parallel,Airport Emergency & Safety,Review,OneCalendar,OneCalendar,Application,"Reinstatement Permit To Work Application, Renovation Requirement","Approval, Comments",Airport Emergency & Safety Reinstatement Permit To Work Comments / Approval,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Permit reviewed by stakeholders,Airport Emergency & Safety reviews reinstatement method statement,13.4.3,Parallel,Airport Emergency & Safety,Review,OneCalendar,OneCalendar,Document,"Method Statement against, fire protection parts, permit islation and hotworks","Approval, Comments",Reinstatement Method Statement Comments / Approval,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Permit reviewed by stakeholders,Airport Emergency & Safety reviews reinstatement safe work procedures,13.4.4,Parallel,Airport Emergency & Safety,Review,OneCalendar,OneCalendar,Document,Safe Work Procedures,"Approval, Comments",Reinstatement Safe Work Procedure Comments / Approval,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Permit reviewed by stakeholders,OneCalendar issues approved reinstatement Permit to Work to Contractor,13.4.5,Sequential,System,Issue,OneCalendar,OneCalendar,Permit,Stakeholder Approvals,Permit,Reinstatement Permit To Work,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Point of Sales Removal,Tenant informs the POS vendor and the CAG officer of the POS removal date and time,13.5.1,Sequential,Tenant,Inform,Email,Point of Sales (CAG's POS vendor),Request,Point of Sales Removal Request,Request,Point of Sales Removal Request,"Retail, F&B only",NA,NA,NA,Outgoing Tenant,,,NEC replaced with the POS vendor. Moved out of the removed pre-reinstatement step.,,
+Exit,Reinstatement,Store closure,Project Officer updates the changiairport.com listing with store closure information,13.5.2,Parallel,Project Officer,Publish,changiairport.com,changiairport.com,Record,Store Closure Information,Record,Store closure on changiairport.com,NA,NA,NA,NA,Outgoing Tenant,,Officer,,,
+Exit,Reinstatement,Store closure,Project Officer notifies stakeholders of store closure,13.5.3,Parallel,Project Officer,Coordinate,Email,Email,Record,Store Closure Information,Email,Store Closure Notice,NA,NA,NA,NA,Outgoing Tenant,,Officer,,,
+Exit,Reinstatement,Reinstatement Works,Contractor conducts reinstatement works,13.6.1,Sequential,Contractor,Execute,Physical Site,Physical Unit,Drawing,"Reinstatement Requirements, Reinstatement Permit To Work",Physical Works,Reinstated Unit,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Reinstatement Works,Project Officer monitors reinstatement progress with Contractor and issue Stop Work Order if any non-compliance is found,13.6.2,Parallel,Project Officer,Verify,Physical Site,Physical Unit,"Documents, Permits","Permit To Work, Work Schedule, Method Statement, Hot Work Permits",Stop Work Order ,Issue Stop Work Order if any non-compliance is found.,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Pre-Takeover Inspection,Project Officer schedules pre-takeover inspection with stakeholders,13.7.1,Sequential,Project Officer,Coordinate,Outlook Meeting Scheduler,Outlook Meeting Scheduler,Record,Reinstated Unit,Physical Meeting,Pre-Takeover Inspection,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Pre-Takeover Inspection,Integrated Facilities Management inspects reinstated premises with Tenant,13.7.2,Sequential,Integrated Facilities Management,Verify,Physical Site,Physical Unit,Record,Reinstated Unit,Comments,Integrated Facilities Management Takeover Inspection Comments,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Pre-Takeover Inspection,Tenant rectifies reinstatement defects for Integrated Facilities Management if any found,13.7.3,Sequential,Tenant,Rectify,Physical Site,Physical Unit,Record,Integrated Facilities Management Takeover Inspection Comments,Physical Works,Rectified Reinstatement Works,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Takeover Meeting,Integrated Facilities Management verifies Tenant has rectified well,13.8.1,Sequential,Integrated Facilities Management,Verify,Physical Site,Physical Unit,Record,"Reinstated Premises, Integrated Facilities Management Takeover Inspection Comments","Approval, Comments",Integrated Facilities Management Takeover Acceptance / Rectification Comments,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Takeover Meeting,Tenant hands premises back to Integrated Facilities Management,13.8.2,Sequential,Tenant,Confirm,Physical Site,Physical Unit,Record,Reinstated Premises,Keys,Keys Returned,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Takeover Meeting,Integrated Facilities Management signs takeover form with Tenant,13.8.3,Sequential,Integrated Facilities Management,Approve,Physical Site,Takeover Records,Form,"Takeover Form, Reinstated Premises",Signed Form,Signed Takeover Form,NA,NA,NA,NA,Outgoing Tenant,,,,,
+Exit,Reinstatement,Takeover Meeting,Project Officer received a copy of signed takeover form from Integrated Facilities Management,13.8.4,Sequential,Project Officer,Record,Email,Email,Form,Signed Takeover Form,Signed Form,Signed Takeover Form,NA,NA,NA,NA,Outgoing Tenant,,,"Left unchanged. The struck line about the tenant's copy triggering the security deposit release was not in this task. 'No key' was written and then crossed out, so no key change.",,
+Exit,Reinstatement,Post-Takeover Meeting,Project Officer sends store closure email to stakeholders,13.9.1,Sequential,Project Officer,Communicate,Email,Email,Record,Closure Announcement,Email,"Store Closure Email to Airport Operations, COMMERCIAL, Changi Airport Group ADVISER & CHANGI TMC, CMC etc. Recipients",NA,NA,NA,NA,NA,,Officer,,,
+Exit,Reinstatement,Security Deposit Release / Utility Bill Settlement,"Project Officer initiates Security Deposit release with Finance, systems is automatically deactivated once the Lease End Date input in them is reached",13.10.1,Sequential,Project Officer,Coordinate,Email,Email,Request,Signed Takeover Form,Request,Security Deposit Release Request,NA,NA,NA,NA,NA,,Officer,,,
+Exit,Reinstatement,Security Deposit Release / Utility Bill Settlement,Tenant settles outstanding utility charges notified by Finance,13.10.2,Sequential,Tenant,Settle,Email,Email,Record,Utility Bill,Record,Utility Settlement Record,NA,NA,NA,NA,NA,,Officer,,,
+Exit,Reinstatement,Security Deposit Release / Utility Bill Settlement,Finance releases security deposit to Tenant,13.10.3,Parallel,Finance,Settle,Email,Email,Record,Security Deposit Release Request,Record,Security Deposit Settlement Record,NA,NA,NA,NA,NA,,Officer,Project Officer crossed this out. Kept as officer view. The alternative was to remove it.,,

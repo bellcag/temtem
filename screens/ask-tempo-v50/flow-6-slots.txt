@@ -1,0 +1,14 @@
+a-desktop-show-and-hide/desktop/officer/01=6253:7094
+a-desktop-show-and-hide/desktop/officer/02=6253:7101
+a-desktop-show-and-hide/desktop/officer/03=6253:7113
+b-from-sources-chip/desktop/officer/01=6253:7127
+b-from-sources-chip/desktop/officer/02=6253:7134
+b-from-sources-chip/desktop/officer/01=6253:7141
+b-from-sources-chip/mobile/officer/01=6253:7151
+b-from-sources-chip/mobile/officer/02=6253:7154
+b-from-sources-chip/mobile/officer/03=6253:7157
+c-phone-from-menu/mobile/officer/02=6253:7176
+c-phone-from-menu/mobile/officer/03=6253:7169
+c-phone-from-menu/mobile/officer/03=6253:7183
+d-tenants-no-panel/desktop/tenant/01=6253:7194
+d-tenants-no-panel/mobile/tenant/01=6253:7204

@@ -1,0 +1,28 @@
+Sheet,Question,Option the user can tick,Extra permit,Cards that appear,Terminal,Ask the owner
+Always then extras,Always (every confirmed quiz),Tenancy Project work,Tenancy Project work (always-on — not tied to a slug),Tenancy Project work,All,
+Always then extras,Also if these works apply,Extra sub-permits only,Only when a tick maps to an extra permit name,Matching pack / journey cards,All,
+Question map,How big is this job?,A full strip-out and rebuild,—,First design concept,All,Should this add a permit or stay concept-only?
+Question map,How big is this job?,Used for something different than approved,—,Change of Use (hidden from contractor),All,URA check is not a OneCalendar permit — confirm.
+Question map,How big is this job?,Extra works beyond what was already approved,Extra renovation permit,Extra renovation permit (in the PTW pack),All,
+Question map,How big is this job?,Keeping leftover items from the previous tenant,—,Qualified Person letter,All,Letter is emailed not a sub-permit — confirm.
+Question map,Fire sparks alarms or sprinklers?,Welding cutting grinding or an open flame,Hot Work permit,Hot Work permit,All,
+Question map,Fire sparks alarms or sprinklers?,Work that could set off alarms or sprinklers,Fire alarm isolation permit,Fire alarm isolation permit · Joint site inspection,All,
+Question map,Fire sparks alarms or sprinklers?,Adding or changing fire alarms sprinklers or other fire systems,—,FSSD notice of approval (Renovation) · Opening FSSD notice,All,FSSD is a later submission — confirm not a kickoff sub-permit.
+Question map,Fire sparks alarms or sprinklers?,New fit-out changing fire systems or occupying in stages,—,Fire permit route · Fire safety certificate,All,AES route vs OneCalendar pack — confirm.
+Question map,Ceilings roof or structure?,Open / work above ceiling panels,Ceiling permit,Ceiling permit · Joint site inspection,All,
+Question map,Ceilings roof or structure?,Work on the roof,—,Joint site inspection only,All,JSI only. No roof permit in the quiz list — confirm.
+Question map,Ceilings roof or structure?,Structural walls or hack / core,—,BIM model,All,BIM is a submission not a permit type — confirm.
+Question map,Wiring air-con pipes wet rooms?,Electrical air-con plumbing sprinklers or PA,MEP changes permit,MEP changes permit · BIM model,All,
+Question map,Wiring air-con pipes wet rooms?,Wet area that could affect waterproofing,—,Waterproofing and ponding,All,IFM test later in Build — confirm not a kickoff permit.
+Question map,Cables access or outside approvals?,Data or telephone cabling,T3: T3 telephone cabling + Indoor outdoor cabling. Other terminals: Indoor outdoor cabling only,T3 telephone cabling · Indoor outdoor cabling · Exit: T3 structured cabling,All (T3 extra type),
+Question map,Cables access or outside approvals?,Phone or internet company cabling,Telco cabling permit,Telco cabling permit,All,
+Question map,Cables access or outside approvals?,T4 catwalk,T4 catwalk access,T4 catwalk access,T4 only,
+Question map,Cables access or outside approvals?,Skytrain,Skytrain permit,Skytrain permit,T1 T2 T3,
+Question map,Cables access or outside approvals?,Approval from a government agency,Authority approvals permit,Authority approvals permit,All,
+Exclusive answers,None of these,Turns every slug on that question off,No extra permit from this question,Hide cards that only use those slugs,All,
+Exclusive answers,Not sure yet,Every slug on that question stays unknown,No extra permit until a tick,Cards stay. May apply on pack rows,All,
+Exclusive answers,Unanswered,Same as Not sure for show / hide,Quiz list only appears after Save answers,Cards stay,All,
+Joint site inspection,Work that could set off alarms or sprinklers,On or unknown,Fire alarm isolation permit,Joint site inspection,All,
+Joint site inspection,Open / work above ceiling panels,On or unknown,Ceiling permit,Joint site inspection,All,
+Joint site inspection,Work on the roof,On or unknown,No extra permit,Joint site inspection,All,
+Notes,PTW pack is a second list,Renovation permit application still lists catalogue types (Renovation permit Ceiling Hot Work Extra renovation Airside work and others),Not this quiz table,Airside work permit has no quiz slug — it stays on for airside units,Airside,

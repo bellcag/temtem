@@ -62,6 +62,8 @@ This pass is inventory + mapping only. The page is the one the user names: a rou
 
 For every visible control, row, chip, icon, text style, and surface on the named page:
 
+A control that opens a card, a sheet, or a next page is not done at rest. Open it on desktop and on the phone, and record what appears. A count on the label (`+1`) is its own state. The source chip is the case: one document opens a hover card with View on desktop and the document on the phone. `+N` opens a card with carets to move between the documents and View on every page, and on the phone the Sources sheet for those documents. The one-document card is not the `+N` row.
+
 1. Search TeMPo `_Atoms/` then `_Components/` on node `5:4`.
 2. If none, search the connected libraries above.
 3. On each candidate set, read the property definitions before you decide. Use `get_context_for_code_connect` (or `componentPropertyDefinitions`). A screenshot of the default variant is not the component.

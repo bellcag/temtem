@@ -261,10 +261,12 @@ const FLOWS = {
         await page.getByRole("button", { name: /Thought for/ }).click();
         await page.getByText("Reading the question").waitFor();
         await shot(page, "thought-open");
-        const follow = page.getByText("You might also ask:").locator("xpath=following::button[1]");
-        await follow.scrollIntoViewIfNeeded();
-        await follow.click();
-        await shot(page, "follow-up-filled");
+        if (CUT !== "v50") {
+          const follow = page.getByText("You might also ask:").locator("xpath=following::button[1]");
+          await follow.scrollIntoViewIfNeeded();
+          await follow.click();
+          await shot(page, "follow-up-filled");
+        }
         if (device === "mobile") {
           await page.getByRole("button", { name: /^Source:/ }).locator("visible=true").first().click();
           await page.getByRole("dialog").waitFor();
@@ -287,13 +289,13 @@ const FLOWS = {
         await useful.click();
         await next.page.getByRole("dialog", { name: /What was useful/ }).waitFor();
         await rest(next.page, "thumbs-up-note");
-        await next.page.getByRole("button", { name: "Skip", exact: true }).click();
+        await next.page.getByRole("button", { name: "Cancel", exact: true }).click();
         await next.page.getByRole("dialog").waitFor({ state: "hidden" });
         await rest(next.page, "thumbs-after-skip");
         await next.page.getByRole("button", { name: "Not useful", exact: true }).locator("visible=true").last().click();
         await next.page.getByRole("dialog", { name: /What was not useful/ }).waitFor();
         await rest(next.page, "thumbs-down-note");
-        await next.page.getByRole("button", { name: "Skip", exact: true }).click();
+        await next.page.getByRole("button", { name: "Cancel", exact: true }).click();
         await next.page.getByRole("dialog").waitFor({ state: "hidden" });
         await rest(next.page, "thumbs-down-kept");
         await next.context.close();
@@ -336,7 +338,7 @@ const FLOWS = {
         await context.close();
       }
 
-      if (want("b-tap-a-suggested-prompt")) {
+      if (CUT !== "v50" && want("b-tap-a-suggested-prompt")) {
         const shot = shooter(`${flow}/b-tap-a-suggested-prompt`, device, role);
         const { context, page } = await session(browser, device, role);
         await shot(page, "suggested-prompts");

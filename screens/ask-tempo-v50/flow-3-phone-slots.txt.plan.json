@@ -1,0 +1,222 @@
+[
+ {
+  "slot": "b-settled-faq/mobile/tenant/01",
+  "nodeId": "6253:5865",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/b-settled-faq/mobile/tenant/01-faq-answer.png"
+ },
+ {
+  "slot": "b-settled-faq/mobile/officer/01",
+  "nodeId": "6253:5871",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/b-settled-faq/mobile/officer/01-faq-answer.png"
+ },
+ {
+  "slot": "c-clarification-skip/mobile/tenant/01",
+  "nodeId": "6253:5993",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip/mobile/tenant/01-skipped-to-tenancy-type.png"
+ },
+ {
+  "slot": "c-clarification-skip/mobile/tenant/02",
+  "nodeId": "6253:5996",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip/mobile/tenant/02-general-answer-both-skipped.png"
+ },
+ {
+  "slot": "c-clarification-skip/mobile/officer/01",
+  "nodeId": "6253:6002",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip/mobile/officer/01-skipped-to-tenancy-type.png"
+ },
+ {
+  "slot": "c-clarification-skip/mobile/officer/02",
+  "nodeId": "6253:6005",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip/mobile/officer/02-general-answer-both-skipped.png"
+ },
+ {
+  "slot": "c-clarification-skip-one/mobile/tenant/01",
+  "nodeId": "6253:6034",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip-one/mobile/tenant/01-answer-for-terminal-only.png"
+ },
+ {
+  "slot": "c-clarification-skip-one/mobile/officer/01",
+  "nodeId": "6253:6040",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip-one/mobile/officer/01-answer-for-terminal-only.png"
+ },
+ {
+  "slot": "c-clarification-something-else/mobile/tenant/01",
+  "nodeId": "6253:6089",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/mobile/tenant/01-box-ready-for-own-answer.png"
+ },
+ {
+  "slot": "c-clarification-something-else/mobile/tenant/02",
+  "nodeId": "6253:6092",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/mobile/tenant/02-own-answer-typed.png"
+ },
+ {
+  "slot": "c-clarification-something-else/mobile/tenant/03",
+  "nodeId": "6253:6095",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/mobile/tenant/03-next-step.png"
+ },
+ {
+  "slot": "c-clarification-something-else/mobile/officer/01",
+  "nodeId": "6253:6101",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/mobile/officer/01-box-ready-for-own-answer.png"
+ },
+ {
+  "slot": "c-clarification-something-else/mobile/officer/02",
+  "nodeId": "6253:6104",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/mobile/officer/02-own-answer-typed.png"
+ },
+ {
+  "slot": "c-clarification-something-else/mobile/officer/03",
+  "nodeId": "6253:6107",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/mobile/officer/03-next-step.png"
+ },
+ {
+  "slot": "d-conflict/mobile/tenant/01",
+  "nodeId": "6253:6140",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/d-conflict/mobile/tenant/01-conflict-answer.png"
+ },
+ {
+  "slot": "d-conflict/mobile/officer/01",
+  "nodeId": "6253:6146",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/d-conflict/mobile/officer/01-conflict-answer.png"
+ },
+ {
+  "slot": "e-off-topic/mobile/tenant/01",
+  "nodeId": "6253:6175",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/e-off-topic/mobile/tenant/01-off-topic-answer.png"
+ },
+ {
+  "slot": "e-off-topic/mobile/officer/01",
+  "nodeId": "6253:6181",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/e-off-topic/mobile/officer/01-off-topic-answer.png"
+ },
+ {
+  "slot": "f-not-found/mobile/tenant/01",
+  "nodeId": "6253:6214",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/f-not-found/mobile/tenant/01-not-found-answer.png"
+ },
+ {
+  "slot": "f-not-found/mobile/officer/01",
+  "nodeId": "6253:6220",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/f-not-found/mobile/officer/01-not-found-answer.png"
+ },
+ {
+  "slot": "g-officer-sources/mobile/officer/01",
+  "nodeId": "6253:6264",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/mobile/officer/01-answer-with-report-action.png"
+ },
+ {
+  "slot": "g-officer-sources/mobile/officer/02",
+  "nodeId": "6253:6271",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/mobile/officer/02-report-form.png"
+ },
+ {
+  "slot": "g-officer-sources/mobile/officer/03",
+  "nodeId": "6253:6278",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/mobile/officer/03-report-form-filled.png"
+ },
+ {
+  "slot": "g-officer-sources/mobile/officer/04",
+  "nodeId": "6253:6281",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/mobile/officer/04-sources-tab.png"
+ },
+ {
+  "slot": "g-officer-sources/mobile/officer/05",
+  "nodeId": "6253:6284",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/mobile/officer/05-search-accuracy-tab.png"
+ },
+ {
+  "slot": "g-officer-sources/mobile/officer/06",
+  "nodeId": "6253:6287",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/mobile/officer/06-report-form-from-flag.png"
+ },
+ {
+  "slot": "i-many-sources/mobile/tenant/01",
+  "nodeId": "6253:6467",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/i-many-sources/mobile/tenant/01-answer-with-several-sources.png"
+ },
+ {
+  "slot": "i-many-sources/mobile/officer/01",
+  "nodeId": "6253:6473",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/i-many-sources/mobile/officer/01-answer-with-several-sources.png"
+ },
+ {
+  "slot": "i-several-conflicts/mobile/officer/01",
+  "nodeId": "6253:6496",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/i-several-conflicts/mobile/officer/01-several-conflicts.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/01",
+  "nodeId": "6253:6388",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/01-fact.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/02",
+  "nodeId": "6253:6391",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/02-checklist.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/03",
+  "nodeId": "6253:6394",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/03-checklist-end.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/04",
+  "nodeId": "6253:6397",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/04-checklist-long.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/05",
+  "nodeId": "6253:6403",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/05-checklist-long-end.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/06",
+  "nodeId": "6253:6406",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/06-steps.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/07",
+  "nodeId": "6253:6409",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/07-steps-end.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/08",
+  "nodeId": "6253:6412",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/08-steps-paths.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/09",
+  "nodeId": "6253:6415",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/09-steps-paths-end.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/10",
+  "nodeId": "6253:6418",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/10-conditional.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/11",
+  "nodeId": "6253:6421",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/11-figures.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/12",
+  "nodeId": "6253:6424",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/12-figures-table.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/13",
+  "nodeId": "6253:6427",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/13-figures-table-end.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/14",
+  "nodeId": "6253:6430",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/14-combined.png"
+ },
+ {
+  "slot": "h-answer-layouts/mobile/tenant/15",
+  "nodeId": "6253:6433",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/h-answer-layouts/mobile/tenant/15-combined-end.png"
+ }
+]

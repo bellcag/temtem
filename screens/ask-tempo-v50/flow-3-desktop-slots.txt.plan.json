@@ -1,0 +1,147 @@
+[
+ {
+  "slot": "b-settled-faq/desktop/tenant/01",
+  "nodeId": "6253:5847",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/b-settled-faq/desktop/tenant/01-faq-answer.png"
+ },
+ {
+  "slot": "b-settled-faq/desktop/officer/01",
+  "nodeId": "6253:5857",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/b-settled-faq/desktop/officer/01-faq-answer.png"
+ },
+ {
+  "slot": "c-clarification-skip/desktop/tenant/01",
+  "nodeId": "6253:5965",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip/desktop/tenant/01-skipped-to-tenancy-type.png"
+ },
+ {
+  "slot": "c-clarification-skip/desktop/tenant/02",
+  "nodeId": "6253:5972",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip/desktop/tenant/02-general-answer-both-skipped.png"
+ },
+ {
+  "slot": "c-clarification-skip/desktop/officer/01",
+  "nodeId": "6253:5982",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip/desktop/officer/01-skipped-to-tenancy-type.png"
+ },
+ {
+  "slot": "c-clarification-skip/desktop/officer/02",
+  "nodeId": "6253:5985",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip/desktop/officer/02-general-answer-both-skipped.png"
+ },
+ {
+  "slot": "c-clarification-skip-one/desktop/tenant/01",
+  "nodeId": "6253:6016",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip-one/desktop/tenant/01-answer-for-terminal-only.png"
+ },
+ {
+  "slot": "c-clarification-skip-one/desktop/officer/01",
+  "nodeId": "6253:6026",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-skip-one/desktop/officer/01-answer-for-terminal-only.png"
+ },
+ {
+  "slot": "c-clarification-something-else/desktop/tenant/01",
+  "nodeId": "6253:6051",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/desktop/tenant/01-box-ready-for-own-answer.png"
+ },
+ {
+  "slot": "c-clarification-something-else/desktop/tenant/02",
+  "nodeId": "6253:6058",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/desktop/tenant/02-own-answer-typed.png"
+ },
+ {
+  "slot": "c-clarification-something-else/desktop/tenant/03",
+  "nodeId": "6253:6065",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/desktop/tenant/03-next-step.png"
+ },
+ {
+  "slot": "c-clarification-something-else/desktop/officer/01",
+  "nodeId": "6253:6075",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/desktop/officer/01-box-ready-for-own-answer.png"
+ },
+ {
+  "slot": "c-clarification-something-else/desktop/officer/02",
+  "nodeId": "6253:6078",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/desktop/officer/02-own-answer-typed.png"
+ },
+ {
+  "slot": "c-clarification-something-else/desktop/officer/03",
+  "nodeId": "6253:6081",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/c-clarification-something-else/desktop/officer/03-next-step.png"
+ },
+ {
+  "slot": "d-conflict/desktop/tenant/01",
+  "nodeId": "6253:6118",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/d-conflict/desktop/tenant/01-conflict-answer.png"
+ },
+ {
+  "slot": "d-conflict/desktop/officer/01",
+  "nodeId": "6253:6128",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/d-conflict/desktop/officer/01-conflict-answer.png"
+ },
+ {
+  "slot": "e-off-topic/desktop/tenant/01",
+  "nodeId": "6253:6157",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/e-off-topic/desktop/tenant/01-off-topic-answer.png"
+ },
+ {
+  "slot": "e-off-topic/desktop/officer/01",
+  "nodeId": "6253:6167",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/e-off-topic/desktop/officer/01-off-topic-answer.png"
+ },
+ {
+  "slot": "f-not-found/desktop/tenant/01",
+  "nodeId": "6253:6192",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/f-not-found/desktop/tenant/01-not-found-answer.png"
+ },
+ {
+  "slot": "f-not-found/desktop/officer/01",
+  "nodeId": "6253:6202",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/f-not-found/desktop/officer/01-not-found-answer.png"
+ },
+ {
+  "slot": "g-officer-sources/desktop/officer/01",
+  "nodeId": "6253:6231",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/desktop/officer/01-answer-with-report-action.png"
+ },
+ {
+  "slot": "g-officer-sources/desktop/officer/02",
+  "nodeId": "6253:6238",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/desktop/officer/02-report-form.png"
+ },
+ {
+  "slot": "g-officer-sources/desktop/officer/03",
+  "nodeId": "6253:6243",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/desktop/officer/03-report-form-filled.png"
+ },
+ {
+  "slot": "g-officer-sources/desktop/officer/04",
+  "nodeId": "6253:6246",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/desktop/officer/04-sources-tab.png"
+ },
+ {
+  "slot": "g-officer-sources/desktop/officer/05",
+  "nodeId": "6253:6249",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/desktop/officer/05-search-accuracy-tab.png"
+ },
+ {
+  "slot": "g-officer-sources/desktop/officer/06",
+  "nodeId": "6253:6256",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/g-officer-sources/desktop/officer/06-report-form-from-flag.png"
+ },
+ {
+  "slot": "i-many-sources/desktop/tenant/01",
+  "nodeId": "6253:6445",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/i-many-sources/desktop/tenant/01-answer-with-several-sources.png"
+ },
+ {
+  "slot": "i-many-sources/desktop/officer/01",
+  "nodeId": "6253:6455",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/i-many-sources/desktop/officer/01-answer-with-several-sources.png"
+ },
+ {
+  "slot": "i-several-conflicts/desktop/officer/01",
+  "nodeId": "6253:6484",
+  "file": "/Users/bell/tempo-v3-tryingfordesignmode/screens/ask-tempo-v50/flow-3-get-an-answer/i-several-conflicts/desktop/officer/01-several-conflicts.png"
+ }
+]
