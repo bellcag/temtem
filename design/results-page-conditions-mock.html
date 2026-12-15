@@ -1,496 +1,400 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>TeMPo results — conditions, second pass</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results page — following Remote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --black: #121212;
-    --grey-25: #fcfcfc;
-    --grey-50: #f7f7f7;
-    --grey-100: #e5e5e5;
-    --grey-400: #999999;
-    --grey-500: #7a7a7a;
-    --grey-700: #454545;
-    --purple-100: #f9f5fc;
-    --purple-200: #ece0f5;
-    --purple-600: #7a35b0;
-    --purple-700: #671a9d;
-    --white: #fff;
-    --radius: 8px;
+    --ink: #121212;
+    --muted: #6b7280;
+    --soft: #8b93a1;
+    --line: #eceef3;
+    --purple: #671a9d;
+    --edge: #7a35b0;
+    --bg: #f4f6fb;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: Lato, sans-serif;
-    font-size: 14px;
-    line-height: 18px;
-    color: var(--black);
-    background: var(--grey-50);
+    background: #e7ebf3;
+    color: var(--ink);
+    font-family: Lato, Helvetica, Arial, sans-serif;
   }
-  .chrome {
-    max-width: 800px;
+  .note {
+    max-width: 560px;
     margin: 0 auto;
-    padding: 32px 16px 80px;
+    padding: 28px 20px 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted);
   }
-  .chrome h1 {
-    margin: 0 0 8px;
-    font-size: 20px;
-    line-height: 26px;
-  }
-  .chrome > p.note {
-    margin: 0 0 28px;
-    color: var(--grey-700);
-    max-width: 62ch;
-  }
-  .chrome > p.note a { color: var(--purple-600); font-weight: 700; }
-  .case { margin: 0 0 40px; }
-  .case-label {
-    margin: 0 0 8px;
+  .frame-label {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 28px 20px 8px;
     font-size: 12px;
-    line-height: 16px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: .06em;
     text-transform: uppercase;
-    color: var(--grey-500);
+    color: var(--soft);
   }
-  .card {
-    background: var(--white);
-    border: 1px solid var(--grey-100);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    padding: 20px 32px;
-  }
+  .frame { background: var(--bg); padding: 28px 20px 56px; }
+  .page { max-width: 560px; margin: 0 auto; }
   .pill {
     display: inline-flex;
     align-items: center;
-    height: 30px;
-    padding: 0 12px;
+    height: 26px;
+    padding: 0 10px;
     border-radius: 999px;
-    font-size: 14px;
-    line-height: 18px;
+    background: #ece0f5;
+    color: var(--purple);
+    font-size: 12px;
     font-weight: 700;
-    white-space: nowrap;
   }
-  .pill.permit { background: var(--purple-200); color: var(--purple-700); }
-  .pill.none { background: var(--grey-100); color: var(--grey-700); }
-  .head h2 {
-    margin: 0;
-    flex: 1;
-    min-width: 12rem;
-    font-size: 20px;
-    line-height: 26px;
+  .pill.grey { background: #e6e8ee; color: #454545; }
+  h1 {
+    margin: 14px 0 0;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 700;
   }
-  .body { display: flex; flex-direction: column; gap: 24px; padding: 0 32px 24px; }
-  .block {
-    border: 1px solid var(--grey-100);
-    border-radius: 12px;
-    overflow: hidden;
+  .lede {
+    margin: 12px 0 0;
+    max-width: 46ch;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--muted);
   }
-  .pack-head, .subhead {
+  .stack { margin-top: 28px; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: #fff;
+    border: 1px solid #e6e8ee;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(18, 18, 18, .04);
+  }
+  .card.open { border-color: var(--edge); box-shadow: 0 0 0 1px var(--edge); }
+  .head {
+    width: 100%;
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: center;
+    gap: 14px;
     padding: 16px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 16px;
   }
-  .ico {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+  .bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
     flex: none;
-    background: var(--purple-100);
-    color: var(--purple-600);
   }
-  .ico.white { background: var(--white); }
-  .pack-head h3, .subhead h3 {
-    margin: 4px 0 0;
-    font-size: 16px;
-    line-height: 20px;
+  .bubble.violet { background: #f3e8ff; color: #7a35b0; }
+  .bubble.green { background: #e5f6ee; color: #1f7a4d; }
+  .bubble.blue { background: #e7f0ff; color: #2457c5; }
+  .bubble.amber { background: #fff1e0; color: #b86e00; }
+  .copy { flex: 1; min-width: 0; }
+  .copy .title { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .copy .sub { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+  .go {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #e4e6ec;
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: #6b7280;
   }
-  .pack-head h3 .count, .subhead h3 .count, .phase .count, .group .count {
-    margin-left: 6px;
-    font-weight: 400;
-    color: var(--grey-700);
-  }
-  .lead { margin: 4px 0 0; color: var(--grey-700); }
-  .pack-head .actions { margin-left: auto; display: flex; gap: 16px; flex: none; }
-  .text-btn, .link {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
+  .go svg { display: block; transition: transform .15s ease; }
+  .card.open .go svg { transform: rotate(90deg); }
+  .body { display: none; padding: 2px 16px 18px; }
+  .card.open .body { display: block; }
+  .kicker {
+    margin: 8px 0 0;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--purple-600);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .item { padding: 12px 0 0; }
+  .item strong { display: block; font-size: 15px; line-height: 1.35; }
+  .item span, .quiet-line { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .action {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .action p { margin: 0 0 12px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+  .action p strong { color: var(--ink); font-weight: 700; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--purple);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
   }
-  .text-btn:hover, .link:hover { color: var(--purple-700); text-decoration: underline; }
-  .text-btn:focus-visible, .link:focus-visible, .rule-btn:focus-visible, .bar button:focus-visible {
-    outline: 2px solid var(--purple-600);
-    outline-offset: 2px;
-  }
-  .inset {
-    margin: 0 16px 16px;
-    border: 1px solid var(--grey-100);
-    border-radius: var(--radius);
-    background: var(--grey-25);
-    overflow: hidden;
-  }
-  ol.rows { list-style: none; margin: 0; padding: 0; }
-  ol.rows > li, .rule {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 10px 16px;
-    border-top: 1px solid var(--grey-100);
-  }
-  ol.rows > li:first-child { border-top: 0; }
-  .num {
-    width: 20px;
-    flex: none;
-    text-align: right;
-    color: var(--grey-500);
-    font-variant-numeric: tabular-nums;
-  }
-  .name { font-weight: 700; }
-  .sub { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--grey-700); font-weight: 400; }
-  .guide {
-    padding: 12px 16px;
-    border-top: 1px solid var(--grey-100);
-  }
-  .phase {
-    display: flex;
-    align-items: baseline;
-    padding: 8px 16px;
-    background: var(--grey-50);
-    border-top: 1px solid var(--grey-100);
-    border-bottom: 1px solid var(--grey-100);
-    font-size: 12px;
-    line-height: 16px;
+  .text-link {
+    display: inline-flex;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--purple);
+    font: inherit;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--grey-700);
+    cursor: pointer;
   }
-  .group {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 16px 0;
-    font-weight: 700;
+  .links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .share-note {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #454545;
   }
-  .rules { list-style: none; margin: 0; padding: 0; }
-  .rule { display: block; padding: 0; }
-  .rule-btn {
+  .phase { border-top: 1px solid var(--line); }
+  .phase:first-of-type { margin-top: 8px; }
+  .phase-btn, .rule-btn {
     width: 100%;
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    padding: 10px 16px;
-    background: none;
+    padding: 14px 0;
     border: 0;
+    background: none;
+    color: inherit;
     font: inherit;
     text-align: left;
-    color: inherit;
     cursor: pointer;
   }
-  .rule-btn:hover .rule-text { text-decoration: underline; }
-  .rule-text { flex: 1; min-width: 0; }
-  .side {
-    flex: none;
-    max-width: 42%;
-    text-align: right;
-    color: var(--grey-700);
-    font-size: 12px;
-    line-height: 16px;
-  }
-  .chev {
-    flex: none;
+  .phase-btn { align-items: center; font-size: 15px; font-weight: 700; }
+  .phase-btn .count { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .mini {
     width: 16px;
-    height: 18px;
-    color: var(--purple-600);
-    transition: transform 0.15s ease;
+    height: 16px;
+    flex: none;
+    color: var(--soft);
+    margin-top: 2px;
   }
-  .rule.open .chev { transform: rotate(180deg); }
-  .panel {
-    display: none;
-    margin: 0 16px 12px 16px;
-    padding: 12px;
-    background: var(--grey-50);
-    border-radius: var(--radius);
+  .phase-btn .mini { margin-top: 0; margin-left: 8px; }
+  .phase.open .phase-btn .mini, .rule.open .mini { transform: rotate(90deg); }
+  .phase-body { display: none; padding-bottom: 6px; }
+  .phase.open .phase-body { display: block; }
+  .quiet {
+    margin: 6px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
   }
+  .rule + .rule { border-top: 1px solid #f3f4f7; }
+  .rule-main { flex: 1; min-width: 0; }
+  .rt { display: block; font-size: 15px; line-height: 1.4; font-weight: 700; }
+  .rs { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--muted); font-weight: 400; }
+  .panel { display: none; padding: 0 28px 14px 0; }
   .rule.open .panel { display: block; }
-  .why { margin: 0 0 8px; }
-  .meta { margin: 0; color: var(--grey-500); font-size: 12px; line-height: 16px; }
+  .why, .src { margin: 0 0 6px; font-size: 14px; line-height: 1.45; color: #454545; }
+  .meta { margin: 0; font-size: 13px; color: var(--muted); }
   .src-label {
-    margin: 10px 0 2px;
+    margin: 12px 0 4px;
     font-size: 12px;
-    line-height: 16px;
     font-weight: 700;
-    color: var(--grey-700);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--soft);
   }
-  .src { margin: 0; color: var(--grey-700); }
-  .src + .src { margin-top: 4px; }
-  .flag { margin-top: 10px; }
-  .flag.done { color: var(--grey-500); font-weight: 700; cursor: default; text-decoration: none; }
-  .foot {
-    margin: 0;
-    padding: 12px 16px 16px;
-    color: var(--grey-500);
-    font-size: 12px;
-    line-height: 16px;
-  }
-  .popover {
-    display: none;
-    margin: 0 16px 12px auto;
-    max-width: 280px;
-    padding: 10px 12px;
-    border: 1px solid var(--grey-100);
-    border-radius: var(--radius);
-    background: var(--white);
-    color: var(--grey-700);
-    font-size: 12px;
-    line-height: 16px;
-  }
-  .popover.show { display: block; }
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 16px 32px;
-    background: var(--white);
-    border-top: 1px solid var(--grey-100);
-  }
-  .bar p { margin: 0; color: var(--grey-700); min-width: 0; }
-  .bar button {
-    height: 44px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--purple-600);
-    color: var(--white);
-    font: inherit;
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .bar button:hover { background: var(--purple-700); }
-  @media (max-width: 640px) {
-    .head, .body { padding-left: 16px; padding-right: 16px; }
-    .bar { flex-direction: column; align-items: stretch; padding: 16px; }
-    .bar button { width: 100%; }
-    .side { max-width: 100%; text-align: left; }
-    .rule-btn { flex-wrap: wrap; }
-    .pack-head .actions { width: 100%; margin-left: 44px; }
-  }
-  @media print {
-    body.printing-sheet .chrome > h1,
-    body.printing-sheet .chrome > p.note,
-    body.printing-sheet .case-label,
-    body.printing-sheet .bar,
-    body.printing-sheet .head,
-    body.printing-sheet .actions,
-    body.printing-sheet .popover,
-    body.printing-sheet .panel,
-    body.printing-sheet .case:not(#hot-work),
-    body.printing-sheet #hot-work .body > section:not(#conditions) { display: none !important; }
-    body.printing-sheet .chrome { max-width: none; padding: 0; }
-    body.printing-sheet .card,
-    body.printing-sheet .block { border: 0; }
-  }
+  .flag { margin-top: 4px; }
+  .flag.on { color: #1f7a4d; cursor: default; }
+  .foot { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  body.printing-sheet .note,
+  body.printing-sheet .frame-label,
+  body.printing-sheet .frame:not(#permit),
+  body.printing-sheet .pill,
+  body.printing-sheet .lede,
+  body.printing-sheet .card:not(#conditions),
+  body.printing-sheet .links,
+  body.printing-sheet .share-note,
+  body.printing-sheet .panel,
+  body.printing-sheet .go,
+  body.printing-sheet .mini,
+  body.printing-sheet .foot { display: none !important; }
+  body.printing-sheet { background: #fff; }
+  body.printing-sheet .frame { background: #fff; padding: 0; }
+  body.printing-sheet .card { border: 0; box-shadow: none; }
+  body.printing-sheet .phase-body { display: block !important; }
+  body.printing-sheet h1 { font-size: 22px; }
 </style>
 </head>
 <body>
-<div class="chrome">
-  <h1>Results page — conditions, second pass</h1>
-  <p class="note">Standalone mock for <a href="results-page-v2.md">design/results-page-v2.md</a>. The flashback-arrestor row starts open so the expand panel is visible. In the product, every condition row starts closed. App code is unchanged.</p>
+<p class="note">Follows Remote’s self-enrollment screen: a narrow column, a large headline, then white cards with an icon, a title, one grey line, and a circle chevron. An open card follows Navan’s checklist, with the button inside that card. App code is unchanged.</p>
 
-  <section class="case" id="hot-work" aria-labelledby="hot-label">
-    <p class="case-label" id="hot-label">Permit required · hot work</p>
-    <article class="card">
-      <header class="head">
-        <span class="pill permit">Permit Required</span>
-        <h2>This Project Needs 2 Permits and 2 Checks</h2>
-      </header>
-      <div class="body">
-        <section class="block" aria-labelledby="permits-title">
-          <div class="pack-head">
-            <span class="ico" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 1.5h7l3 3V14.5H3v-13z" stroke="currentColor" stroke-width="1.4"/><path d="M10 1.5V5h3M5 8h6M5 10.5h6" stroke="currentColor" stroke-width="1.4"/></svg>
-            </span>
-            <div>
-              <h3 id="permits-title">Permits and Documents</h3>
-              <p class="lead">Submit these in OneCalendar when you apply. Screening only checks the files.</p>
-            </div>
+<p class="frame-label">Hot work</p>
+<section class="frame" id="permit">
+  <div class="page">
+    <span class="pill">Permit Required</span>
+    <h1>This Project Needs 2 Permits and 2 Checks</h1>
+    <p class="lede">Submit these in OneCalendar when you apply. Screening only checks the files.</p>
+    <div class="stack">
+      <article class="card open" id="permits">
+        <button type="button" class="head" aria-expanded="true">
+          <span class="bubble violet" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5H7z" stroke="currentColor" stroke-width="1.7"/><path d="M14 3.5V8h4.5M8.5 13h7M8.5 16.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="copy">
+            <span class="title">Permits and documents</span>
+            <span class="sub">Submit these when you apply.</span>
+          </span>
+          <span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="body">
+          <p class="kicker">Permits</p>
+          <div class="item"><strong>Renovation (Terminal)</strong></div>
+          <div class="item"><strong>Hotwork Permit</strong></div>
+          <p class="kicker">Documents</p>
+          <div class="item"><strong>Hot Works Permit Form</strong><span>Hotwork Permit</span></div>
+          <div class="item"><strong>Hot Work Checklist</strong><span>Hotwork Permit</span></div>
+          <div class="action">
+            <p>This doesn’t submit. <strong>You apply in OneCalendar</strong></p>
+            <button type="button" class="btn">Start Screening</button>
           </div>
-          <div class="inset">
-            <div class="subhead">
-              <span class="ico white" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="1.5" width="11" height="13" rx="1" stroke="currentColor" stroke-width="1.4"/><path d="M5 5h6M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.4"/></svg>
-              </span>
-              <div>
-                <h3>Permits to Apply<span class="count">· 2</span></h3>
-                <p class="lead">Screen your documents, then submit in OneCalendar</p>
-              </div>
-            </div>
-            <ol class="rows">
-              <li><span class="num">1.</span><span><span class="name">Renovation (Terminal)</span></span></li>
-              <li><span class="num">2.</span><span><span class="name">Hotwork Permit</span></span></li>
-            </ol>
-          </div>
-          <div class="inset">
-            <div class="subhead">
-              <span class="ico white" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 1.5h7l3 3V14.5H3v-13z" stroke="currentColor" stroke-width="1.4"/><path d="M10 1.5V5h3" stroke="currentColor" stroke-width="1.4"/></svg>
-              </span>
-              <div>
-                <h3>Documents to Prepare<span class="count">· 2</span></h3>
-                <p class="lead">Prepare these for the permits you’ll apply for</p>
-              </div>
-            </div>
-            <ol class="rows">
-              <li><span class="num">1.</span><span><span class="name">Hot Works Permit Form</span><span class="sub">Hotwork Permit</span></span></li>
-              <li><span class="num">2.</span><span><span class="name">Hot Work Checklist</span><span class="sub">Hotwork Permit</span></span></li>
-            </ol>
-          </div>
-        </section>
+        </div>
+      </article>
 
-        <section class="block" aria-labelledby="checks-title">
-          <div class="pack-head">
-            <span class="ico" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2l2 2 4-4.2" stroke="currentColor" stroke-width="1.4"/></svg>
-            </span>
-            <div>
-              <h3 id="checks-title">Checks</h3>
-              <p class="lead">You still need to do these. Screening does not cover them.</p>
-            </div>
-          </div>
-          <ol class="rows">
-            <li><span class="num">1.</span><span>Temporary Power Request</span></li>
-            <li><span class="num">2.</span><span>Gas Leak Test</span></li>
-          </ol>
-          <div class="guide"><button type="button" class="link">View Full Guide</button></div>
-        </section>
+      <article class="card" id="checks">
+        <button type="button" class="head" aria-expanded="false">
+          <span class="bubble green" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="copy">
+            <span class="title">Checks</span>
+            <span class="sub">You still need to do these. Screening does not cover them.</span>
+          </span>
+          <span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="body">
+          <div class="item"><strong>Temporary Power Request</strong></div>
+          <div class="item"><strong>Gas Leak Test</strong></div>
+          <button type="button" class="text-link">View Full Guide</button>
+        </div>
+      </article>
 
-        <section class="block" id="conditions" aria-labelledby="conditions-title">
-          <div class="pack-head">
-            <span class="ico" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5.5 2v4.2c0 3.2-2.2 5.4-5.5 6.8-3.3-1.4-5.5-3.6-5.5-6.8V3.5l5.5-2z" stroke="currentColor" stroke-width="1.4"/></svg>
-            </span>
-            <div>
-              <h3 id="conditions-title">Conditions<span class="count">· 20</span></h3>
-              <p class="lead">Rules to follow while the work runs. Screening does not cover them.</p>
-            </div>
-            <div class="actions">
-              <button type="button" class="text-btn" id="printBtn">Print on-site sheet</button>
-              <button type="button" class="text-btn" id="shareBtn" aria-expanded="false" aria-controls="sharePop">Share with contractor</button>
-            </div>
+      <article class="card open" id="conditions">
+        <button type="button" class="head" aria-expanded="true">
+          <span class="bubble blue" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3.5 19 6.2v5.3c0 4.2-2.8 7.2-7 8.5-4.2-1.3-7-4.3-7-8.5V6.2L12 3.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12.2 11 14.2 15.2 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="copy">
+            <span class="title">Conditions</span>
+            <span class="sub">20 rules to follow while the work runs. Screening does not cover them.</span>
+          </span>
+          <span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="body">
+          <div class="links">
+            <button type="button" class="text-link" id="print" style="margin-top:0">Print on-site sheet</button>
+            <button type="button" class="text-link" id="share" style="margin-top:0">Share with contractor</button>
           </div>
-          <p class="popover" id="sharePop">Anyone with this link can read these conditions. They don’t need a TeMPo account.</p>
-          <div id="condition-root"></div>
-          <p class="foot">The original clause applies. If a condition looks wrong, flag it.</p>
-        </section>
-      </div>
-      <div class="bar">
-        <p>This doesn’t submit. <strong>You apply in OneCalendar</strong></p>
-        <button type="button">Start Screening</button>
-      </div>
-    </article>
-  </section>
+          <p class="share-note" id="share-note" hidden>Anyone with the link can read these conditions. They don’t need a TeMPo account. This doesn’t write a CAG record.</p>
+          <div id="phases"></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
 
-  <section class="case" id="no-permit" aria-labelledby="none-label">
-    <p class="case-label" id="none-label">No permit required · checks remain</p>
-    <article class="card">
-      <header class="head">
-        <span class="pill none">No Permit Required</span>
-        <h2>Proceed Once the CAG Checks Are Complete</h2>
-      </header>
-      <div class="body">
-        <section class="block" aria-labelledby="next-title">
-          <div class="pack-head">
-            <span class="ico" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 1.5h7l3 3V14.5H3v-13z" stroke="currentColor" stroke-width="1.4"/><path d="M10 1.5V5h3M5 8h6M5 10.5h4" stroke="currentColor" stroke-width="1.4"/></svg>
-            </span>
-            <div>
-              <h3 id="next-title">What to Do Next</h3>
-              <p class="lead">Keep your Project Officer informed while works are in progress</p>
-            </div>
+<p class="frame-label">No permit, checks remain</p>
+<section class="frame" id="nopermit">
+  <div class="page">
+    <span class="pill grey">No Permit Required</span>
+    <h1>Proceed Once the CAG Checks Are Complete</h1>
+    <p class="lede">Keep your Project Officer informed while works are in progress.</p>
+    <div class="stack">
+      <article class="card open">
+        <button type="button" class="head" aria-expanded="true">
+          <span class="bubble amber" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v4.2l2.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="copy">
+            <span class="title">What to do next</span>
+            <span class="sub">Keep your Project Officer informed while works are in progress.</span>
+          </span>
+          <span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="body">
+          <div class="item"><strong>Share your works dates</strong><span>Tell your Project Officer when works start and finish</span></div>
+          <div class="item"><strong>Complete the CAG checks below</strong><span>These still apply on site, even without a permit</span></div>
+          <div class="item"><strong>Flag changes early</strong><span>Edit scope if the works change, so we can check whether a permit is now required</span></div>
+        </div>
+      </article>
+      <article class="card open" id="nopermit-checks">
+        <button type="button" class="head" aria-expanded="true">
+          <span class="bubble green" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="copy">
+            <span class="title">Checks</span>
+            <span class="sub">You still need to do these at CAG, even without a permit.</span>
+          </span>
+          <span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="body">
+          <div class="item"><strong>Ceiling Inspection Sign-Off</strong></div>
+          <div class="item"><strong>Waterproofing Checks &amp; Water Ponding Test</strong></div>
+          <div class="action">
+            <p>Complete the CAG checks for this project</p>
+            <button type="button" class="btn">View Full Guide</button>
           </div>
-          <div class="inset">
-            <ol class="rows">
-              <li><span class="num">1.</span><span><span class="name">Share your works dates</span><span class="sub">Tell your Project Officer when works start and finish</span></span></li>
-              <li><span class="num">2.</span><span><span class="name">Complete the CAG checks below</span><span class="sub">These still apply on site, even without a permit</span></span></li>
-              <li><span class="num">3.</span><span><span class="name">Flag changes early</span><span class="sub">Edit scope if the works change, so we can check whether a permit is now required</span></span></li>
-            </ol>
-          </div>
-        </section>
-        <section class="block" aria-labelledby="checks2-title">
-          <div class="pack-head">
-            <span class="ico" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2l2 2 4-4.2" stroke="currentColor" stroke-width="1.4"/></svg>
-            </span>
-            <div>
-              <h3 id="checks2-title">Checks</h3>
-              <p class="lead">You still need to do these at CAG, even without a permit.</p>
-            </div>
-          </div>
-          <ol class="rows">
-            <li><span class="num">1.</span><span>Ceiling Inspection Sign-Off</span></li>
-            <li><span class="num">2.</span><span>Waterproofing Checks &amp; Water Ponding Test</span></li>
-          </ol>
-          <div class="guide"><button type="button" class="link">View Full Guide</button></div>
-        </section>
-      </div>
-      <div class="bar">
-        <p>Complete the CAG checks for this project</p>
-        <button type="button">View Full Guide</button>
-      </div>
-    </article>
-  </section>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
 
-  <section class="case" id="may-proceed" aria-labelledby="proceed-label">
-    <p class="case-label" id="proceed-label">No permit required · nothing else to do</p>
-    <article class="card">
-      <header class="head">
-        <span class="pill none">No Permit Required</span>
-        <h2>You May Proceed with These Works.</h2>
-      </header>
-      <div class="body">
-        <section class="block">
-          <div class="pack-head">
-            <span class="ico" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 1.5h7l3 3V14.5H3v-13z" stroke="currentColor" stroke-width="1.4"/><path d="M10 1.5V5h3M5 8h6M5 10.5h4" stroke="currentColor" stroke-width="1.4"/></svg>
-            </span>
-            <div>
-              <h3>What to Do Next</h3>
-              <p class="lead">Keep your Project Officer informed while works are in progress</p>
-            </div>
-          </div>
-          <div class="inset">
-            <ol class="rows">
-              <li><span class="num">1.</span><span><span class="name">Share your works dates</span><span class="sub">Tell your Project Officer when works start and finish</span></span></li>
-              <li><span class="num">2.</span><span><span class="name">Flag changes early</span><span class="sub">Edit scope if the works change, so we can check whether a permit is now required</span></span></li>
-            </ol>
-          </div>
-        </section>
-      </div>
-    </article>
-  </section>
-</div>
+<p class="frame-label">No permit, nothing else to do</p>
+<section class="frame" id="proceed">
+  <div class="page">
+    <span class="pill grey">No Permit Required</span>
+    <h1>You May Proceed with These Works.</h1>
+    <p class="lede">Keep your Project Officer informed while works are in progress.</p>
+    <div class="stack">
+      <article class="card open">
+        <button type="button" class="head" aria-expanded="true">
+          <span class="bubble amber" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v4.2l2.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span class="copy">
+            <span class="title">What to do next</span>
+            <span class="sub">Keep your Project Officer informed while works are in progress.</span>
+          </span>
+          <span class="go" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="body">
+          <div class="item"><strong>Share your works dates</strong><span>Tell your Project Officer when works start and finish</span></div>
+          <div class="item"><strong>Flag changes early</strong><span>Edit scope if the works change, so we can check whether a permit is now required</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <script>
 const PHASES = [
   {
@@ -638,6 +542,7 @@ const PHASES = [
       {
         rows: [
           {
+            id: "finish-call",
             t: "Call Fire Station 1 to say hot work has finished.",
             side: "6541 2526",
             clause: "Clause 900",
@@ -672,70 +577,88 @@ const PHASES = [
   }
 ];
 
+const chev = '<svg class="mini" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 function esc(s) {
   return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 }
 
 function rowHtml(row) {
   const open = Boolean(row.open);
-  const side = row.side ? `<span class="side">${esc(row.side)}</span>` : "";
+  const side = row.side ? `<span class="rs">${esc(row.side)}</span>` : "";
   const why = row.why ? `<p class="why">${esc(row.why)}</p>` : "";
   const sources = row.o.map((line) => `<p class="src">${esc(line)}</p>`).join("");
-  return `<li class="rule${open ? " open" : ""}"${row.id ? ` id="${row.id}"` : ""}>
+  return `<div class="rule${open ? " open" : ""}"${row.id ? ` id="${row.id}"` : ""}>
     <button type="button" class="rule-btn" aria-expanded="${open ? "true" : "false"}">
-      <span class="rule-text">${esc(row.t)}</span>
-      ${side}
-      <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span class="rule-main"><span class="rt">${esc(row.t)}</span>${side}</span>
+      ${chev}
     </button>
     <div class="panel">
       ${why}
       <p class="meta">${esc(row.clause)} · ${esc(row.line)}</p>
       <p class="src-label">Screener wording</p>
       ${sources}
-      <button type="button" class="link flag">Flag this condition</button>
+      <button type="button" class="text-link flag">Flag this condition</button>
     </div>
-  </li>`;
+  </div>`;
 }
 
-const root = document.getElementById("condition-root");
-root.innerHTML = PHASES.map((phase) => {
+document.getElementById("phases").innerHTML = PHASES.map((phase, i) => {
+  const count = phase.groups.reduce((n, g) => n + g.rows.length, 0);
   const groups = phase.groups.map((group) => {
-    const head = group.label
-      ? `<div class="group"><span>${esc(group.label)}</span><span class="count">${group.rows.length}</span></div>`
-      : "";
-    return `${head}<ul class="rules">${group.rows.map(rowHtml).join("")}</ul>`;
+    const label = group.label ? `<p class="quiet">${esc(group.label)}</p>` : "";
+    return `${label}${group.rows.map(rowHtml).join("")}`;
   }).join("");
-  return `<div class="phase">${esc(phase.label)}</div>${groups}`;
-}).join("");
+  const open = i === 0;
+  return `<div class="phase${open ? " open" : ""}">
+    <button type="button" class="phase-btn" aria-expanded="${open ? "true" : "false"}">
+      <span>${esc(phase.label)}</span>
+      <span class="count">${count}</span>
+      ${chev}
+    </button>
+    <div class="phase-body">${groups}</div>
+  </div>`;
+}).join("") + '<p class="foot">The original clause applies. If a condition looks wrong, flag it.</p>';
 
-root.addEventListener("click", (event) => {
-  const flag = event.target.closest(".flag");
-  if (flag) {
-    event.stopPropagation();
-    flag.textContent = "Flagged";
-    flag.classList.add("done");
-    flag.disabled = true;
-    return;
-  }
-  const btn = event.target.closest(".rule-btn");
-  if (!btn) return;
-  const rule = btn.closest(".rule");
-  const open = !rule.classList.contains("open");
-  rule.classList.toggle("open", open);
-  btn.setAttribute("aria-expanded", open ? "true" : "false");
+document.querySelectorAll(".head").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const card = btn.closest(".card");
+    const open = card.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
 });
 
-document.getElementById("printBtn").addEventListener("click", () => {
+document.getElementById("phases").addEventListener("click", (event) => {
+  const phaseBtn = event.target.closest(".phase-btn");
+  if (phaseBtn) {
+    const phase = phaseBtn.closest(".phase");
+    const open = phase.classList.toggle("open");
+    phaseBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    return;
+  }
+  const ruleBtn = event.target.closest(".rule-btn");
+  if (ruleBtn) {
+    const rule = ruleBtn.closest(".rule");
+    const open = rule.classList.toggle("open");
+    ruleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    return;
+  }
+  const flag = event.target.closest(".flag");
+  if (flag) {
+    flag.classList.add("on");
+    flag.textContent = "Flagged";
+  }
+});
+
+document.getElementById("share").addEventListener("click", () => {
+  document.getElementById("share-note").hidden = false;
+});
+
+document.getElementById("print").addEventListener("click", () => {
   document.body.classList.add("printing-sheet");
   window.print();
 });
 window.addEventListener("afterprint", () => document.body.classList.remove("printing-sheet"));
-document.getElementById("shareBtn").addEventListener("click", () => {
-  const pop = document.getElementById("sharePop");
-  const show = !pop.classList.contains("show");
-  pop.classList.toggle("show", show);
-  document.getElementById("shareBtn").setAttribute("aria-expanded", show ? "true" : "false");
-});
 </script>
 </body>
 </html>
