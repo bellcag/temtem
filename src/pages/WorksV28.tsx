@@ -68,7 +68,7 @@ import {
   isV33Path,
   isV34Path,
   isV48Path,
-  isV50Path,
+  usesV50Cut,
   usesV38Modules,
   usesV37Cut,
   usesV35Flow,
@@ -427,7 +427,7 @@ export function WorksV28Page() {
     const hydrate = () => {
       if (usesV37Cut(location.pathname)) {
         if (isV48Path(location.pathname)) syncV48DashProjects(role, v48DashFrom(location.state).id);
-        if (isV50Path(location.pathname)) {
+        if (usesV50Cut(location.pathname)) {
           const picked = v50DashFrom(location.state);
           if (picked) syncV48DashProjects(role, picked.id);
         }

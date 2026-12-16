@@ -7,7 +7,7 @@ import { useApp, type Role } from "@/lib/app-state";
 import { V48_DASH_EVENT, V48_DASH_SCREENS, v48DashFrom, v50DashFrom, writeV48DashScreen, writeV50DashScreen } from "@/lib/dashboard-v48-screens";
 import { V47_DASH_EMPTY, V47_DASH_EVENT, readV47DashEmpty, writeV47DashEmpty, type V47DashEmpty } from "@/lib/dashboard-v47-preview";
 import { jobById, readSavedJobId } from "@/lib/process-job-context";
-import { V48_HOME_HREF, V50_HOME_HREF, cutHomeHref } from "@/lib/process-v31-preview";
+import { V48_HOME_HREF, V50_HOME_HREF, V52_HOME_HREF, cutHomeHref } from "@/lib/process-v31-preview";
 import { applyV31WorksStory, readV31WorksStory, V31_WORKS_STORY_CHANGED, V37_WORKS_STORIES, type V31WorksStory } from "@/lib/process-v31-seed";
 import { DEMO_EMAILS } from "@/lib/auth-accounts";
 import { V37_CHANGED, v37SignedInLabel } from "@/lib/process-v37";
@@ -59,7 +59,7 @@ const ICON_LEAF: Record<string, { w: number; h: number }> = {
   logout: { w: 13.76, h: 16.32 },
 };
 
-function navFor(prefix: "v44" | "v47" | "v48" | "v49" | "v50"): NavItem[] {
+function navFor(prefix: "v44" | "v47" | "v48" | "v49" | "v50" | "v52"): NavItem[] {
   const ask: NavItem = { to: `/chat-${prefix}`, label: "Ask TeMPo AI", icon: "message-chat" };
   const items: NavItem[] = [
     {
@@ -76,7 +76,7 @@ function navFor(prefix: "v44" | "v47" | "v48" | "v49" | "v50"): NavItem[] {
     { to: "/contacts", label: "Contacts", icon: "contacts" },
   ];
   if (prefix === "v44") items.unshift({ to: `/home-${prefix}`, label: "Home", icon: "home" });
-  if (prefix === "v47" || prefix === "v50") return [...items, ask];
+  if (prefix === "v47" || prefix === "v50" || prefix === "v52") return [...items, ask];
   items.splice(prefix === "v44" ? 3 : 2, 0, ask);
   return items;
 }
@@ -298,7 +298,9 @@ export function TopNav() {
       window.removeEventListener(V47_DASH_EVENT, refresh);
     };
   }, []);
-  const prefix: "v44" | "v47" | "v48" | "v49" | "v50" = location.pathname.includes("-v50") || cutHomeHref(location.pathname) === "/home-v50"
+  const prefix: "v44" | "v47" | "v48" | "v49" | "v50" | "v52" = location.pathname.includes("-v52") || cutHomeHref(location.pathname) === "/home-v52"
+    ? "v52"
+    : location.pathname.includes("-v50") || cutHomeHref(location.pathname) === "/home-v50"
     ? "v50"
     : location.pathname.includes("-v49") || cutHomeHref(location.pathname) === "/home-v49"
     ? "v49"
@@ -307,18 +309,20 @@ export function TopNav() {
     : location.pathname.includes("-v47")
       ? "v47"
       : "v44";
-  const lib = prefix === "v47" || prefix === "v48" || prefix === "v49" || prefix === "v50";
-  const accountCard = prefix === "v49" || prefix === "v50";
-  const dashScreen = prefix === "v48" ? v48DashFrom(location.state) : prefix === "v50" ? v50DashFrom(location.state) : null;
+  const likeV50 = prefix === "v50" || prefix === "v52";
+  const homeHref = prefix === "v52" ? V52_HOME_HREF : likeV50 ? V50_HOME_HREF : V48_HOME_HREF;
+  const lib = prefix === "v47" || prefix === "v48" || prefix === "v49" || likeV50;
+  const accountCard = prefix === "v49" || likeV50;
+  const dashScreen = prefix === "v48" ? v48DashFrom(location.state) : likeV50 ? v50DashFrom(location.state) : null;
   const mobileFrame = dashScreen?.frame === "mobile";
   const openDash = (id: string, nextRole: Role) => {
-    if (prefix === "v50") writeV50DashScreen(id);
+    if (likeV50) writeV50DashScreen(id);
     else writeV48DashScreen(id);
     signIn(nextRole);
     setAccountOpen(false);
     setRoleOpen(false);
     setMenuOpen(false);
-    navigate(prefix === "v50" ? V50_HOME_HREF : V48_HOME_HREF, { state: { dash: id } });
+    navigate(homeHref, { state: { dash: id } });
   };
   const openDashById = (id: string) => {
     const screen = V48_DASH_SCREENS.find((row) => row.id === id);
@@ -429,8 +433,8 @@ export function TopNav() {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (prefix !== "v48" && prefix !== "v50") return;
-    const open = prefix === "v50" ? v50DashFrom(location.state)?.open : v48DashFrom(location.state).open;
+    if (prefix !== "v48" && !likeV50) return;
+    const open = likeV50 ? v50DashFrom(location.state)?.open : v48DashFrom(location.state).open;
     if (!open) return;
     setMenuOpen(open === "menu");
     setAccountOpen(false);
@@ -580,7 +584,7 @@ export function TopNav() {
               className={cn(
                 "absolute top-full right-0 z-50 rounded-[8px] border border-grey-200 bg-white shadow-[var(--shadow-lg)]",
                 accountCard
-                  ? prefix === "v50"
+                  ? likeV50
                     ? "mt-2.5 max-h-[70vh] w-[243px] overflow-y-auto"
                     : "mt-2.5 w-[362px] overflow-hidden"
                   : cn("w-64 overflow-hidden py-1 shadow-[var(--shadow-light-bg)]", lib ? "mt-2.5" : "mt-2", (prefix === "v48" || prefix === "v47") && "max-h-[70vh] w-[22rem] overflow-y-auto"),
@@ -588,16 +592,16 @@ export function TopNav() {
             >
               {accountCard ? (
                 <>
-                  <Link to={`/settings-${prefix}`} role="menuitem" className={cn("flex w-full items-center gap-3 px-3 text-base leading-5 text-grey-700 hover:bg-grey-25", prefix === "v50" ? "h-[52px]" : "py-1.5")}>
+                  <Link to={`/settings-${prefix}`} role="menuitem" className={cn("flex w-full items-center gap-3 px-3 text-base leading-5 text-grey-700 hover:bg-grey-25", likeV50 ? "h-[52px]" : "py-1.5")}>
                     <Glyph src={settingsIcon} leaf={ICON_LEAF.settings} />
                     Settings
                   </Link>
-                  <button type="button" onClick={logOut} role="menuitem" className={cn("flex w-full items-center gap-3 px-3 text-left text-base leading-5 text-grey-700 hover:bg-grey-25", prefix === "v50" ? "h-[52px]" : "py-1.5")}>
+                  <button type="button" onClick={logOut} role="menuitem" className={cn("flex w-full items-center gap-3 px-3 text-left text-base leading-5 text-grey-700 hover:bg-grey-25", likeV50 ? "h-[52px]" : "py-1.5")}>
                     <Glyph src={logoutIcon} leaf={ICON_LEAF.logout} />
                     Log Out
                   </button>
-                  <div className={cn("flex w-full flex-col px-3", prefix === "v50" ? "h-[74px] justify-center gap-2 border-t border-grey-200" : "gap-3 pb-3")}>
-                    {prefix === "v50" ? null : <div className="h-px w-full bg-grey-200" />}
+                  <div className={cn("flex w-full flex-col px-3", likeV50 ? "h-[74px] justify-center gap-2 border-t border-grey-200" : "gap-3 pb-3")}>
+                    {likeV50 ? null : <div className="h-px w-full bg-grey-200" />}
                     <div className="flex w-full min-w-0 items-center gap-3">
                       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-grey-100 text-sm leading-5 font-bold text-grey-700">
                         {profile.initials}
@@ -622,7 +626,7 @@ export function TopNav() {
               </button>
                 </>
               )}
-              {prefix === "v50" ? (
+              {likeV50 ? (
                 <div className="border-t border-grey-200 py-1">
                   <ScreenGroups
                     open={screenGroups}
@@ -743,7 +747,7 @@ export function TopNav() {
             </div>
           ) : null}
         </div>
-        {prefix === "v50" ? (
+        {likeV50 ? (
           <IconSemiMonoButton
             aria-label="Open menu"
             aria-expanded={menuOpen}
@@ -919,8 +923,8 @@ export function TopNav() {
               </span>
             </button>
             {roleOpen ? (
-              <ul role="listbox" aria-label="Account" className={cn("absolute bottom-full left-0 z-40 mb-1 w-full overflow-hidden rounded-[var(--radius-sm)] border border-grey-200 bg-white py-1 shadow-[var(--shadow-light-bg)]", (prefix === "v48" || prefix === "v50") && "max-h-[70vh] overflow-y-auto")}>
-                {prefix === "v50" ? (
+              <ul role="listbox" aria-label="Account" className={cn("absolute bottom-full left-0 z-40 mb-1 w-full overflow-hidden rounded-[var(--radius-sm)] border border-grey-200 bg-white py-1 shadow-[var(--shadow-light-bg)]", (prefix === "v48" || likeV50) && "max-h-[70vh] overflow-y-auto")}>
+                {likeV50 ? (
                   <>
                     <ScreenGroups
                       list
@@ -1032,7 +1036,7 @@ export function TopNav() {
                 ) : null}
                 </>}
                 </>}
-                {prefix === "v50" ? null : <li className="mx-3 my-1 h-px bg-grey-100" aria-hidden />}
+                {likeV50 ? null : <li className="mx-3 my-1 h-px bg-grey-100" aria-hidden />}
                 {ROLES.map((item) => (
                   <li key={item.id}>
                     <button

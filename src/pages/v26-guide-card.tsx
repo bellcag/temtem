@@ -54,7 +54,7 @@ import {
   isV31Path,
   isV34Path,
   isV49Path,
-  isV50Path,
+  usesV50Cut,
   usesV41Cut,
   usesV40Cut,
   usesV37Cut,
@@ -307,7 +307,7 @@ function GuideStepHeading({
   const v36 = usesV36Chrome(pathname);
   const matchMark = isV34Path(pathname) || v35;
   const lightStep = isV49Path(pathname);
-  const v50 = isV50Path(pathname);
+  const v50 = usesV50Cut(pathname);
 
   useLayoutEffect(() => {
     const el = titleRef.current;
@@ -860,7 +860,7 @@ function ChipLink({
   const path = useLocation().pathname;
   const shown = usesV41Cut(path) ? middleCut(name) : name;
   const label = shown === name ? undefined : name;
-  const tip = isV50Path(path);
+  const tip = usesV50Cut(path);
   const body = (
     <>
       {icon}
@@ -1597,7 +1597,7 @@ export function V26GuideCard({
 }) {
   const pathname = useLocation().pathname;
   const v35 = usesV35Flow(pathname);
-  const v50 = isV50Path(pathname);
+  const v50 = usesV50Cut(pathname);
   const officerOnly = usesV41Cut(pathname) && role === "officer" && card.sheetOfficerOnly;
   const stayOnCut = CUT_STANDALONE || isV31Path(pathname);
   const contactable = isV34Path(pathname) || usesV35Flow(pathname)

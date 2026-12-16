@@ -52,9 +52,10 @@ import {
   type SectionMenuRow,
 } from "@/components/v31/PhaseGuide";
 import { PossibleWorks } from "@/components/v31/PossibleWorks";
-import { isV34Path, isV35Path, isV36Path, isV37Path, isV47Path, isV48Path, isV49Path, isV50Path, usesV41Cut, processV31Href, usesV35Flow, usesV36Chrome, usesV37Cut, usesV38Modules, usesV40Cut, worksV31Href } from "@/lib/process-v31-preview";
+import { isV34Path, isV35Path, isV36Path, isV37Path, isV47Path, isV48Path, isV49Path, isV52Path, usesV41Cut, usesV50Cut, processV31Href, usesV35Flow, usesV36Chrome, usesV37Cut, usesV38Modules, usesV40Cut, worksV31Href } from "@/lib/process-v31-preview";
 import { v38JourneyAsks, v38JourneyPhases } from "@/lib/process-v38-guide";
 import { v40JourneyAsks, v40JourneyPhases } from "@/lib/process-v40-guide";
+import { v52JourneyAsks, v52JourneyPhases } from "@/lib/process-v52-guide";
 import { v35FreshSteps } from "@/lib/process-v35-updates";
 import { v35StepUpdates } from "@/lib/process-v35-updates";
 import {
@@ -1031,10 +1032,11 @@ function v40SheetSystems(
 export function ProcessV31Page() {
   const ctx = useV26Unit();
   const location = useLocation();
+  const v52 = isV52Path(location.pathname);
   const v40 = usesV40Cut(location.pathname);
   const v41 = usesV41Cut(location.pathname);
   const v48 = isV48Path(location.pathname);
-  const v50 = isV50Path(location.pathname);
+  const v50 = usesV50Cut(location.pathname);
   const v49 = isV49Path(location.pathname) || v50;
   const fieldCut = v48 || v49;
   const v38 = usesV38Modules(location.pathname) && !v40;
@@ -1043,12 +1045,14 @@ export function ProcessV31Page() {
   const [params, setParams] = useSearchParams();
   const guidePhases = useMemo(
     () =>
-      v40
-        ? v40JourneyPhases(ctx.ctxUnit, ctx.role)
-        : v38
-          ? v38JourneyPhases(ctx.ctxUnit, ctx.role)
-          : V26_PHASES,
-    [v40, v38, ctx.ctxUnit, ctx.role],
+      v52
+        ? v52JourneyPhases(ctx.ctxUnit, ctx.role)
+        : v40
+          ? v40JourneyPhases(ctx.ctxUnit, ctx.role)
+          : v38
+            ? v38JourneyPhases(ctx.ctxUnit, ctx.role)
+            : V26_PHASES,
+    [v52, v40, v38, ctx.ctxUnit, ctx.role],
   );
   const phase =
     guidePhases.find((row) => row.id === params.get("phase")) ??
@@ -1186,7 +1190,7 @@ export function ProcessV31Page() {
     if (desktopLayout()) return 32;
     const sticky = document.querySelector<HTMLElement>("[data-v31-sticky]");
     if (!sticky || sticky.offsetParent === null) return 16;
-    if (isV48Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname)) return 16 + sticky.offsetHeight;
+    if (isV48Path(location.pathname) || isV49Path(location.pathname) || usesV50Cut(location.pathname)) return 16 + sticky.offsetHeight;
     return 56 + sticky.offsetHeight + 12;
   };
 
@@ -1616,20 +1620,30 @@ export function ProcessV31Page() {
                             timing={card.sheetSla || undefined}
                             conditions={card.sheetConditions}
                             banner={
-                              resolved.kind === "works-door"
+                              card.sheetBannerTitle
                                 ? {
-                                    title: door.title,
-                                    hint: door.hint,
-                                    label: door.label,
+                                    title: card.sheetBannerTitle,
+                                    hint: card.sheetBannerHint || door.hint,
+                                    label: card.sheetBannerCta || "Open Project",
                                     href: resolved.href,
+                                    phoneTitle: card.sheetBannerTitle,
+                                    phoneHint: card.sheetBannerHint || door.hint,
                                   }
-                                : undefined
+                                : resolved.kind === "works-door"
+                                  ? {
+                                      title: door.title,
+                                      hint: door.hint,
+                                      label: door.label,
+                                      href: resolved.href,
+                                    }
+                                  : undefined
                             }
                             ahead={
                               resolved.kind === "works-door" ? (
                                 <PossibleWorks cardId={resolved.id} unit={ctx.ctxUnit} mark="banner" />
                               ) : undefined
                             }
+                            officerStep={v52 && Boolean(card.sheetOfficerOnly)}
                           />
                         </StepInset>
                       );
@@ -1658,7 +1672,9 @@ export function ProcessV31Page() {
                         sharedVoice
                         sharedFact={v38 || v40 ? "" : v31SharedFact(resolved)}
                         ifTheyAsk={
-                          v40
+                          v52
+                            ? v52JourneyAsks(card.id, ctx.role, ctx.ctxUnit)
+                            : v40
                             ? v40JourneyAsks(card.id, ctx.role, ctx.ctxUnit)
                             : v38
                               ? v38JourneyAsks(card.id, ctx.role, ctx.ctxUnit)

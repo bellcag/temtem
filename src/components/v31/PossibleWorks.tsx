@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
-import { isV33Path, isV50Path, usesV37Cut, usesV35Flow, usesV36Chrome } from "@/lib/process-v31-preview";
+import { isV33Path, usesV50Cut, usesV37Cut, usesV35Flow, usesV36Chrome } from "@/lib/process-v31-preview";
 import { cn } from "@/lib/utils";
 import { V33_BEFORE_APPLY } from "@/lib/process-v33-feed";
 import closeIcon from "@/assets/figma/close.svg";
@@ -136,7 +136,7 @@ export function PossibleWorks({
   const stepIntro = exit
     ? "Removing the fit-out follows these steps, from what the work includes to the permit review."
     : "Start a project from this step for steps 1 and 2. File the permit in OneCalendar at least 4 weeks before works.";
-  const v50 = isV50Path(pathname);
+  const v50 = usesV50Cut(pathname);
   const permitIntro = v50
     ? "Every renovation is filed under Tenancy Project Permit, with extra permits only if the project requires them."
     : exit

@@ -7,7 +7,7 @@ import {
   V26_PHASES,
   type V26PhaseId,
 } from "@/lib/process-v26-guide";
-import { isV35Path, isV48Path, isV49Path, isV50Path, processV31Href, usesV35Flow, usesV36Chrome } from "@/lib/process-v31-preview";
+import { isV35Path, isV48Path, isV49Path, usesV50Cut, processV31Href, usesV35Flow, usesV36Chrome } from "@/lib/process-v31-preview";
 import { v35FormatDate } from "@/lib/process-v35";
 import { v35PhaseUpdatedChapter, v35PhaseUpdatedOn, v35UpdatedStepCount } from "@/lib/process-v35-updates";
 import { cn } from "@/lib/utils";
@@ -416,7 +416,7 @@ function MobilePhaseDropdown({
   const path = useLocation().pathname;
   const v35 = usesV35Flow(path);
   const v36 = usesV36Chrome(path);
-  const v48 = isV48Path(path) || isV49Path(path) || isV50Path(path);
+  const v48 = isV48Path(path) || isV49Path(path) || usesV50Cut(path);
   const menu = sectionRows && sectionRows.length > 0;
   const frame = usePhoneSheetFrame();
   const titleId = useId();
@@ -712,7 +712,7 @@ function DesktopPhaseList({
 }) {
   const path = useLocation().pathname;
   const v36 = usesV36Chrome(path);
-  const v50 = isV50Path(path);
+  const v50 = usesV50Cut(path);
   const requirementUpdates = isV35Path(path);
   if ((isV49Path(path) || v50) && layout === "row" && !roomy) {
     const selected = V26_PHASES.find((phase) => phase.id === currentId) ?? V26_PHASES[0];
@@ -759,7 +759,7 @@ function DesktopPhaseList({
             })}
           </div>
         </nav>
-        {isV50Path(path) ? null : (
+        {usesV50Cut(path) ? null : (
           <p className="mt-3 text-sm leading-[18px] text-grey-600">{V31_PHASE_GLANCE[selected.id]}</p>
         )}
         {block ? <div className="mt-3">{block}</div> : null}

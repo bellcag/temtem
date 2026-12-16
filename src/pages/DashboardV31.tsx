@@ -54,7 +54,7 @@ import {
   isV47Path,
   isV48Path,
   isV49Path,
-  isV50Path,
+  usesV50Cut,
   usesV37Cut,
   askChatHref,
   usesAskCut,
@@ -218,7 +218,7 @@ function V43DashAsk({ entrySeed = "" }: { entrySeed?: string }) {
     const text = question?.trim() ?? "";
     navigate(askChatHref(location.pathname), text ? { state: { question: text, context } } : undefined);
   };
-  const showAskSub = isV46Path(location.pathname) || isV47Path(location.pathname) || isV48Path(location.pathname) || isV50Path(location.pathname);
+  const showAskSub = isV46Path(location.pathname) || isV47Path(location.pathname) || isV48Path(location.pathname) || usesV50Cut(location.pathname);
   if (isV44Path(location.pathname) || isV45Path(location.pathname) || showAskSub) {
     const ready = entry.trim().length > 0;
     return (
@@ -536,7 +536,7 @@ export function DashboardV31Page() {
   };
 
   const onV48 = isV48Path(location.pathname);
-  const onV50 = isV50Path(location.pathname);
+  const onV50 = usesV50Cut(location.pathname);
   const dash = onV48 ? v48DashFrom(location.state) : onV50 ? v50DashFrom(location.state) : null;
   const freshDocs = v35FreshDocIds().flatMap((id) => updated.filter((doc) => doc.id === id));
   const withheld = updated.filter((doc) => doc.changelog.startsWith("Not shared"));
@@ -549,7 +549,7 @@ export function DashboardV31Page() {
         : freshDocs;
   const dashProjects = onV48 || (onV50 && dash != null);
   /** The "N New" count on Recently Updated is not in MVP 1, so v47 and later hide it. */
-  const mvp1 = isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname);
+  const mvp1 = isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || usesV50Cut(location.pathname);
   const updatedCountLabel = mvp1 ? undefined : "New";
   const v48Ongoing = useV48OngoingWorks(dashProjects, dash?.id ?? "");
 
@@ -559,7 +559,7 @@ export function DashboardV31Page() {
   void dashTick;
   const dashCompact = dash?.frame === "mobile";
 
-  const askHero = isV44Path(location.pathname) || isV45Path(location.pathname) || isV46Path(location.pathname) || isV47Path(location.pathname) || isV48Path(location.pathname) || isV50Path(location.pathname);
+  const askHero = isV44Path(location.pathname) || isV45Path(location.pathname) || isV46Path(location.pathname) || isV47Path(location.pathname) || isV48Path(location.pathname) || usesV50Cut(location.pathname);
 
   return (
     <div className="dls-page relative flex flex-col !pt-5 tablet:!pt-8">
@@ -731,7 +731,7 @@ export function DashboardV31Page() {
                 : `Changes ${steps[0]}`;
             }}
             hideChangeLine={mvp1}
-            libraryMeta={isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname)}
+            libraryMeta={isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || usesV50Cut(location.pathname)}
             limit={HOME_GLANCE}
           />
           ) : null}
@@ -754,7 +754,7 @@ export function DashboardV31Page() {
             empty="No guidelines have changed recently."
             change
             hideChangeLine={mvp1}
-            libraryMeta={isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname)}
+            libraryMeta={isV47Path(location.pathname) || isV48Path(location.pathname) || isV49Path(location.pathname) || usesV50Cut(location.pathname)}
             limit={HOME_GLANCE}
           />
         </div>
@@ -1564,7 +1564,7 @@ function HomeProjects({
         action={{ to: worksHref, label: "See All" }}
       />
       {rows.length === 0 ? (
-        orderList || isV47Path(location.pathname) || isV49Path(location.pathname) || isV50Path(location.pathname) ? (
+        orderList || isV47Path(location.pathname) || isV49Path(location.pathname) || usesV50Cut(location.pathname) ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-5 py-8 text-center">
             <img src={projectsIllustration} alt="" width={96} height={96} className="size-24" />
             <p className="text-lg leading-[22px] font-bold text-black">No project is open</p>

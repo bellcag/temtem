@@ -10,10 +10,14 @@ import writeForms from "@/assets/figma/write-forms.svg";
 import openFolder from "@/assets/figma/open-folder.svg";
 import chevronRight from "@/assets/figma/chevron-right.svg";
 import { middleCut } from "@/pages/v26-guide-card";
+import helpIcon from "@/assets/figma/help-questions.svg";
 
 /** Desktop JourneyStep shows this when the contractor completes the step. */
 export const CONTRACTOR_STEP_TIP =
   "The contractor completes this step under the Project Officer’s guidance.";
+
+/** Column J, Officer only. Filter Chip from TeMPo Designs `6612:251156`. */
+export const OFFICER_STEP_TIP = "The Project Officer completes this step.";
 
 export function contractorCompletes(lines: string[]) {
   return lines.some((line) => /^(the |your )?contractor\b/i.test(line.trim()));
@@ -131,10 +135,14 @@ function PhoneBanner({
   ahead,
   href,
   label,
+  title,
+  hint,
 }: {
   ahead?: ReactNode;
   href?: string;
   label: string;
+  title?: string;
+  hint?: string;
 }) {
   const [open, setOpen] = useState(true);
   return (
@@ -154,10 +162,10 @@ function PhoneBanner({
         </button>
       </div>
       <div className="flex flex-col gap-1.5 text-sm leading-[18px] text-grey-700">
-        <p className="font-bold">Applying For Renovation Permit</p>
+        <p className="font-bold">{title || "Applying For Renovation Permit"}</p>
         {open ? (
           <p>
-            Answer a few questions about the work. We tell you which permits and files you need, then check your files before you submit.
+            {hint || "Answer a few questions about the work. We tell you which permits and files you need, then check your files before you submit."}
           </p>
         ) : null}
       </div>
@@ -181,11 +189,58 @@ function PhoneBanner({
   );
 }
 
+/** Filter Chip, md. Hover or tap opens the dark tooltip, `6207:166480`. */
+function ProjectOfficerStepChip() {
+  const tipId = useId();
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [finePointer, setFinePointer] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const sync = () => setFinePointer(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return (
+    <button
+      ref={anchorRef}
+      type="button"
+      aria-expanded={open}
+      aria-describedby={open ? tipId : undefined}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!finePointer) setOpen((on) => !on);
+      }}
+      onMouseEnter={() => {
+        if (finePointer) setOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (finePointer) setOpen(false);
+      }}
+      onFocus={() => {
+        if (finePointer) setOpen(true);
+      }}
+      onBlur={() => {
+        if (finePointer) setOpen(false);
+      }}
+      className="inline-flex h-[30px] items-center gap-0.5 rounded-full border border-grey-100 bg-grey-25 px-2.5 text-sm leading-[18px] font-bold text-grey-700 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
+    >
+      <Mask src={helpIcon} className="size-4" />
+      Project Officer Step
+      <DlsTooltip id={tipId} open={open} side="top" anchorRef={anchorRef}>
+        {OFFICER_STEP_TIP}
+      </DlsTooltip>
+    </button>
+  );
+}
+
 /**
  * `_Components/TenancyJourney/JourneyStep`.
  * Desktop `6218:166949` and mobile `6220:166991`.
  * File group, lead, timing note, steps label, and works door stay hidden.
  * Contractor chip is desktop only.
+ * v52 Officer only steps show the Project Officer Step chip.
  */
 export function JourneyStepV50({
   stepNo,
@@ -197,6 +252,7 @@ export function JourneyStepV50({
   conditions = [],
   banner,
   ahead,
+  officerStep = false,
 }: {
   stepNo: number;
   title: string;
@@ -205,19 +261,24 @@ export function JourneyStepV50({
   systems: { label: string; href?: string }[];
   timing?: string;
   conditions?: { label: string; tip: string }[];
-  banner?: { title?: string; hint: string; label: string; href?: string };
+  banner?: { title?: string; hint: string; label: string; href?: string; phoneTitle?: string; phoneHint?: string };
   ahead?: ReactNode;
+  officerStep?: boolean;
 }) {
-  const showContractor = contractorCompletes(lines);
+  const showContractor = !officerStep && contractorCompletes(lines);
   return (
     <article className="relative flex min-w-0 flex-col gap-6 px-6 py-6 tablet:px-8 tablet:py-6">
-      {showContractor ? (
+      {officerStep ? (
+        <div className="flex justify-end tablet:absolute tablet:top-6 tablet:right-8">
+          <ProjectOfficerStepChip />
+        </div>
+      ) : showContractor ? (
         <span className="absolute top-0 right-0 hidden h-[30px] items-center gap-1 tablet:inline-flex">
           <span className="text-xs leading-4 font-bold text-grey-700">Contractor Step</span>
           <DlsTooltipTip label="Contractor Step" text={CONTRACTOR_STEP_TIP} />
         </span>
       ) : null}
-      <div className="flex min-w-0 items-center gap-2 tablet:pr-36">
+      <div className={cn("flex min-w-0 items-center gap-2", officerStep ? "tablet:pr-44" : "tablet:pr-36")}>
         <span className="grid size-6 shrink-0 place-items-center rounded-full border border-grey-300 text-xs leading-4 text-grey-600 tablet:size-8 tablet:text-sm tablet:leading-[18px]">
           {stepNo}
         </span>
@@ -298,7 +359,7 @@ export function JourneyStepV50({
               ) : null}
             </div>
           </div>
-          <PhoneBanner ahead={ahead} href={banner.href} label={banner.label} />
+          <PhoneBanner ahead={ahead} href={banner.href} label={banner.label} title={banner.phoneTitle} hint={banner.phoneHint} />
         </>
       ) : null}
       {conditions.length > 0 ? (

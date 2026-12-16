@@ -52,6 +52,10 @@ export type V26Card = {
   sheetSystemLinks?: { label: string; href?: string }[];
   /** v40 journey. Action banner into Projects. */
   sheetBanner?: string;
+  /** v52 journey. Banner header, line under it, and the button label from the sheet. */
+  sheetBannerTitle?: string;
+  sheetBannerHint?: string;
+  sheetBannerCta?: string;
   /** v40 journey. SLA line on the card. */
   sheetSla?: string;
   /** v40 journey. Set when the blueprint hides the step from tenants and contractors. */

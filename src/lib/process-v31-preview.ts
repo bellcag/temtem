@@ -10,6 +10,12 @@ export const V50_WORKS_HREF = "/works-v50";
 export const V50_SETTINGS_HREF = "/settings-v50";
 export const V50_CHAT_HREF = "/chat-v50";
 
+export const V52_HOME_HREF = "/home-v52";
+export const V52_PROCESS_HREF = "/process-v52";
+export const V52_WORKS_HREF = "/works-v52";
+export const V52_SETTINGS_HREF = "/settings-v52";
+export const V52_CHAT_HREF = "/chat-v52";
+
 export const V49_HOME_HREF = "/home-v49";
 export const V49_PROCESS_HREF = "/process-v49";
 export const V49_WORKS_HREF = "/works-v49";
@@ -123,10 +129,10 @@ function pathIsCut(pathname: string, href: string) {
   return path === href || path.startsWith(`${href}/`);
 }
 
-type CutId = "v31" | "v32" | "v33" | "v34" | "v35" | "v36" | "v37" | "v38" | "v39" | "v40" | "v41" | "v42" | "v43" | "v44" | "v45" | "v46" | "v47" | "v48" | "v49" | "v50";
+type CutId = "v31" | "v32" | "v33" | "v34" | "v35" | "v36" | "v37" | "v38" | "v39" | "v40" | "v41" | "v42" | "v43" | "v44" | "v45" | "v46" | "v47" | "v48" | "v49" | "v50" | "v52";
 
 const CUT_MEMORY = "tempo:last-cut";
-const CUT_IDS: CutId[] = ["v31", "v32", "v33", "v34", "v35", "v36", "v37", "v38", "v39", "v40", "v41", "v42", "v43", "v44", "v45", "v46", "v47", "v48", "v49", "v50"];
+const CUT_IDS: CutId[] = ["v31", "v32", "v33", "v34", "v35", "v36", "v37", "v38", "v39", "v40", "v41", "v42", "v43", "v44", "v45", "v46", "v47", "v48", "v49", "v50", "v52"];
 
 function isCutId(value: string | null | undefined): value is CutId {
   return Boolean(value && CUT_IDS.includes(value as CutId));
@@ -167,6 +173,15 @@ function olderPreviewPath(pathname: string) {
 }
 
 function strictCutId(pathname: string): CutId | "" {
+  if (
+    pathIsCut(pathname, V52_HOME_HREF) ||
+    pathIsCut(pathname, V52_PROCESS_HREF) ||
+    pathIsCut(pathname, V52_WORKS_HREF) ||
+    pathIsCut(pathname, V52_SETTINGS_HREF) ||
+    pathIsCut(pathname, V52_CHAT_HREF)
+  ) {
+    return "v52";
+  }
   if (
     pathIsCut(pathname, V50_HOME_HREF) ||
     pathIsCut(pathname, V50_PROCESS_HREF) ||
@@ -338,6 +353,9 @@ export function rememberCutFromPath(pathname: string) {
   if (id) writeRememberedCut(id);
 }
 
+/** Local live cut. Versioned routes stay on their own cut. */
+const LIVE_CUT: CutId = "v52";
+
 function cutIdFromPath(pathname: string): CutId {
   if (CUT_STANDALONE && isCutId(TEMPO_CUT)) return TEMPO_CUT;
   const fromPath = strictCutId(pathname);
@@ -346,9 +364,14 @@ function cutIdFromPath(pathname: string): CutId {
     return fromPath;
   }
   if (olderPreviewPath(pathname)) return "v34";
+  const path = stripBase(pathname);
+  if (path === "/" || path === "/home" || path === "/process" || path === "/works") {
+    writeRememberedCut(LIVE_CUT);
+    return LIVE_CUT;
+  }
   const remembered = readRememberedCut();
   if (remembered) return remembered;
-  return "v34";
+  return LIVE_CUT;
 }
 
 /** Side nav stays on v31–v37 when Documents / Apps / Contacts would otherwise drop to the live v34 routes. */
@@ -380,6 +403,17 @@ export function isV46Path(pathname: string) {
   );
 }
 
+export function isV52Path(pathname: string) {
+  if (TEMPO_CUT === "v52") return true;
+  return (
+    pathIsCut(pathname, V52_HOME_HREF) ||
+    pathIsCut(pathname, V52_PROCESS_HREF) ||
+    pathIsCut(pathname, V52_WORKS_HREF) ||
+    pathIsCut(pathname, V52_SETTINGS_HREF) ||
+    pathIsCut(pathname, V52_CHAT_HREF)
+  );
+}
+
 export function isV50Path(pathname: string) {
   if (TEMPO_CUT === "v50") return true;
   return (
@@ -389,6 +423,11 @@ export function isV50Path(pathname: string) {
     pathIsCut(pathname, V50_SETTINGS_HREF) ||
     pathIsCut(pathname, V50_CHAT_HREF)
   );
+}
+
+/** v50 screens, also on v52. v52 keeps that chrome and swaps the tenancy journey sheet. */
+export function usesV50Cut(pathname: string) {
+  return isV50Path(pathname) || isV52Path(pathname);
 }
 
 export function isV49Path(pathname: string) {
@@ -426,7 +465,7 @@ export function isV47Path(pathname: string) {
 
 /** v46 through v50 chat: clarification, real sources, and the debug download. */
 export function usesAskNext(pathname: string) {
-  return isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname);
+  return isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname);
 }
 
 export function isV44Path(pathname: string) {
@@ -442,10 +481,11 @@ export function isV44Path(pathname: string) {
 
 /** Ask TeMPo AI on the dashboard and in the chat, from v43 through v50. */
 export function usesAskCut(pathname: string) {
-  return isV43Path(pathname) || isV44Path(pathname) || isV45Path(pathname) || isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname);
+  return isV43Path(pathname) || isV44Path(pathname) || isV45Path(pathname) || isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname);
 }
 
 export function askChatHref(pathname: string) {
+  if (isV52Path(pathname)) return V52_CHAT_HREF;
   if (isV50Path(pathname)) return V50_CHAT_HREF;
   if (isV49Path(pathname)) return V49_CHAT_HREF;
   if (isV48Path(pathname)) return V48_CHAT_HREF;
@@ -479,7 +519,7 @@ export function isV42Path(pathname: string) {
 
 /** v41 product behaviour, also on v42, v43, v44, and v45. Later cuts change the chat and the menu. */
 export function usesV41Cut(pathname: string) {
-  return isV41Path(pathname) || isV42Path(pathname) || isV43Path(pathname) || isV44Path(pathname) || isV45Path(pathname) || isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname);
+  return isV41Path(pathname) || isV42Path(pathname) || isV43Path(pathname) || isV44Path(pathname) || isV45Path(pathname) || isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname);
 }
 
 export function isV41Path(pathname: string) {
@@ -682,11 +722,16 @@ export function isV31Path(pathname: string) {
     pathIsCut(pathname, V50_PROCESS_HREF) ||
     pathIsCut(pathname, V50_WORKS_HREF) ||
     pathIsCut(pathname, V50_SETTINGS_HREF) ||
-    pathIsCut(pathname, V50_CHAT_HREF)
+    pathIsCut(pathname, V50_CHAT_HREF) ||
+    pathIsCut(pathname, V52_HOME_HREF) ||
+    pathIsCut(pathname, V52_PROCESS_HREF) ||
+    pathIsCut(pathname, V52_WORKS_HREF) ||
+    pathIsCut(pathname, V52_SETTINGS_HREF) ||
+    pathIsCut(pathname, V52_CHAT_HREF)
   );
 }
 
-/** Stay on the same cut the user is already in. Live default is v34. */
+/** Stay on the same cut the user is already in. Unversioned Home, Process, and Projects open v52. */
 export function cutHomeHref(pathname: string) {
   return `/home-${cutIdFromPath(pathname)}`;
 }

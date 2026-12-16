@@ -22,7 +22,7 @@ import {
   setV31Archived,
   writeV31Completed,
 } from "@/lib/process-v31-works";
-import { isV48Path, isV50Path, usesV37Cut } from "@/lib/process-v31-preview";
+import { isV48Path, usesV50Cut, usesV37Cut } from "@/lib/process-v31-preview";
 import { V35_INTRO_KEY } from "@/lib/process-v35";
 import {
   readV37Works,
@@ -331,7 +331,7 @@ const V37_SEED_IDS = new Set([
 export function syncV48DashProjects(role: Role, screenId: string) {
   if (typeof window === "undefined") return;
   const path = window.location.pathname;
-  if (!isV48Path(path) && !isV50Path(path)) return;
+  if (!isV48Path(path) && !usesV50Cut(path)) return;
   const unit = v37UnitById("u-301");
   if (!unit) return;
   const story = readV31WorksStory();
