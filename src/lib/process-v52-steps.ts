@@ -1,4 +1,4 @@
-/** Tenancy Journey Steps from Latest Blueprint (1).xlsx, sheet Tenancy Journey Steps. Project officer and contractor description columns are marked ignore for now, so every role reads the tenant description. */
+/** Tenancy Journey Steps from Latest Blueprint(Tenancy Journey Steps) (1).csv. Project officer and contractor description columns are marked ignore for now, so every role reads the tenant description. Hoarding design review and the tools permit are left out; those rows are for a later cut. */
 export type V52System = { label: string; href?: string };
 export type V52Step = {
   no: number;
@@ -52,7 +52,7 @@ export const V52_STEPS: V52Step[] = [
       "Your Project Officer creates your tenant, brand and outlet records in OneCalendar — CAG's permit platform.",
       "Your contractor then creates their own OneCalendar account, applies for terminal access (approved by your Project Officer), and applies for unit access, which you (tenant) approves in OneCalendar.",
       "No renovation paperwork can move until these accounts and accesses exist.",
-      "Renovation guidelines, latest forms and templates can also be found on OneCalendar."
+      "Renovation guidelines, latest forms and templates can also be found on OneCalendar"
     ],
     "people": [
       "Tenant",
@@ -489,7 +489,7 @@ export const V52_STEPS: V52Step[] = [
     "no": 12,
     "phase": "SetUp",
     "stage": "Kickoff Meeting",
-    "step": "Systems Drawings Review - What should we name this step",
+    "step": "Sharing of Outlet Drawing",
     "type": "Mandatory",
     "area": "",
     "unitType": "",
@@ -575,38 +575,6 @@ export const V52_STEPS: V52Step[] = [
   {
     "no": 14,
     "phase": "SetUp",
-    "stage": "Design Review",
-    "step": "Submission of Outlet Design for Review",
-    "type": "Mandatory",
-    "area": "",
-    "unitType": "",
-    "workScope": "",
-    "terminal": "",
-    "unitFeature": "",
-    "audience": "",
-    "areaWhy": "",
-    "unitTypeWhy": "",
-    "workScopeWhy": "",
-    "terminalWhy": "",
-    "unitFeatureWhy": "",
-    "audienceWhy": "",
-    "description": [
-      "Hoarding design to be submmited to CAG Project Officer for review and approval.",
-      "Tenant should only print hoarding design after CAG's approval.",
-      "If installed hoarding sticker is not based on what CAG approved, tenant is to rectify immediately."
-    ],
-    "people": [],
-    "systems": [],
-    "documents": [],
-    "action": "",
-    "bannerHint": "",
-    "bannerCta": "",
-    "slaShow": "",
-    "sla": ""
-  },
-  {
-    "no": 15,
-    "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Joint Site Inspection (JSI)",
     "type": "Mandatory",
@@ -646,7 +614,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before works commence"
   },
   {
-    "no": 16,
+    "no": 15,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Permit to Work (PTW) Application and Project Screener",
@@ -692,7 +660,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before works commence"
   },
   {
-    "no": 17,
+    "no": 16,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Submit Work Application onto One Calendar",
@@ -738,7 +706,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before works commence"
   },
   {
-    "no": 18,
+    "no": 17,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Multi-Party Review by Changi Airport Group Stakeholders",
@@ -784,7 +752,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 19,
+    "no": 18,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Requests / Permissions Outside OneCalendar",
@@ -802,11 +770,11 @@ export const V52_STEPS: V52Step[] = [
     "unitFeatureWhy": "",
     "audienceWhy": "",
     "description": [
-      "Some permissions are still settled by email, outside OneCalendar — for example:",
-      "kerbside use (Airport Operations)",
+      "Reach out to your Project Officer if the following is required:",
+      "kerbside use/drop off",
       "landside roadway permits",
       "road-closure traffic management plans (required for any works that close roads, including anything affecting fire-engine access)",
-      "structural requests such as load-bearing walls, beams or super-heavy items (CAG civil/structural team)"
+      "structural requests such as load-bearing walls, beams or super-heavy items"
     ],
     "people": [
       "Tenant",
@@ -824,7 +792,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 20,
+    "no": 19,
     "phase": "Build",
     "stage": "Handover",
     "step": "Handover of Site/Unit",
@@ -867,7 +835,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 21,
+    "no": 20,
     "phase": "Build",
     "stage": "Renovation",
     "step": "IFM Pre-Renovation Briefing",
@@ -902,7 +870,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 22,
+    "no": 21,
     "phase": "Build",
     "stage": "Renovation",
     "step": "Hoarding Installation",
@@ -922,7 +890,7 @@ export const V52_STEPS: V52Step[] = [
     "description": [
       "To enter transit, workers should have valid airport pass with \"D\" access.",
       "Hoarding and sticker installation works are to be done within 0100-0500hrs only.",
-      "Please note during delivery of materials, CAG carpet and floor must be protected (10mm plywood on 4mm underlay with grey felt carpet; 16mm plywood over recon marble in T4) must be laid before works begin."
+      "Please note during delivery of materials, CAG carpet and floor must be protected must be laid before works begin."
     ],
     "people": [
       "Tenant",
@@ -943,7 +911,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 23,
+    "no": 22,
     "phase": "Build",
     "stage": "Renovation",
     "step": "Renovation Works & Site Monitoring",
@@ -990,7 +958,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 24,
+    "no": 23,
     "phase": "Build",
     "stage": "Renovation",
     "step": "Fire Safety Tests",
@@ -1029,7 +997,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 25,
+    "no": 24,
     "phase": "Build",
     "stage": "Renovation",
     "step": "Pre-Opening Inspection (POI)",
@@ -1051,6 +1019,7 @@ export const V52_STEPS: V52Step[] = [
       "Your Project Officer schedules the Pre-Opening Inspection with stakeholders.",
       "Contractor to brings all plans in A3 format.",
       "IFM checks requirement compliance and AES checks fire safety compliance on site.",
+      "Tenant to ensure POS is installed before ops commencement.",
       "For outlet to commence operations, POI must be successful and tenant must produce a valid Fire Safety Certificate (FSC) from SCDF. Outlet will not be allowed to commence operations without valid FSC."
     ],
     "people": [
@@ -1075,7 +1044,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 26,
+    "no": 25,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Project Closure on OneCalendar",
@@ -1091,13 +1060,13 @@ export const V52_STEPS: V52Step[] = [
     "workScopeWhy": "",
     "terminalWhy": "",
     "unitFeatureWhy": "",
-    "audienceWhy": "step 28 and step 32, where should this be?",
+    "audienceWhy": "",
     "description": [
-      "After the store opens, log in to OneCalendar and submit the following:",
+      "Tenant to reminder contractor to log in to OneCalendar and submit the following:",
       "as-built drawings",
       "the Certificate of Fitness (COF)",
       "the FSSD Notice of Approval and Fire Safety Certificate (NOA/FSC)",
-      "The COF is endorsed by your EMA Licensed Electrical Worker and renewed annually.",
+      "The COF is endorsed by EMA Licensed Electrical Worker and renewed annually.",
       "Please submit within 7 days of ops commencement."
     ],
     "people": [
@@ -1124,10 +1093,10 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 27,
+    "no": 26,
     "phase": "Operate",
     "stage": "Operations",
-    "step": "Opening Announcement & Directory Update",
+    "step": "Updating of Changi Airport Digital Assets",
     "type": "Mandatory",
     "area": "",
     "unitType": "",
@@ -1140,17 +1109,28 @@ export const V52_STEPS: V52Step[] = [
     "workScopeWhy": "",
     "terminalWhy": "",
     "unitFeatureWhy": "",
-    "audienceWhy": "The opening announcement on changiairport.com is published by the Project Officer, not the tenant.\nLL: I don't think we need to tell tenant that we publish their store opening?",
+    "audienceWhy": "",
     "description": [
-      "Project Officer to send out store opening email and upload on WorkVivo."
+      "Your Project Officer will be creating your shop listing on CA.com, please provide the following information via email:",
+      "1. Shop Name (English)",
+      "2. Description (English)",
+      "3. Shop Name (Chinese)",
+      "4. Description (Chinese)",
+      "5. Logo (Recommended Dimension: 240x240 pixels)",
+      "6. Product Image #1 (Pano) (Recommended Dimension: 956x1500 pixels)",
+      "7. Product Image #2 (Short Listing) (Recommended Dimension: 1500x1082 pixels)",
+      "8. Product Image #3 (Long Listing) (Recommended Dimension: 957x1500 pixels)",
+      "9. CA/JCA Web Masthead Image (Recommended Dimension: 1920x500)",
+      "10. CA/JCA Mobile Masthead Image (Recommended Dimension: 320x225)",
+      "11. Changi App Masthead Image (Recommended Dimension: 1500x1082)",
+      "File naming convention should include Brand name and Dimensions."
     ],
     "people": [
       "Project Officer"
     ],
     "systems": [],
     "documents": [
-      "Tenant Directory Taxonomy",
-      "Template Email on Store Opening"
+      "Tenant Directory Taxonomy"
     ],
     "action": "",
     "bannerHint": "",
@@ -1159,7 +1139,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 28,
+    "no": 27,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Permit to Work (PTW) Application and Project Screener (If required)",
@@ -1202,7 +1182,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before renovation works commence"
   },
   {
-    "no": 29,
+    "no": 28,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Submit Work Application onto One Calendar",
@@ -1248,55 +1228,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before renovation works commence"
   },
   {
-    "no": 30,
-    "phase": "Operate",
-    "stage": "After store opening",
-    "step": "Opening Document Submission",
-    "type": "Mandatory",
-    "area": "",
-    "unitType": "",
-    "workScope": "",
-    "terminal": "",
-    "unitFeature": "",
-    "audience": "",
-    "areaWhy": "",
-    "unitTypeWhy": "",
-    "workScopeWhy": "",
-    "terminalWhy": "",
-    "unitFeatureWhy": "",
-    "audienceWhy": "step 28 and step 32, where should this be?",
-    "description": [
-      "After the store opens, log in to OneCalendar and submit the following:",
-      "as-built drawings",
-      "the Certificate of Fitness (COF)",
-      "the FSSD Notice of Approval and Fire Safety Certificate (NOA/FSC)",
-      "The COF is endorsed by your EMA Licensed Electrical Worker and renewed annually.",
-      "Please submit within 7 days of ops commencement."
-    ],
-    "people": [
-      "Tenant",
-      "Licensed Electrical Worker"
-    ],
-    "systems": [
-      {
-        "label": "OneCalendar",
-        "href": "https://one-calendar.changiairport.com/OneCalendar/Login"
-      }
-    ],
-    "documents": [
-      "As-Built Drawings",
-      "Certificate of Fitness",
-      "Fire Safety Certificate",
-      "Application for new Certificate of Fitness (New Tenant)"
-    ],
-    "action": "",
-    "bannerHint": "",
-    "bannerCta": "",
-    "slaShow": "",
-    "sla": ""
-  },
-  {
-    "no": 31,
+    "no": 29,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Conducting regular services and report submission",
@@ -1345,7 +1277,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 32,
+    "no": 30,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Annual Fire Safety Declaration & Training",
@@ -1385,7 +1317,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 33,
+    "no": 31,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Declaration (Sales and Staff)",
@@ -1434,7 +1366,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 34,
+    "no": 32,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Annual Electrical Installation Licensing Renewal",
@@ -1473,7 +1405,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 35,
+    "no": 33,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Reinstatement Requirements & Plan Alignment",
@@ -1515,7 +1447,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 36,
+    "no": 34,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Permit to Work (PTW) Application and Project Screener (Reinstatement)",
@@ -1557,7 +1489,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before reinstatement works commence"
   },
   {
-    "no": 37,
+    "no": 35,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Submit Work Application onto One Calendar",
@@ -1600,7 +1532,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 38,
+    "no": 36,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Multi-Party Review by Changi Airport Group Stakeholders",
@@ -1639,7 +1571,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 39,
+    "no": 37,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Point of Sales Removal",
@@ -1676,7 +1608,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 40,
+    "no": 38,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Reinstatement Works",
@@ -1713,7 +1645,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 41,
+    "no": 39,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Pre-Takeover Inspection",
@@ -1751,7 +1683,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 42,
+    "no": 40,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Takeover Meeting",
