@@ -1644,6 +1644,7 @@ export function ProcessV31Page() {
                               ) : undefined
                             }
                             officerStep={v52 && Boolean(card.sheetOfficerOnly)}
+                            contractorStep={!v52}
                           />
                         </StepInset>
                       );

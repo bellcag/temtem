@@ -253,6 +253,7 @@ export function JourneyStepV50({
   banner,
   ahead,
   officerStep = false,
+  contractorStep = true,
 }: {
   stepNo: number;
   title: string;
@@ -264,8 +265,10 @@ export function JourneyStepV50({
   banner?: { title?: string; hint: string; label: string; href?: string; phoneTitle?: string; phoneHint?: string };
   ahead?: ReactNode;
   officerStep?: boolean;
+  /** v50 paints this from a contractor-led bullet. v52 leaves it off. */
+  contractorStep?: boolean;
 }) {
-  const showContractor = !officerStep && contractorCompletes(lines);
+  const showContractor = contractorStep && !officerStep && contractorCompletes(lines);
   return (
     <article className="relative flex min-w-0 flex-col gap-6 px-6 py-6 tablet:px-8 tablet:py-6">
       {officerStep ? (
@@ -278,7 +281,7 @@ export function JourneyStepV50({
           <DlsTooltipTip label="Contractor Step" text={CONTRACTOR_STEP_TIP} />
         </span>
       ) : null}
-      <div className={cn("flex min-w-0 items-center gap-2", officerStep ? "tablet:pr-44" : "tablet:pr-36")}>
+      <div className={cn("flex min-w-0 items-center gap-2", officerStep ? "tablet:pr-44" : showContractor ? "tablet:pr-36" : undefined)}>
         <span className="grid size-6 shrink-0 place-items-center rounded-full border border-grey-300 text-xs leading-4 text-grey-600 tablet:size-8 tablet:text-sm tablet:leading-[18px]">
           {stepNo}
         </span>
