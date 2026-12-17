@@ -18,6 +18,73 @@ const WHO: Record<Role, V26TellLine["who"]> = {
 
 const INTERNAL = /onedrive|newforma|sharepoint|hard disk|key management system|procurement|customer discovery/i;
 
+/**
+ * Document Library addresses for names that appear on a v52 step.
+ * The address is the cell hyperlink. The cell text is often only the file name.
+ * `internal` follows column G, CAG Internal Only.
+ */
+const DOCUMENT_LINKS: { name: string; href: string; internal?: boolean }[] = [
+  {
+    name: "Tenant Contractor Kit",
+    href: "https://changiairport-my.sharepoint.com/:b:/r/personal/eileen_tan_hb_changiairport_com/Documents/Working%20folder/Docs/Tenant-Contractor_Kit_Oct25.pdf?d=w53485fe5f3ec44888f3ef982c521b84c&csf=1&web=1&e=feJEIP",
+  },
+  {
+    name: "Joint Site Inspection (JSI) Form",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/OneCalendar/Shared%20Documents/One%20Calendar%20Document%20Repository/3.%20Materials%20relating%20to%20each%20Project%20Category/Terminal,%20Tenant,%20Blanket,%20Ceiling%20Project%20Category/AES%20Isolation%20-%20Joint%20Site%20Inspection%20Form%20JSI_Form_V6_2023.pdf?csf=1&web=1&e=4TebV4",
+  },
+  {
+    name: "Fire Safety Requirements",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/AES/Policy%20%26%20Requirements/Renovation%20Requirements%20Version%202.0%20Jun%202026%20(1).pdf?d=w0e8eaae30947425ab9213e0bf20ceaff&csf=1&web=1&e=Ckb9TJ",
+  },
+  {
+    name: "Letter of Indemnity (LOI) Template",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/iFM/Letter%20of%20Indemnity%20(2026).pdf?d=w6173324e49674aac887c68e870b8077b&csf=1&web=1&e=9yMhzE",
+  },
+  {
+    name: "Method Statement Template",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/iFM/MOS_12-May-2025_1223PM_6zHDyt_003.pdf?d=w5f97a31d346743d3a7d92bbf81a6d06a&csf=1&web=1&e=ddBEkX",
+  },
+  {
+    name: "Risk Assessment Form",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/iFM/RA_12-May-2025_0206PM_3KUDW0_004.pdf?d=w3d8c100104f74e80a40162cb7bc67f37&csf=1&web=1&e=6YeV1l",
+  },
+  {
+    name: "Renovation Requirements",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/iFM/Renovation%20Requirements%20Version%202.0%20Jun%202026%20(1).pdf?d=w8a8b502f13384d58befa52eb7416f870&csf=1&web=1&e=bpkkTM",
+  },
+  {
+    name: "Hoarding Plan Template",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/iFM/WH%20SMITH%20@%20T3%20AS_HOARDING%20PLANS_2026-08-05%20(3).pdf?d=w9feb28aa83b143ba8c8bad7328a43b25&csf=1&web=1&e=Gb49ub",
+  },
+  {
+    name: "Letter of Undertaking (LOU) Template",
+    href: "https://changiairport.sharepoint.com/:w:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/Comm/Letter%20of%20Undertaking%20Draft.doc?d=w404f2e8b66cc482da9f630d6b1a6e592&csf=1&web=1&e=UmVPBr",
+  },
+  {
+    name: "Application for renewal of Certificate of Fitness (Returning Tenant)",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/iFM/Certificate_of_Fitness__Renewal__Forms.pdf?d=wac3a5f3fe15a4f1b8b1d190f5af7373d&csf=1&web=1&e=UKHNUu",
+  },
+  {
+    name: "T1 - T4 Basement Direction Guide",
+    href: "https://changiairport.sharepoint.com/:b:/r/sites/ComTempoSquad/Shared%20Documents/Document%20Library/iFM/T1%20T2%20T3%20T4%20Basement%20Access%20Directions.pdf?d=w7689b5a4d78b4b77bec26037049388a8&csf=1&web=1&e=YRfs7O",
+  },
+  {
+    name: "Template Email on Quality Service Management (QSM) Training",
+    href: "https://changiairport-my.sharepoint.com/:u:/p/deon_jong/IQAmRIKqwzlVRrExYzt6sOy_AXFgsu5-0xnQdWSHZmve0pc?e=VoQaUT",
+    internal: true,
+  },
+];
+
+function linkKey(name: string) {
+  return name.replace(/[—–-]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+export function v52DocumentHref(name: string, role: Role = "tenant") {
+  const hit = DOCUMENT_LINKS.find((row) => linkKey(row.name) === linkKey(name));
+  if (!hit || (hit.internal && role !== "officer")) return undefined;
+  return hit.href;
+}
+
 function slug(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
@@ -90,7 +157,7 @@ function toCard(step: V52Step, role: Role): V26Card {
     sources: [],
     sheetPeople: step.people,
     sheetSystemLinks: step.systems.filter((system) => role === "officer" || !INTERNAL.test(system.label)),
-    sheetDocs: step.documents,
+    sheetDocs: step.documents.filter((label) => role === "officer" || !INTERNAL.test(label)),
     sheetBecause: because(step),
     sheetConditions: conditions(step),
     sheetBanner: step.bannerHint || step.action,

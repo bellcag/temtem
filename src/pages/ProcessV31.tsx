@@ -52,10 +52,10 @@ import {
   type SectionMenuRow,
 } from "@/components/v31/PhaseGuide";
 import { PossibleWorks } from "@/components/v31/PossibleWorks";
-import { isV34Path, isV35Path, isV36Path, isV37Path, isV47Path, isV48Path, isV49Path, isV52Path, usesV41Cut, usesV50Cut, processV31Href, usesV35Flow, usesV36Chrome, usesV37Cut, usesV38Modules, usesV40Cut, worksV31Href } from "@/lib/process-v31-preview";
+import { isV34Path, isV35Path, isV36Path, isV37Path, isV47Path, isV48Path, isV49Path, isV52Path, isV53Path, usesV41Cut, usesV50Cut, processV31Href, usesV35Flow, usesV36Chrome, usesV37Cut, usesV38Modules, usesV40Cut, worksV31Href } from "@/lib/process-v31-preview";
 import { v38JourneyAsks, v38JourneyPhases } from "@/lib/process-v38-guide";
 import { v40JourneyAsks, v40JourneyPhases } from "@/lib/process-v40-guide";
-import { v52JourneyAsks, v52JourneyPhases } from "@/lib/process-v52-guide";
+import { v52DocumentHref, v52JourneyAsks, v52JourneyPhases } from "@/lib/process-v52-guide";
 import { v35FreshSteps } from "@/lib/process-v35-updates";
 import { v35StepUpdates } from "@/lib/process-v35-updates";
 import {
@@ -1032,7 +1032,7 @@ function v40SheetSystems(
 export function ProcessV31Page() {
   const ctx = useV26Unit();
   const location = useLocation();
-  const v52 = isV52Path(location.pathname);
+  const v52 = isV52Path(location.pathname) || isV53Path(location.pathname);
   const v40 = usesV40Cut(location.pathname);
   const v41 = usesV41Cut(location.pathname);
   const v48 = isV48Path(location.pathname);
@@ -1613,6 +1613,14 @@ export function ProcessV31Page() {
                             title={resolved.title}
                             lines={stepLines}
                             people={card.sheetPeople ?? []}
+                            documents={
+                              v52
+                                ? (card.sheetDocs ?? []).map((label) => ({
+                                    label,
+                                    href: v52DocumentHref(label, ctx.role),
+                                  }))
+                                : []
+                            }
                             systems={(card.sheetSystemLinks ?? []).map((system) => ({
                               label: system.label,
                               href: system.href,

@@ -1,4 +1,4 @@
-/** Tenancy Journey Steps from Latest Blueprint(Tenancy Journey Steps) (1).csv. Project officer and contractor description columns are marked ignore for now, so every role reads the tenant description. Hoarding design review and the tools permit are left out; those rows are for a later cut. */
+/** Tenancy Journey Steps from Latest Blueprint (2).xlsx, 17 Dec 2026. Project officer and contractor description columns stay unused, so every role reads the tenant description. Instruction cells and unfilled “insert … here” placeholders stay off the card. */
 export type V52System = { label: string; href?: string };
 export type V52Step = {
   no: number;
@@ -202,46 +202,6 @@ export const V52_STEPS: V52Step[] = [
     "no": 5,
     "phase": "SetUp",
     "stage": "Tenancy Platform Onboarding",
-    "step": "Set Up WebEpic Account",
-    "type": "Mandatory",
-    "area": "",
-    "unitType": "",
-    "workScope": "",
-    "terminal": "",
-    "unitFeature": "",
-    "audience": "",
-    "areaWhy": "",
-    "unitTypeWhy": "Only Retail and F&B tenants bill through CAG's electrical/sales system, so only they need a WebEpic account.",
-    "workScopeWhy": "",
-    "terminalWhy": "",
-    "unitFeatureWhy": "",
-    "audienceWhy": "",
-    "description": [
-      "Your Project Officer will remind you to submit the WebEpic account creation form via the Enterprise Portal; you then apply for the account directly on WebEpic."
-    ],
-    "people": [
-      "Tenant",
-      "Project Officer"
-    ],
-    "systems": [
-      {
-        "label": "WebEpic",
-        "href": "https://ccnwebepic.ccnexchange.com/epic/cagshome.htm"
-      }
-    ],
-    "documents": [
-      "Template Email on Electrical / WebEpic account creation form"
-    ],
-    "action": "",
-    "bannerHint": "",
-    "bannerCta": "",
-    "slaShow": "",
-    "sla": ""
-  },
-  {
-    "no": 6,
-    "phase": "SetUp",
-    "stage": "Tenancy Platform Onboarding",
     "step": "Point of Sales (POS) Setup",
     "type": "Mandatory",
     "area": "",
@@ -276,80 +236,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 7,
-    "phase": "SetUp",
-    "stage": "Tenancy Platform Onboarding",
-    "step": "Airport Pass In Changi Airport (APIC) Account Setup",
-    "type": "Conditional",
-    "area": "Airside",
-    "unitType": "",
-    "workScope": "",
-    "terminal": "",
-    "unitFeature": "",
-    "audience": "Officer only",
-    "areaWhy": "Only outlets within Transit area will require APIC account",
-    "unitTypeWhy": "",
-    "workScopeWhy": "",
-    "terminalWhy": "",
-    "unitFeatureWhy": "",
-    "audienceWhy": "",
-    "description": [
-      "Your Project Officer will reach out for infomation to create Airport Pass In Changi Airport (APIC) account.",
-      "This account is required to create airport passes for your team, which includes contractors, delivery team, etc."
-    ],
-    "people": [
-      "Tenant",
-      "Project Officer"
-    ],
-    "systems": [
-      {
-        "label": "APIC",
-        "href": "https://apic.changiairport.com/"
-      }
-    ],
-    "documents": [],
-    "action": "",
-    "bannerHint": "",
-    "bannerCta": "",
-    "slaShow": "",
-    "sla": ""
-  },
-  {
-    "no": 8,
-    "phase": "SetUp",
-    "stage": "Tenancy Platform Onboarding",
-    "step": "LMS account creation",
-    "type": "Mandatory",
-    "area": "",
-    "unitType": "",
-    "workScope": "",
-    "terminal": "",
-    "unitFeature": "",
-    "audience": "",
-    "areaWhy": "",
-    "unitTypeWhy": "",
-    "workScopeWhy": "",
-    "terminalWhy": "",
-    "unitFeatureWhy": "",
-    "audienceWhy": "",
-    "description": [
-      "Lease Management (LMS) account is created for you.",
-      "LMS to be used for sales declaration."
-    ],
-    "people": [
-      "Tenant",
-      "Project Officer"
-    ],
-    "systems": [],
-    "documents": [],
-    "action": "",
-    "bannerHint": "",
-    "bannerCta": "",
-    "slaShow": "",
-    "sla": ""
-  },
-  {
-    "no": 9,
+    "no": 6,
     "phase": "SetUp",
     "stage": "Tenancy Platform Onboarding",
     "step": "TOPAZ account (Service Report Submission)",
@@ -383,7 +270,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 10,
+    "no": 7,
     "phase": "SetUp",
     "stage": "Kick off Meeting",
     "step": "Kick off Meeting",
@@ -429,7 +316,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 11,
+    "no": 8,
     "phase": "SetUp",
     "stage": "Post-Kick off",
     "step": "Kick off Documents Shared",
@@ -486,7 +373,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 12,
+    "no": 9,
     "phase": "SetUp",
     "stage": "Kickoff Meeting",
     "step": "Sharing of Outlet Drawing",
@@ -529,7 +416,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 13,
+    "no": 10,
     "phase": "SetUp",
     "stage": "Design Review",
     "step": "Submission of Outlet Design for Review",
@@ -573,7 +460,39 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 14,
+    "no": 11,
+    "phase": "SetUp",
+    "stage": "Design Review",
+    "step": "Submission of Hoarding Design for Review",
+    "type": "Mandatory",
+    "area": "",
+    "unitType": "",
+    "workScope": "",
+    "terminal": "",
+    "unitFeature": "",
+    "audience": "",
+    "areaWhy": "",
+    "unitTypeWhy": "",
+    "workScopeWhy": "",
+    "terminalWhy": "",
+    "unitFeatureWhy": "",
+    "audienceWhy": "",
+    "description": [
+      "Hoarding design to be submmited to CAG Project Officer for review and approval.",
+      "Tenant should only print hoarding design after CAG's approval.",
+      "If installed hoarding sticker is not based on what CAG approved, tenant is to rectify immediately."
+    ],
+    "people": [],
+    "systems": [],
+    "documents": [],
+    "action": "",
+    "bannerHint": "",
+    "bannerCta": "",
+    "slaShow": "",
+    "sla": ""
+  },
+  {
+    "no": 12,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Joint Site Inspection (JSI)",
@@ -614,7 +533,43 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before works commence"
   },
   {
-    "no": 15,
+    "no": 13,
+    "phase": "SetUp",
+    "stage": "Permit Application",
+    "step": "Tools Permit Application",
+    "type": "Conditional",
+    "area": "Airside",
+    "unitType": "",
+    "workScope": "",
+    "terminal": "T4",
+    "unitFeature": "",
+    "audience": "",
+    "areaWhy": "",
+    "unitTypeWhy": "",
+    "workScopeWhy": "",
+    "terminalWhy": "",
+    "unitFeatureWhy": "",
+    "audienceWhy": "",
+    "description": [
+      "As Terminal 4 is a sterile zone, contractors are required to register the tools before being allowed to bring pass transit area.",
+      "Contractors are to complete tools permit application via Microsoft forms."
+    ],
+    "people": [],
+    "systems": [
+      {
+        "label": "Microsoft Forms",
+        "href": "https://forms.cloud.microsoft/pages/responsepage.aspx?id=NJmMJfoiSECEyMUrRzGHzupajK1iiKVFj259JLAVKFZUMTkwODBYT1FKNThLWURIQ1I0T0JGSzlBWC4u&route=shorturl"
+      }
+    ],
+    "documents": [],
+    "action": "",
+    "bannerHint": "",
+    "bannerCta": "",
+    "slaShow": "",
+    "sla": ""
+  },
+  {
+    "no": 14,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Permit to Work (PTW) Application and Project Screener",
@@ -660,7 +615,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before works commence"
   },
   {
-    "no": 16,
+    "no": 15,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Submit Work Application onto One Calendar",
@@ -706,7 +661,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before works commence"
   },
   {
-    "no": 17,
+    "no": 16,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Multi-Party Review by Changi Airport Group Stakeholders",
@@ -752,7 +707,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 18,
+    "no": 17,
     "phase": "SetUp",
     "stage": "Permit Application",
     "step": "Requests / Permissions Outside OneCalendar",
@@ -792,7 +747,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 19,
+    "no": 18,
     "phase": "Build",
     "stage": "Handover",
     "step": "Handover of Site/Unit",
@@ -835,7 +790,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 20,
+    "no": 19,
     "phase": "Build",
     "stage": "Renovation",
     "step": "IFM Pre-Renovation Briefing",
@@ -870,7 +825,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 21,
+    "no": 20,
     "phase": "Build",
     "stage": "Renovation",
     "step": "Hoarding Installation",
@@ -911,7 +866,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 22,
+    "no": 21,
     "phase": "Build",
     "stage": "Renovation",
     "step": "Renovation Works & Site Monitoring",
@@ -958,7 +913,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 23,
+    "no": 22,
     "phase": "Build",
     "stage": "Renovation",
     "step": "Fire Safety Tests",
@@ -997,7 +952,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 24,
+    "no": 23,
     "phase": "Build",
     "stage": "Renovation",
     "step": "Pre-Opening Inspection (POI)",
@@ -1044,7 +999,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 25,
+    "no": 24,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Project Closure on OneCalendar",
@@ -1093,7 +1048,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 26,
+    "no": 25,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Updating of Changi Airport Digital Assets",
@@ -1139,7 +1094,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 27,
+    "no": 26,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Permit to Work (PTW) Application and Project Screener (If required)",
@@ -1182,7 +1137,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before renovation works commence"
   },
   {
-    "no": 28,
+    "no": 27,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Submit Work Application onto One Calendar",
@@ -1228,7 +1183,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before renovation works commence"
   },
   {
-    "no": 29,
+    "no": 28,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Conducting regular services and report submission",
@@ -1247,7 +1202,8 @@ export const V52_STEPS: V52Step[] = [
     "audienceWhy": "",
     "description": [
       "Tenant is to conduct regular servicing and keep copy of service report.",
-      "Check in with your Project Officer on what sort of servicing works are required for your unit."
+      "Check in with your Project Officer on what sort of servicing works are required for your unit.",
+      "Monthly submissions to be done via TOPAZ email prompt"
     ],
     "people": [
       "Tenant",
@@ -1277,7 +1233,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 30,
+    "no": 29,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Annual Fire Safety Declaration & Training",
@@ -1304,7 +1260,8 @@ export const V52_STEPS: V52Step[] = [
     ],
     "systems": [
       {
-        "label": "Tenant Fire Safety Declaration Portal: share.articulate.com/t9SX8xnMAjCSZTN3QdMh0"
+        "label": "Tenant Fire Safety Declaration Portal",
+        "href": "https://share.articulate.com/t9SX8xnMAjCSZTN3QdMh0"
       }
     ],
     "documents": [
@@ -1317,56 +1274,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 31,
-    "phase": "Operate",
-    "stage": "Operations",
-    "step": "Declaration (Sales and Staff)",
-    "type": "Mandatory",
-    "area": "",
-    "unitType": "",
-    "workScope": "",
-    "terminal": "",
-    "unitFeature": "",
-    "audience": "",
-    "areaWhy": "",
-    "unitTypeWhy": "",
-    "workScopeWhy": "",
-    "terminalWhy": "",
-    "unitFeatureWhy": "",
-    "audienceWhy": "",
-    "description": [
-      "Tenant is required to declare monthly sales through the Lease Management System.",
-      "Tenant is required to declare manpower and staffing on Salesforce",
-      "Changi Rewards declaration"
-    ],
-    "people": [
-      "Tenant"
-    ],
-    "systems": [
-      {
-        "label": "Lease Management System (LMS)",
-        "href": "https://tenantleaseportal.changiairport.com/CAG-TenantPortal/applogin.aspx"
-      },
-      {
-        "label": "Changi Rewards Tenant Portal",
-        "href": "https://admin.changirewards.com/#/login"
-      },
-      {
-        "label": "Salesforce",
-        "href": "https://changiairport.my.salesforce.com/?ec=302&startURL=%2Fhome%2Fhome.jsp"
-      }
-    ],
-    "documents": [
-      "Financial Reports"
-    ],
-    "action": "",
-    "bannerHint": "",
-    "bannerCta": "",
-    "slaShow": "",
-    "sla": ""
-  },
-  {
-    "no": 32,
+    "no": 30,
     "phase": "Operate",
     "stage": "Operations",
     "step": "Annual Electrical Installation Licensing Renewal",
@@ -1405,7 +1313,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 33,
+    "no": 31,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Reinstatement Requirements & Plan Alignment",
@@ -1447,7 +1355,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 34,
+    "no": 32,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Permit to Work (PTW) Application and Project Screener (Reinstatement)",
@@ -1489,7 +1397,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": "4 weeks before reinstatement works commence"
   },
   {
-    "no": 35,
+    "no": 33,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Submit Work Application onto One Calendar",
@@ -1532,7 +1440,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 36,
+    "no": 34,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Multi-Party Review by Changi Airport Group Stakeholders",
@@ -1571,7 +1479,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 37,
+    "no": 35,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Point of Sales Removal",
@@ -1608,7 +1516,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 38,
+    "no": 36,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Reinstatement Works",
@@ -1645,7 +1553,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 39,
+    "no": 37,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Pre-Takeover Inspection",
@@ -1683,7 +1591,7 @@ export const V52_STEPS: V52Step[] = [
     "sla": ""
   },
   {
-    "no": 40,
+    "no": 38,
     "phase": "Exit",
     "stage": "Reinstatement",
     "step": "Takeover Meeting",

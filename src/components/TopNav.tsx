@@ -7,7 +7,7 @@ import { useApp, type Role } from "@/lib/app-state";
 import { V48_DASH_EVENT, V48_DASH_SCREENS, v48DashFrom, v50DashFrom, writeV48DashScreen, writeV50DashScreen } from "@/lib/dashboard-v48-screens";
 import { V47_DASH_EMPTY, V47_DASH_EVENT, readV47DashEmpty, writeV47DashEmpty, type V47DashEmpty } from "@/lib/dashboard-v47-preview";
 import { jobById, readSavedJobId } from "@/lib/process-job-context";
-import { V48_HOME_HREF, V50_HOME_HREF, V52_HOME_HREF, cutHomeHref } from "@/lib/process-v31-preview";
+import { V48_HOME_HREF, V50_HOME_HREF, V52_HOME_HREF, V53_HOME_HREF, cutHomeHref } from "@/lib/process-v31-preview";
 import { applyV31WorksStory, readV31WorksStory, V31_WORKS_STORY_CHANGED, V37_WORKS_STORIES, type V31WorksStory } from "@/lib/process-v31-seed";
 import { DEMO_EMAILS } from "@/lib/auth-accounts";
 import { V37_CHANGED, v37SignedInLabel } from "@/lib/process-v37";
@@ -59,7 +59,7 @@ const ICON_LEAF: Record<string, { w: number; h: number }> = {
   logout: { w: 13.76, h: 16.32 },
 };
 
-function navFor(prefix: "v44" | "v47" | "v48" | "v49" | "v50" | "v52"): NavItem[] {
+function navFor(prefix: "v44" | "v47" | "v48" | "v49" | "v50" | "v52" | "v53"): NavItem[] {
   const ask: NavItem = { to: `/chat-${prefix}`, label: "Ask TeMPo AI", icon: "message-chat" };
   const items: NavItem[] = [
     {
@@ -76,7 +76,7 @@ function navFor(prefix: "v44" | "v47" | "v48" | "v49" | "v50" | "v52"): NavItem[
     { to: "/contacts", label: "Contacts", icon: "contacts" },
   ];
   if (prefix === "v44") items.unshift({ to: `/home-${prefix}`, label: "Home", icon: "home" });
-  if (prefix === "v47" || prefix === "v50" || prefix === "v52") return [...items, ask];
+  if (prefix === "v47" || prefix === "v50" || prefix === "v52" || prefix === "v53") return [...items, ask];
   items.splice(prefix === "v44" ? 3 : 2, 0, ask);
   return items;
 }
@@ -298,7 +298,9 @@ export function TopNav() {
       window.removeEventListener(V47_DASH_EVENT, refresh);
     };
   }, []);
-  const prefix: "v44" | "v47" | "v48" | "v49" | "v50" | "v52" = location.pathname.includes("-v52") || cutHomeHref(location.pathname) === "/home-v52"
+  const prefix: "v44" | "v47" | "v48" | "v49" | "v50" | "v52" | "v53" = location.pathname.includes("-v53") || cutHomeHref(location.pathname) === "/home-v53"
+    ? "v53"
+    : location.pathname.includes("-v52") || cutHomeHref(location.pathname) === "/home-v52"
     ? "v52"
     : location.pathname.includes("-v50") || cutHomeHref(location.pathname) === "/home-v50"
     ? "v50"
@@ -309,8 +311,8 @@ export function TopNav() {
     : location.pathname.includes("-v47")
       ? "v47"
       : "v44";
-  const likeV50 = prefix === "v50" || prefix === "v52";
-  const homeHref = prefix === "v52" ? V52_HOME_HREF : likeV50 ? V50_HOME_HREF : V48_HOME_HREF;
+  const likeV50 = prefix === "v50" || prefix === "v52" || prefix === "v53";
+  const homeHref = prefix === "v53" ? V53_HOME_HREF : prefix === "v52" ? V52_HOME_HREF : likeV50 ? V50_HOME_HREF : V48_HOME_HREF;
   const lib = prefix === "v47" || prefix === "v48" || prefix === "v49" || likeV50;
   const accountCard = prefix === "v49" || likeV50;
   const dashScreen = prefix === "v48" ? v48DashFrom(location.state) : likeV50 ? v50DashFrom(location.state) : null;

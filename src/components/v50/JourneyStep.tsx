@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { DlsTooltip, DlsTooltipTip } from "@/components/dls/Tooltip";
 import { cn } from "@/lib/utils";
 import singleProfileIcon from "@/assets/figma/single-profile.svg";
+import documentsIcon from "@/assets/figma/documents-outline.svg";
 import widgetIcon from "@/assets/figma/widget.svg";
 import linkIcon from "@/assets/figma/link.svg";
+import fileIcon from "@/assets/figma/file-outline.svg";
 import caretUp from "@/assets/figma/caret-up.svg";
 import writeForms from "@/assets/figma/write-forms.svg";
 import openFolder from "@/assets/figma/open-folder.svg";
@@ -54,7 +56,7 @@ function SystemChip({ label, href }: { label: string; href?: string }) {
     return () => observer.disconnect();
   }, [label]);
   const className =
-    "inline-flex h-7 min-w-0 max-w-full items-center gap-1 rounded-full bg-purple-100 px-2 text-xs leading-4 font-bold text-purple-700 hover:bg-purple-200";
+    "inline-flex h-7 min-w-0 max-w-full items-center gap-1 rounded-full border border-grey-100 bg-grey-25 px-2 text-xs leading-4 font-bold text-purple-700 hover:bg-purple-100 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]";
   const body = (
     <>
       <Mask src={linkIcon} className="size-3" />
@@ -75,6 +77,46 @@ function SystemChip({ label, href }: { label: string; href?: string }) {
     )
   ) : (
     <span className={className}>{body}</span>
+  );
+  return overflow ? <HoverTip tip={label}>{chip}</HoverTip> : chip;
+}
+
+function DocumentChip({ label, href }: { label: string; href?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const check = () => setOverflow(node.scrollWidth > node.clientWidth + 1);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [label]);
+  const body = (
+    <>
+      <Mask src={fileIcon} className="size-3" />
+      <span ref={ref} className="truncate">
+        {label}
+      </span>
+    </>
+  );
+  const chip = href ? (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex h-7 min-w-0 max-w-full items-center gap-1 rounded-full border border-grey-100 bg-grey-25 px-2 text-xs leading-4 font-bold text-purple-700 hover:bg-purple-100 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
+    >
+      {body}
+    </a>
+  ) : (
+    <span
+      aria-disabled="true"
+      className="inline-flex h-7 min-w-0 max-w-full cursor-default items-center gap-1 rounded-full border border-grey-200 bg-grey-50 px-2 text-xs leading-4 font-bold text-grey-400"
+    >
+      {body}
+    </span>
   );
   return overflow ? <HoverTip tip={label}>{chip}</HoverTip> : chip;
 }
@@ -238,7 +280,8 @@ function ProjectOfficerStepChip() {
 /**
  * `_Components/TenancyJourney/JourneyStep`.
  * Desktop `6218:166949` and mobile `6220:166991`.
- * File group, lead, timing note, steps label, and works door stay hidden.
+ * v52 paints Documents from column V, between People and Systems.
+ * Lead, timing note, steps label, and works door stay hidden.
  * Contractor chip is desktop only.
  * v52 Officer only steps show the Project Officer Step chip.
  */
@@ -247,6 +290,7 @@ export function JourneyStepV50({
   title,
   lines,
   people,
+  documents = [],
   systems,
   timing,
   conditions = [],
@@ -259,6 +303,8 @@ export function JourneyStepV50({
   title: string;
   lines: string[];
   people: string[];
+  /** Column V. v52 only; v50 leaves this empty. href is set only when the library has a web address. */
+  documents?: { label: string; href?: string }[];
   systems: { label: string; href?: string }[];
   timing?: string;
   conditions?: { label: string; tip: string }[];
@@ -317,6 +363,21 @@ export function JourneyStepV50({
                     <span className="inline-flex h-[18px] max-w-full items-center rounded-[var(--radius-sm)] bg-grey-100 px-1.5 text-[11px] leading-[14px] font-bold text-grey-700">
                       {name}
                     </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {documents.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <h4 className="flex items-center gap-1.5 text-sm leading-[18px] font-bold text-grey-700">
+                <Mask src={documentsIcon} className="size-4" />
+                Documents
+              </h4>
+              <ul className="flex flex-wrap gap-2" aria-label="Documents">
+                {documents.map((doc) => (
+                  <li key={doc.label} className="max-w-full">
+                    <DocumentChip label={doc.label} href={doc.href} />
                   </li>
                 ))}
               </ul>

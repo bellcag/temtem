@@ -16,6 +16,12 @@ export const V52_WORKS_HREF = "/works-v52";
 export const V52_SETTINGS_HREF = "/settings-v52";
 export const V52_CHAT_HREF = "/chat-v52";
 
+export const V53_HOME_HREF = "/home-v53";
+export const V53_PROCESS_HREF = "/process-v53";
+export const V53_WORKS_HREF = "/works-v53";
+export const V53_SETTINGS_HREF = "/settings-v53";
+export const V53_CHAT_HREF = "/chat-v53";
+
 export const V49_HOME_HREF = "/home-v49";
 export const V49_PROCESS_HREF = "/process-v49";
 export const V49_WORKS_HREF = "/works-v49";
@@ -129,10 +135,10 @@ function pathIsCut(pathname: string, href: string) {
   return path === href || path.startsWith(`${href}/`);
 }
 
-type CutId = "v31" | "v32" | "v33" | "v34" | "v35" | "v36" | "v37" | "v38" | "v39" | "v40" | "v41" | "v42" | "v43" | "v44" | "v45" | "v46" | "v47" | "v48" | "v49" | "v50" | "v52";
+type CutId = "v31" | "v32" | "v33" | "v34" | "v35" | "v36" | "v37" | "v38" | "v39" | "v40" | "v41" | "v42" | "v43" | "v44" | "v45" | "v46" | "v47" | "v48" | "v49" | "v50" | "v52" | "v53";
 
 const CUT_MEMORY = "tempo:last-cut";
-const CUT_IDS: CutId[] = ["v31", "v32", "v33", "v34", "v35", "v36", "v37", "v38", "v39", "v40", "v41", "v42", "v43", "v44", "v45", "v46", "v47", "v48", "v49", "v50", "v52"];
+const CUT_IDS: CutId[] = ["v31", "v32", "v33", "v34", "v35", "v36", "v37", "v38", "v39", "v40", "v41", "v42", "v43", "v44", "v45", "v46", "v47", "v48", "v49", "v50", "v52", "v53"];
 
 function isCutId(value: string | null | undefined): value is CutId {
   return Boolean(value && CUT_IDS.includes(value as CutId));
@@ -173,6 +179,15 @@ function olderPreviewPath(pathname: string) {
 }
 
 function strictCutId(pathname: string): CutId | "" {
+  if (
+    pathIsCut(pathname, V53_HOME_HREF) ||
+    pathIsCut(pathname, V53_PROCESS_HREF) ||
+    pathIsCut(pathname, V53_WORKS_HREF) ||
+    pathIsCut(pathname, V53_SETTINGS_HREF) ||
+    pathIsCut(pathname, V53_CHAT_HREF)
+  ) {
+    return "v53";
+  }
   if (
     pathIsCut(pathname, V52_HOME_HREF) ||
     pathIsCut(pathname, V52_PROCESS_HREF) ||
@@ -403,6 +418,17 @@ export function isV46Path(pathname: string) {
   );
 }
 
+export function isV53Path(pathname: string) {
+  if (TEMPO_CUT === "v53") return true;
+  return (
+    pathIsCut(pathname, V53_HOME_HREF) ||
+    pathIsCut(pathname, V53_PROCESS_HREF) ||
+    pathIsCut(pathname, V53_WORKS_HREF) ||
+    pathIsCut(pathname, V53_SETTINGS_HREF) ||
+    pathIsCut(pathname, V53_CHAT_HREF)
+  );
+}
+
 export function isV52Path(pathname: string) {
   if (TEMPO_CUT === "v52") return true;
   return (
@@ -425,9 +451,9 @@ export function isV50Path(pathname: string) {
   );
 }
 
-/** v50 screens, also on v52. v52 keeps that chrome and swaps the tenancy journey sheet. */
+/** v50 screens, also on v52 and v53. v52 keeps that chrome and swaps the tenancy journey sheet. v53 keeps both and swaps the questionnaire results page. */
 export function usesV50Cut(pathname: string) {
-  return isV50Path(pathname) || isV52Path(pathname);
+  return isV50Path(pathname) || isV52Path(pathname) || isV53Path(pathname);
 }
 
 export function isV49Path(pathname: string) {
@@ -465,7 +491,7 @@ export function isV47Path(pathname: string) {
 
 /** v46 through v50 chat: clarification, real sources, and the debug download. */
 export function usesAskNext(pathname: string) {
-  return isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname);
+  return isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname) || isV53Path(pathname);
 }
 
 export function isV44Path(pathname: string) {
@@ -481,10 +507,11 @@ export function isV44Path(pathname: string) {
 
 /** Ask TeMPo AI on the dashboard and in the chat, from v43 through v50. */
 export function usesAskCut(pathname: string) {
-  return isV43Path(pathname) || isV44Path(pathname) || isV45Path(pathname) || isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname);
+  return isV43Path(pathname) || isV44Path(pathname) || isV45Path(pathname) || isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname) || isV53Path(pathname);
 }
 
 export function askChatHref(pathname: string) {
+  if (isV53Path(pathname)) return V53_CHAT_HREF;
   if (isV52Path(pathname)) return V52_CHAT_HREF;
   if (isV50Path(pathname)) return V50_CHAT_HREF;
   if (isV49Path(pathname)) return V49_CHAT_HREF;
@@ -519,7 +546,7 @@ export function isV42Path(pathname: string) {
 
 /** v41 product behaviour, also on v42, v43, v44, and v45. Later cuts change the chat and the menu. */
 export function usesV41Cut(pathname: string) {
-  return isV41Path(pathname) || isV42Path(pathname) || isV43Path(pathname) || isV44Path(pathname) || isV45Path(pathname) || isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname);
+  return isV41Path(pathname) || isV42Path(pathname) || isV43Path(pathname) || isV44Path(pathname) || isV45Path(pathname) || isV46Path(pathname) || isV47Path(pathname) || isV48Path(pathname) || isV49Path(pathname) || isV50Path(pathname) || isV52Path(pathname) || isV53Path(pathname);
 }
 
 export function isV41Path(pathname: string) {
@@ -727,7 +754,12 @@ export function isV31Path(pathname: string) {
     pathIsCut(pathname, V52_PROCESS_HREF) ||
     pathIsCut(pathname, V52_WORKS_HREF) ||
     pathIsCut(pathname, V52_SETTINGS_HREF) ||
-    pathIsCut(pathname, V52_CHAT_HREF)
+    pathIsCut(pathname, V52_CHAT_HREF) ||
+    pathIsCut(pathname, V53_HOME_HREF) ||
+    pathIsCut(pathname, V53_PROCESS_HREF) ||
+    pathIsCut(pathname, V53_WORKS_HREF) ||
+    pathIsCut(pathname, V53_SETTINGS_HREF) ||
+    pathIsCut(pathname, V53_CHAT_HREF)
   );
 }
 

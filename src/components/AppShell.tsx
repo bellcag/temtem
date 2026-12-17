@@ -46,7 +46,9 @@ export function AppShell() {
     location.pathname === "/chat-v50" ||
     location.pathname.startsWith("/chat-v50/") ||
     location.pathname === "/chat-v52" ||
-    location.pathname.startsWith("/chat-v52/");
+    location.pathname.startsWith("/chat-v52/") ||
+    location.pathname === "/chat-v53" ||
+    location.pathname.startsWith("/chat-v53/");
 
   useEffect(() => {
     rememberCutFromPath(location.pathname);
