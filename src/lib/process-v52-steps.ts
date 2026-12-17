@@ -725,11 +725,12 @@ export const V52_STEPS: V52Step[] = [
     "unitFeatureWhy": "",
     "audienceWhy": "",
     "description": [
-      "Reach out to your Project Officer if the following is required:",
-      "kerbside use/drop off",
+      "The tenant or the contractor tells the Project Officer when any of these are required:",
+      "kerbside use or drop-off",
       "landside roadway permits",
-      "road-closure traffic management plans (required for any works that close roads, including anything affecting fire-engine access)",
-      "structural requests such as load-bearing walls, beams or super-heavy items"
+      "a road-closure traffic management plan, including works that affect fire-engine access",
+      "a structural request such as a load-bearing wall, a beam, or a super-heavy item",
+      "The Project Officer collects those details, then seeks the permission from the relevant CAG team."
     ],
     "people": [
       "Tenant",
@@ -1017,12 +1018,12 @@ export const V52_STEPS: V52Step[] = [
     "unitFeatureWhy": "",
     "audienceWhy": "",
     "description": [
-      "Tenant to reminder contractor to log in to OneCalendar and submit the following:",
+      "Within 7 days of opening, the contractor logs in to OneCalendar and submits the following:",
       "as-built drawings",
       "the Certificate of Fitness (COF)",
       "the FSSD Notice of Approval and Fire Safety Certificate (NOA/FSC)",
-      "The COF is endorsed by EMA Licensed Electrical Worker and renewed annually.",
-      "Please submit within 7 days of ops commencement."
+      "The COF is endorsed by an EMA Licensed Electrical Worker and renewed annually.",
+      "The tenant reminds the contractor to submit. The Project Officer checks that the submission is in."
     ],
     "people": [
       "Contractor",
@@ -1066,7 +1067,7 @@ export const V52_STEPS: V52Step[] = [
     "unitFeatureWhy": "",
     "audienceWhy": "",
     "description": [
-      "Your Project Officer will be creating your shop listing on CA.com, please provide the following information via email:",
+      "The Project Officer creates the shop listing on CA.com and publishes the store opening. The tenant emails the Project Officer the following:",
       "1. Shop Name (English)",
       "2. Description (English)",
       "3. Shop Name (Chinese)",
@@ -1078,7 +1079,7 @@ export const V52_STEPS: V52Step[] = [
       "9. CA/JCA Web Masthead Image (Recommended Dimension: 1920x500)",
       "10. CA/JCA Mobile Masthead Image (Recommended Dimension: 320x225)",
       "11. Changi App Masthead Image (Recommended Dimension: 1500x1082)",
-      "File naming convention should include Brand name and Dimensions."
+      "File names include the brand name and the dimensions."
     ],
     "people": [
       "Project Officer"
