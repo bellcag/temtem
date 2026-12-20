@@ -2,7 +2,7 @@ import type { Role } from "@/lib/app-state";
 import { CONTRACTOR, UNITS, type Unit } from "@/lib/tenancy-data";
 import type { V26Work } from "@/lib/process-v26-works";
 import { v28WorkReadiness, type V28ChipTone, type V28WorkReadiness } from "@/lib/process-v28-readiness";
-import { readV28Screen } from "@/lib/process-v28-screener";
+import { readV28Attachments, readV28Screen } from "@/lib/process-v28-screener";
 import { cutWorksHref, usesV37Cut } from "@/lib/process-v31-preview";
 import { V37_STATUS, v37ListStatus } from "@/lib/process-v37";
 
@@ -157,6 +157,13 @@ export function v35OpenParams(work: V26Work, unit: Unit, role: Role) {
       return params;
     }
     if (label === V37_STATUS.draft) {
+      const screen = readV28Screen(homeUnit.id, work.id);
+      const files = Object.keys(readV28Attachments(homeUnit.id, work.id)).length;
+      if (screen.runs === 0 && files === 0) {
+        params.set("tab", "answers");
+        params.set("result", "scope");
+        return params;
+      }
       params.set("tab", "pack");
       params.set("apply", "upload");
       return params;

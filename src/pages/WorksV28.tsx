@@ -68,12 +68,15 @@ import {
   isV33Path,
   isV34Path,
   isV48Path,
+  isV53Path,
   usesV50Cut,
   usesV38Modules,
   usesV37Cut,
   usesV35Flow,
   V31_HOME_HREF,
 } from "@/lib/process-v31-preview";
+import { V53QuestionnaireResults } from "@/components/v53/QuestionnaireResults";
+import { v53ChecklistDocs } from "@/lib/process-v53-documents";
 import { V35ProjectsList } from "@/components/v35/ProjectsList";
 import { V35CheckDocuments } from "@/components/v35/CheckDocuments";
 import {
@@ -520,12 +523,14 @@ export function WorksV28Page() {
         ? v31Outcome(selected, role, ctxUnit)
         : v26DraftOutcome(selected, role, ctxUnit)
     : null;
-  const docs = outcome
-    ? usesV33Feed
-      ? v33DocumentChecklist(outcome.permits, role)
-      : v26DocumentChecklist(outcome.permits, role)
-    : [];
   const quiz = selected ? v28QuizForWork(selected, ctxUnit) : null;
+  const docs = outcome
+    ? isV53Path(location.pathname) && quiz && outcome.permits.length > 0
+      ? v53ChecklistDocs(quiz, ctxUnit)
+      : usesV33Feed
+        ? v33DocumentChecklist(outcome.permits, role)
+        : v26DocumentChecklist(outcome.permits, role)
+    : [];
   const progress = quiz ? v28QuizProgress(quiz) : { answered: 0, total: 0 };
 
   const openWork = (work: V26Work) => {
@@ -3516,6 +3521,7 @@ function SketchPermit({
   onBack,
   onEdit,
   v34 = false,
+  permits,
 }: {
   work: V26Work;
   unit: Unit;
@@ -3533,6 +3539,8 @@ function SketchPermit({
   onEdit?: () => void;
   /** v34: briefs on-page, Submit to OneCalendar closes the project. */
   v34?: boolean;
+  /** v53: documents are filed under the project, so the permit list comes from the outcome. */
+  permits?: string[];
 }) {
   const v35 = usesV35Flow(useLocation().pathname);
   const [attachments, setAttachments] = useState<Record<string, V28Attachment>>({});
@@ -3544,8 +3552,8 @@ function SketchPermit({
   const [permitsOpen, setPermitsOpen] = useState(false);
   const documents = useMemo(() => uniqueDocuments(docs), [docs]);
   const permitNames = useMemo(
-    () => [...new Set(docs.map((row) => row.permitName))],
-    [docs],
+    () => permits ?? [...new Set(docs.map((row) => row.permitName))],
+    [docs, permits],
   );
   const onStepRef = useRef(onStep);
   onStepRef.current = onStep;
@@ -4408,18 +4416,38 @@ function V34JobList({
     resultParam !== "steps" &&
     resultParam !== "review"
   ) {
+    const guideSteps = [
+      ...numberedBefore.map(({ step }) => v28PackCard(step).title),
+      ...(hasPermit ? [V35_PERMIT_STEP_TITLE] : []),
+      ...numberedLater.map(({ step }) => v28PackCard(step).title),
+      ...blueprintGuide.map(({ card }) => card.title),
+    ];
+    if (isV53Path(pathname)) {
+      return (
+        <V53QuestionnaireResults
+          key={selected.id}
+          hasPermit={hasPermit}
+          permits={outcome?.permits ?? []}
+          docSummary={docSummary}
+          documents={uniqueDocuments(docs).map((doc) => doc.name)}
+          guideSteps={guideSteps}
+          hasGuide={hasWork}
+          canWrite={canWrite}
+          role={role}
+          unit={unit}
+          quiz={quiz}
+          onScreen={openPermitDocs}
+          onGuide={onEnterSteps}
+        />
+      );
+    }
     return (
       <V37ScopeReady
         hasPermit={hasPermit}
         permits={outcome?.permits ?? []}
         docSummary={docSummary}
         documents={uniqueDocuments(docs).map((doc) => doc.name)}
-        guideSteps={[
-          ...numberedBefore.map(({ step }) => v28PackCard(step).title),
-          ...(hasPermit ? [V35_PERMIT_STEP_TITLE] : []),
-          ...numberedLater.map(({ step }) => v28PackCard(step).title),
-          ...blueprintGuide.map(({ card }) => card.title),
-        ]}
+        guideSteps={guideSteps}
         hasGuide={hasWork}
         canWrite={canWrite}
         role={role}
@@ -4542,6 +4570,7 @@ function V34JobList({
           step={permitStep}
           grouped
           v34
+          permits={isV53Path(pathname) ? outcome?.permits : undefined}
           onStep={(next) => onApply(next)}
           onBack={onClosePermit}
           onEdit={canWrite ? onUnlock : undefined}

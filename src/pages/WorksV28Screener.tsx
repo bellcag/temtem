@@ -42,6 +42,7 @@ import {
   type V28ApplyStep,
   type V28Attachment,
   type V28ScreenState,
+  V53_PACK_NAME,
 } from "@/lib/process-v28-screener";
 import closeIcon from "@/assets/figma/x-close.svg";
 import helpIcon from "@/assets/figma/help-questions.svg";
@@ -977,14 +978,17 @@ function UploadPane({
           const file = slot.rows
             .map((item) => attachments[docAttachKey(item.permitName, item.doc.name)])
             .find((item) => item);
+          const v53Row = row.permitName === V53_PACK_NAME;
           return (
             <UploadCard
               key={slot.id}
               row={row}
               share={v35 ? slot.share : null}
-              chip={v37 ? v35ShareChip(slot) : null}
+              chip={v53Row ? (row.need === "If applicable" ? "May be needed" : null) : v37 ? v35ShareChip(slot) : null}
               note={
-                v37
+                v53Row
+                  ? row.who
+                  : v37
                   ? v35ShareLead(slot)
                   : v35 && slot.share !== "each"
                     ? v35ShareLine(slot)
@@ -1365,10 +1369,14 @@ function UploadCard({
         <span
           className={cn(
             "inline-flex h-[22px] shrink-0 items-center rounded-full px-2 text-[11px] leading-[14px] font-bold",
-            file ? "bg-success-200 text-success-600" : "bg-error-200 text-error-600",
+            file
+              ? "bg-success-200 text-success-600"
+              : row.need === "If applicable"
+                ? "bg-grey-100 text-grey-700"
+                : "bg-error-200 text-error-600",
           )}
         >
-          {file ? "Uploaded" : v37 ? "Not Uploaded Yet" : "Not uploaded yet"}
+          {file ? "Uploaded" : row.need === "If applicable" ? "If Applicable" : v37 ? "Not Uploaded Yet" : "Not uploaded yet"}
         </span>
         <RowChevron open={open} />
       </button>
@@ -2272,7 +2280,7 @@ function ResultCard({
   );
 }
 
-function SamplesModal({
+export function SamplesModal({
   doc,
   onClose,
 }: {

@@ -421,7 +421,7 @@ export function QuizChecklistV28({
                     />
                   ) : (
                     <input
-                      type="text"
+                      type={field.inputType ?? "text"}
                       value={value}
                       disabled={readOnly}
                       placeholder={field.placeholder}

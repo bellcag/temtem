@@ -650,12 +650,11 @@ function v31StatusSpecs(): StatusSpec[] {
     },
     {
       slug: "screen",
-      title: "Ceiling Renovation",
-      about: "Repair ceiling boards after a leak.",
+      title: "Full Renovation",
+      about: "Refit the whole store for the new brand look.",
       at: "2026-08-15T09:00:00.000Z",
-      quiz: (unit) =>
-        confirmedQuiz(unit, { structure: ["above-ceiling-works"] }),
-      mark: afterBefore(markScreeningStarted),
+      quiz: (unit) => confirmedQuiz(unit, FULL_TICKS),
+      mark: () => {},
     },
     {
       slug: "issues",

@@ -1,5 +1,5 @@
 import type { PlannedWorkSlug, Unit } from "@/lib/tenancy-data";
-import { usesV37Cut } from "@/lib/process-v31-preview";
+import { isV53Path, usesV37Cut } from "@/lib/process-v31-preview";
 import { v37TenanciesOnUnit, v37UnitOptions } from "@/lib/process-v37";
 import {
   completeAnswers,
@@ -44,7 +44,24 @@ export type V28FieldId =
   | "q-about"
   | "q-unit"
   | "q-tenancy"
-  | "q1-other";
+  | "q1-other"
+  | "q-terminal"
+  | "q-zone"
+  | "q-trade"
+  | "q-eot"
+  | "q-heat"
+  | "q-start"
+  | "q-end"
+  | "q-contractor"
+  | "q-bim"
+  | "q-ceiling-layout"
+  | "q-ceiling-own"
+  | "q-town-gas"
+  | "q-hot-ac"
+  | "q-paint"
+  | "q-qp-fire"
+  | "q-own-pa"
+  | "q-wifi";
 
 export type V28Option = { id: string; label: string };
 
@@ -84,6 +101,7 @@ export type V28TextField = {
   placeholder?: string;
   rows?: number;
   required?: boolean;
+  inputType?: "text" | "date";
 };
 
 export type V28Field =
@@ -437,6 +455,476 @@ export const V28_QUIZ_SECTIONS: V28Section[] = [
   },
 ];
 
+/**
+ * v53: the 40-question set behind the permit screener.
+ * Questions shared with v28 keep their v28 id so permits still read the same answers.
+ */
+export const V53_QUIZ_SECTIONS: V28Section[] = [
+  {
+    id: "project",
+    title: "1. About This Project",
+    fields: [
+      {
+        kind: "text",
+        id: "q-name",
+        prompt: "What is the project title for the works?",
+        placeholder: "Must match the project title in the Letter of Indemnity",
+        required: true,
+      },
+      {
+        kind: "text",
+        id: "q-start",
+        prompt: "What is the work start date of the OneCalendar work permit application?",
+        inputType: "date",
+        required: true,
+      },
+      {
+        kind: "text",
+        id: "q-end",
+        prompt: "What is the work end date of the OneCalendar work permit application?",
+        inputType: "date",
+        required: true,
+      },
+      {
+        kind: "text",
+        id: "q-contractor",
+        prompt: "What is the name of the contractor carrying out the works?",
+        placeholder: "Must match the contractor named in the Letter of Indemnity",
+        required: true,
+      },
+    ],
+  },
+  {
+    id: "premises",
+    title: "2. Premises and Tenancy",
+    fields: [
+      {
+        kind: "choice",
+        id: "q1",
+        prompt: "What will the premises be used for?",
+        allowOther: true,
+        options: [
+          { id: "retail", label: "Retail" },
+          { id: "fnb-dry", label: "F&B (no cooking / dry)" },
+          {
+            id: "fnb-cooking",
+            label: "F&B with cooking and a kitchen fire suppression system",
+          },
+          { id: "office", label: "Office" },
+          { id: "lounge", label: "Lounge" },
+          { id: "warehouse", label: "Warehouse or storage" },
+          { id: "event", label: "Event space" },
+          { id: "other", label: "Other (please specify)" },
+        ],
+      },
+      {
+        kind: "choice",
+        id: "q-terminal",
+        prompt: "Which terminal is the premises located in?",
+        options: [
+          { id: "T1", label: "T1" },
+          { id: "T2", label: "T2" },
+          { id: "T3", label: "T3" },
+          { id: "T4", label: "T4" },
+        ],
+      },
+      {
+        kind: "choice",
+        id: "q-zone",
+        prompt: "Which zone is the premises located in?",
+        options: [
+          { id: "airside", label: "A (Airside)" },
+          { id: "landside", label: "L (Landside)" },
+        ],
+      },
+      {
+        kind: "choice",
+        id: "q-trade",
+        prompt: "What is the trade type (concession type) of the premises?",
+        options: [
+          { id: "general-merchandise", label: "General Merchandise" },
+          { id: "fnb", label: "Food and Beverage" },
+          { id: "services", label: "Services" },
+          { id: "duty-free", label: "Duty Free Shop" },
+          { id: "concession-services", label: "Concession Services" },
+          { id: "concession-gm", label: "Concession General Merchandise" },
+          { id: "payment", label: "Payment" },
+        ],
+      },
+      {
+        kind: "choice",
+        id: "q2",
+        prompt: "Is this a new tenancy or a takeover of an existing premises?",
+        options: [
+          { id: "new-tenancy", label: "New tenancy" },
+          { id: "takeover", label: "Takeover of an existing premises" },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q3",
+        prompt: "Will the approved use or occupancy type change?",
+      },
+      {
+        kind: "checks",
+        id: "q4",
+        prompt: "Which statements describe the premises?",
+        options: [
+          {
+            id: "apron-bhs",
+            label:
+              "Some utilities can only be accessed from the apron or baggage handling area",
+          },
+          { id: "shopfront", label: "The shopfront faces travelling passengers" },
+          {
+            id: "esc-zone",
+            label: "The premises is in an ESC (Engineering Services Corridor) zone",
+          },
+          {
+            id: "emergency-db",
+            label:
+              "The premises has an Emergency Distribution Board (Emergency DB) or emergency power provision",
+          },
+          {
+            id: "no-unit-number",
+            label:
+              "The premises has no unit number (e.g., pop-up kiosk or ad-hoc general area)",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "scope",
+    title: "3. Scope and Duration",
+    fields: [
+      {
+        kind: "choice",
+        id: "q5",
+        prompt: "What is the overall scope of the proposed works?",
+        options: [
+          { id: NO_RENO_ID, label: "No renovation works" },
+          {
+            id: MINOR_FITOUT_ID,
+            label:
+              "Minor fit-out, such as built-in furniture or finishes, with no M&E changes",
+          },
+          {
+            id: "major-renovation",
+            label: "Major renovation, including strip-out or rebuild",
+          },
+          {
+            id: "additional-works",
+            label: "Additional works beyond an earlier approval",
+          },
+          {
+            id: "retain-reuse",
+            label: "Retain or reuse items left by the previous tenant",
+          },
+          { id: "reinstatement", label: "Reinstatement works" },
+        ],
+      },
+      {
+        kind: "choice",
+        id: "q6",
+        prompt: "How long are the renovation works expected to take?",
+        options: [
+          { id: "under-1m", label: "Less than 1 month" },
+          { id: "1-to-3m", label: "1 month to less than 3 months" },
+          { id: "3-to-6m", label: "3 months to less than 6 months" },
+          { id: "6m-plus", label: "6 months or more" },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q-eot",
+        prompt:
+          "Is this an Extension of Time (EOT) application with no change in scope of work?",
+      },
+    ],
+  },
+  {
+    id: "arch",
+    title: "4. Architectural and Structural Works",
+    fields: [
+      {
+        kind: "checks",
+        id: "q7",
+        prompt: "Which architectural or structural elements will be affected?",
+        options: [
+          { id: "partitions", label: "New, removed or modified partitions" },
+          { id: "ceiling-works", label: "Ceiling removal or replacement" },
+          { id: "floor-hacking", label: "Floor or wall hacking" },
+          { id: "finishes", label: "Flooring or wall finishes" },
+          { id: "doors-shutters", label: "Doors or shutters" },
+          {
+            id: "structural-elements",
+            label: "Structural walls or structural elements",
+          },
+          { id: "slab-coring", label: "Slab coring" },
+          { id: "furniture-only", label: "Built-in furniture or fittings only" },
+          { id: "remove-fixtures", label: "Removal of existing fixtures" },
+          {
+            id: "signage",
+            label: "Shopfront signage installation or modification",
+          },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q-ceiling-own",
+        prompt: "Is the ceiling being provided by the applicant (new ceiling installation)?",
+      },
+      {
+        kind: "yesno",
+        id: "q-ceiling-layout",
+        prompt: "Is a ceiling layout plan applicable for this office?",
+      },
+      {
+        kind: "yesno",
+        id: "q-bim",
+        prompt:
+          "Do the works remove or add full-height concrete or structural walls, affect CAG concrete or structural walls, change M&E services outside the unit, or (for offices) remove or add rooms or corridors?",
+      },
+      {
+        kind: "checks",
+        id: "q8",
+        prompt:
+          "Will the works require access above the ceiling, on the roof or on a catwalk?",
+        options: [
+          { id: "above-ceiling", label: "Above-ceiling access" },
+          { id: "roof", label: "Roof access" },
+          { id: "catwalk", label: "Catwalk access" },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q-wifi",
+        prompt:
+          "Will the Landlord's WiFi equipment be concealed by any fittings (e.g. ceiling, partitions or built-in furniture)?",
+      },
+    ],
+  },
+  {
+    id: "services",
+    title: "5. Building Services",
+    fields: [
+      {
+        kind: "checks",
+        id: "q9",
+        prompt: "Which building services will be added, removed or modified?",
+        options: [
+          { id: "electrical", label: "Electrical wiring or equipment" },
+          { id: "acmv", label: "ACMV or air-conditioning system" },
+          { id: "plumbing", label: "Plumbing, sanitary pipes or floor traps" },
+          { id: "sprinkler-pipe", label: "Sprinkler pipework" },
+          { id: "pa", label: "Public address system" },
+          { id: "data-cabling", label: "Data or telephone cabling within the premises" },
+          { id: "telco-cabling", label: "Telecommunications service-provider cabling" },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q-own-pa",
+        prompt: "Will you install your own sound or PA system?",
+      },
+      {
+        kind: "checks",
+        id: "q-heat",
+        prompt: "Do the works involve any of the following heat-load affecting changes?",
+        options: [
+          {
+            id: "heat-equipment",
+            label:
+              "Adding, removing or changing equipment that uses electricity or gives off heat (including gas cooking equipment)",
+          },
+          {
+            id: "occupancy",
+            label: "Increase or decrease in occupancy load compared with the last approved calculation",
+          },
+          {
+            id: "wall-openings",
+            label: "New wall openings that allow heat infiltration from surrounding areas",
+          },
+          { id: "glazing", label: "Changes to glazing or shopfront" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "fire",
+    title: "6. Fire and Life Safety",
+    fields: [
+      {
+        kind: "checks",
+        id: "q10",
+        prompt: "Which fire protection systems will be affected?",
+        options: [
+          { id: "smoke-detectors", label: "Smoke detectors" },
+          { id: "sprinklers", label: "Sprinklers" },
+          { id: "fire-alarm-devices", label: "Fire alarm devices" },
+          { id: "hose-reels", label: "Hose reels" },
+          { id: "smoke-control", label: "Smoke control system" },
+          { id: "stair-press", label: "Stair pressurisation system" },
+          { id: "fire-mode-interlocks", label: "Fire mode interlocks" },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q-qp-fire",
+        prompt:
+          "Will your QP take responsibility for the fire detection and protection system (starting before SCDF approval, or confirming fire code compliance without fire system works)?",
+      },
+      {
+        kind: "yesno",
+        id: "q11",
+        prompt: "Will fire alarm isolation be required during the works?",
+      },
+      {
+        kind: "checks",
+        id: "q12",
+        prompt: "Will any means-of-escape provisions change?",
+        options: [
+          { id: "exit-routes", label: "Exit routes" },
+          { id: "exit-signs", label: "Exit signs" },
+          { id: "emergency-lighting", label: "Emergency lighting" },
+          { id: "occupant-load", label: "Occupant load will increase" },
+        ],
+      },
+      {
+        kind: "checks",
+        id: "q13",
+        prompt: "Will any fire-rated or smoke-control barriers be affected?",
+        options: [
+          { id: "fire-rated-walls", label: "Fire-rated walls" },
+          { id: "fire-rated-doors", label: "Fire-rated doors" },
+          { id: "smoke-barriers", label: "Smoke barriers" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "hazards",
+    title: "7. Work Activities and Hazards",
+    fields: [
+      {
+        kind: "checks",
+        id: "q14",
+        prompt: "Which work activities will be carried out?",
+        options: [
+          {
+            id: "hot-works",
+            label: "Hot works, such as welding, cutting, grinding or open flame",
+          },
+          { id: "dust-works", label: "Dust-producing works" },
+          {
+            id: "alarm-sprinkler-risk",
+            label: "Works that may activate fire alarms or sprinklers",
+          },
+          { id: "hacking-coring", label: "Hacking or coring" },
+          { id: "isolate-services", label: "Isolation of building services" },
+          {
+            id: "lift",
+            label: "Using a lift to transport materials or access different levels",
+          },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q-hot-ac",
+        prompt:
+          "Will hot works that could produce fumes be carried out near air-conditioning return air diffusers or ducts?",
+      },
+      {
+        kind: "yesno",
+        id: "q-paint",
+        prompt:
+          "Do the works involve painting or works that may give off a pungent smell in the surrounding area?",
+      },
+      {
+        kind: "checks",
+        id: "q15",
+        prompt: "Will any of the following be introduced, used or stored?",
+        options: [
+          { id: "lpg", label: "LPG" },
+          { id: "cooking", label: "Cooking operations" },
+          { id: "hazardous", label: "Hazardous materials" },
+          { id: "flammable", label: "Flammable liquids" },
+          { id: "ev", label: "Battery charging or EV equipment" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "wet",
+    title: "8. Kitchen, Pantry and Wet Areas",
+    fields: [
+      {
+        kind: "yesno",
+        id: "q16",
+        prompt:
+          "Will the works involve a kitchen, pantry or wet area? (Dry retail or office tiling and above-ceiling air-con work don't count.)",
+      },
+      {
+        kind: "checks",
+        id: "q17",
+        prompt: "Which kitchen, pantry or wet-area works are proposed?",
+        options: [
+          { id: "waterproofing", label: "Waterproofing works" },
+          { id: "pest-mesh", label: "Pest-prevention wire mesh" },
+          { id: "grease-trap", label: "Portable grease trap or food-waste digester" },
+          { id: "new-floor-trap", label: "New floor trap" },
+          { id: "new-pipes", label: "New or modified pipes" },
+          { id: "kitchen-suppression", label: "Kitchen fire suppression system" },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q-town-gas",
+        prompt: "Does this F&B unit use Town Gas?",
+      },
+    ],
+  },
+  {
+    id: "access",
+    title: "9. Access and External Approvals",
+    fields: [
+      {
+        kind: "checks",
+        id: "q18",
+        prompt: "Will the works require access to any restricted or specialised area?",
+        options: [
+          { id: "apron", label: "Apron" },
+          { id: "bhs", label: "Baggage handling area" },
+          { id: "skytrain", label: "Skytrain area or system" },
+          { id: "roof", label: "Roof" },
+          { id: "catwalk", label: "Catwalk" },
+        ],
+      },
+      {
+        kind: "yesno",
+        id: "q19",
+        prompt:
+          "Will approval from a government agency or external service provider be required?",
+      },
+      {
+        kind: "notes",
+        id: "q20",
+        prompt:
+          "Provide any additional details that may affect the renovation or permit requirements.",
+      },
+    ],
+  },
+];
+
+function onV53(): boolean {
+  return typeof window !== "undefined" && isV53Path(window.location.pathname);
+}
+
+function quizSections(): V28Section[] {
+  return onV53() ? V53_QUIZ_SECTIONS : V28_QUIZ_SECTIONS;
+}
+
 const UNANSWERED: QuestionAnswer = { kind: "unanswered" };
 
 type AnswerMap = Record<string, QuestionAnswer>;
@@ -489,7 +977,9 @@ export function v28QuizForWork(
   work: { title: string; quiz: QuizState },
   unit: Unit,
 ): QuizState {
-  const quiz = hydrateV28FromLegacy(work.quiz, unit);
+  const quiz = onV53()
+    ? prefillV53FromUnit(hydrateV28FromLegacy(work.quiz, unit), unit)
+    : hydrateV28FromLegacy(work.quiz, unit);
   if (v28TextValue(quiz, "q-name").trim()) return quiz;
   const title = work.title.trim();
   if (
@@ -508,6 +998,33 @@ export function v28QuizForWork(
   return setV28Text(quiz, "q-name", title);
 }
 
+const V53_TRADE_FROM_UNIT: Record<Unit["tenancyType"], string> = {
+  "F&B": "fnb",
+  Retail: "general-merchandise",
+  Service: "services",
+  Kiosk: "concession-gm",
+};
+
+/** Terminal, zone and trade come from the unit record; the form shows them already answered. */
+export function prefillV53FromUnit(state: QuizState, unit: Unit): QuizState {
+  let next = state;
+  const fill = (id: V28FieldId, value: string) => {
+    if (!value || v28ChoiceValue(next, id)) return;
+    next = { ...setAnswer(next, id, { kind: "choice", value }), status: next.status };
+  };
+  const scope = v28Answer(next, "q5");
+  if (scope.kind === "selected" && scope.slugs.length > 1) {
+    const pick = [NO_RENO_ID, "reinstatement", "major-renovation", "additional-works", "retain-reuse", MINOR_FITOUT_ID].find(
+      (id) => scope.slugs.includes(id as PlannedWorkSlug),
+    );
+    if (pick) next = { ...setAnswer(next, "q5", { kind: "choice", value: pick }), status: next.status };
+  }
+  if (unit.terminal !== "Jewel") fill("q-terminal", unit.terminal);
+  fill("q-zone", unit.zone === "Airside" ? "airside" : "landside");
+  fill("q-trade", V53_TRADE_FROM_UNIT[unit.tenancyType]);
+  return next;
+}
+
 export function v28YesNoValue(
   state: QuizState,
   id: string,
@@ -522,17 +1039,81 @@ export function v28YesNoValue(
   return null;
 }
 
+function q5Is(state: QuizState, optionId: string): boolean {
+  const answer = v28Answer(state, "q5");
+  if (answer.kind === "choice") return answer.value === optionId;
+  return isOptionOn(answer, optionId);
+}
+
 export function q5IsNoRenovation(state: QuizState): boolean {
-  return isOptionOn(v28Answer(state, "q5"), NO_RENO_ID);
+  return q5Is(state, NO_RENO_ID);
 }
 
 export function q5IsMinorFitout(state: QuizState): boolean {
-  return isOptionOn(v28Answer(state, "q5"), MINOR_FITOUT_ID);
+  return q5Is(state, MINOR_FITOUT_ID);
+}
+
+function anyOn(state: QuizState, id: string, options: string[]): boolean {
+  const answer = v28Answer(state, id);
+  return options.some((option) => isOptionOn(answer, option));
+}
+
+function anyPicked(state: QuizState, id: string): boolean {
+  const answer = v28Answer(state, id);
+  return (
+    (answer.kind === "selected" && answer.slugs.length > 0) ||
+    (answer.kind === "flags" && answer.on.length > 0)
+  );
+}
+
+/** v53 follow-ups appear only once the answer they depend on is given. */
+function v53FollowUpVisible(state: QuizState, id: V28FieldId): boolean | null {
+  const use = v28ChoiceValue(state, "q1");
+  const fnb = use === "fnb-dry" || use === "fnb-cooking";
+  switch (id) {
+    case "q-terminal":
+    case "q-zone":
+    case "q-trade":
+    case "q-start":
+    case "q-end":
+    case "q-contractor":
+    case "q-eot":
+      return true;
+    case "q-ceiling-own":
+      return anyOn(state, "q7", ["ceiling-works"]);
+    case "q-ceiling-layout":
+      return use === "office";
+    case "q-bim":
+      return (
+        use === "retail" ||
+        fnb ||
+        use === "office"
+      ) && anyOn(state, "q7", ["partitions", "structural-elements", "floor-hacking", "slab-coring"]);
+    case "q-wifi":
+      return anyOn(state, "q7", ["ceiling-works", "partitions", "furniture-only"]);
+    case "q-own-pa":
+      return anyOn(state, "q9", ["pa"]);
+    case "q-qp-fire":
+      return anyPicked(state, "q10");
+    case "q-hot-ac":
+      return anyOn(state, "q14", ["hot-works"]);
+    case "q-town-gas":
+      return fnb;
+    case "q-paint":
+      return !q5IsNoRenovation(state);
+    default:
+      return null;
+  }
 }
 
 export function v28FieldVisible(state: QuizState, id: V28FieldId): boolean {
   if (id === "q1-other") return v28ChoiceValue(state, "q1") === "other";
   if (id === "q17") return v28YesNoValue(state, "q16") === "yes";
+  if (onV53()) {
+    const followUp = v53FollowUpVisible(state, id);
+    if (followUp === false) return false;
+    if (followUp === true && id !== "q-paint") return true;
+  }
   if (
     id === "q1" ||
     id === "q2" ||
@@ -573,7 +1154,7 @@ function withV37ProjectFields(sections: V28Section[], state: QuizState): V28Sect
   return sections.map((section) => {
     if (section.id !== "project") return section;
     const rest = section.fields.filter(
-      (field) => field.id === "q-name" || field.id === "q-about",
+      (field) => field.id !== "q-unit" && field.id !== "q-tenancy",
     );
     return {
       ...section,
@@ -594,7 +1175,7 @@ function withV37ProjectFields(sections: V28Section[], state: QuizState): V28Sect
 }
 
 export function v28VisibleSections(state: QuizState): V28Section[] {
-  const sections = V28_QUIZ_SECTIONS.map((section) => ({
+  const sections = quizSections().map((section) => ({
     ...section,
     fields: section.fields.filter((field) => v28FieldVisible(state, field.id)),
   })).filter((section) => section.fields.length > 0);
@@ -617,6 +1198,13 @@ const V28_SUMMARY_LABEL: Partial<Record<V28FieldId, string>> = {
   q11: "Fire alarm isolation",
   q14: "Work activities",
   q20: "Anything else",
+  "q-terminal": "Terminal",
+  "q-zone": "Zone",
+  "q-trade": "Trade type",
+  "q-eot": "Extension of time",
+  "q-start": "Work start date",
+  "q-end": "Work end date",
+  "q-contractor": "Contractor",
 };
 
 /** Confirmed answers only — skips empty, none, and No. */
@@ -702,7 +1290,7 @@ export function v28QuizProgress(state: QuizState): {
 
 export function v28HasSavedAnswers(state: QuizState): boolean {
   if (
-    V28_QUIZ_SECTIONS.flatMap((section) => section.fields).some((field) => {
+    quizSections().flatMap((section) => section.fields).some((field) => {
       if (field.kind === "notes") return Boolean(v28NotesValue(state));
       return fieldAnswered(state, field);
     })
@@ -769,7 +1357,7 @@ export function setV28Check(
   id: V28FieldId,
   optionId: string,
 ): QuizState {
-  const field = V28_QUIZ_SECTIONS.flatMap((section) => section.fields).find(
+  const field = quizSections().flatMap((section) => section.fields).find(
     (row) => row.kind === "checks" && row.id === id,
   );
   const exclusive = field?.kind === "checks" ? (field.exclusive ?? [NONE_ID, NOT_SURE_ID]) : [NONE_ID, NOT_SURE_ID];
@@ -865,6 +1453,7 @@ const SLUG_FROM_OPTION: Record<string, PlannedWorkSlug[]> = {
   "q18:roof": ["roof-works"],
   "q18:catwalk": ["catwalk-access"],
   "q19:yes": ["authority-approval"],
+  "q-town-gas:yes": ["gas-supply"],
 };
 
 const PACK_BUCKET: Record<
@@ -921,8 +1510,15 @@ function slugsFromVisible(state: QuizState): Set<PlannedWorkSlug> {
         }
         continue;
       }
-      if (field.kind === "choice") continue;
       const answer = v28Answer(state, field.id);
+      if (field.kind === "choice") {
+        for (const optionId of selectedIds(answer)) {
+          for (const slug of SLUG_FROM_OPTION[`${field.id}:${optionId}`] ?? []) {
+            slugs.add(slug);
+          }
+        }
+        continue;
+      }
       if (answer.kind === "none" || answer.kind === "not-sure") continue;
       for (const optionId of selectedIds(answer)) {
         for (const slug of SLUG_FROM_OPTION[`${field.id}:${optionId}`] ?? []) {
@@ -997,7 +1593,7 @@ const LEGACY_TO_V28: Partial<Record<PlannedWorkSlug, { id: V28FieldId; option: s
   };
 
 function anyV28Keyed(state: QuizState): boolean {
-  return V28_QUIZ_SECTIONS.some((section) =>
+  return quizSections().some((section) =>
     section.fields.some((field) => v28Answer(state, field.id).kind !== "unanswered"),
   );
 }

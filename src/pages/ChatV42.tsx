@@ -8,7 +8,7 @@ import { SearchSelect } from "@/components/dls/SearchSelect";
 import { useApp } from "@/lib/app-state";
 import { DOCUMENTS, type DocItem, type Unit } from "@/lib/tenancy-data";
 import { cn } from "@/lib/utils";
-import { cutWorksHref, isV43Path, isV44Path, isV45Path, isV46Path, isV47Path, isV48Path, isV49Path, isV52Path, usesV50Cut } from "@/lib/process-v31-preview";
+import { cutWorksHref, isV43Path, isV44Path, isV45Path, isV46Path, isV47Path, isV48Path, isV49Path, isV52Path, isV53Path, usesV50Cut } from "@/lib/process-v31-preview";
 import { answerAsk, clarifyStep, clarifySteps, ESCALATE, ESCALATE_SOURCED, NEXT_PROMPTS, TOPICS_LEAD, TOPICS_NEXT, NOT_FOUND_NEXT, replyPlain, REPORT_REASONS, shortDocument, stripCites, thinkingMs, type AskBlock, type AskClarify, type AskLayout, type AskReply, type AskReport } from "@/lib/ask-next";
 import { DlsCheckboxModal, MODAL_BUTTON, ModalActions, SendTeamDialog, TempoModal } from "@/components/dls/SheetFrame";
 import { Banner } from "@/components/dls/Banner";
@@ -101,10 +101,14 @@ const V50_LIST_KEY = "tempo:v50-chat-list";
 const V52_THREADS_KEY = "tempo:v52-chats";
 const V52_INSPECTOR_KEY = "tempo:v52-search-inspector";
 const V52_LIST_KEY = "tempo:v52-chat-list";
+const V53_THREADS_KEY = "tempo:v53-chats";
+const V53_INSPECTOR_KEY = "tempo:v53-search-inspector";
+const V53_LIST_KEY = "tempo:v53-chat-list";
 
-type AskCut = "v44" | "v45" | "v46" | "v47" | "v48" | "v49" | "v50" | "v52";
+type AskCut = "v44" | "v45" | "v46" | "v47" | "v48" | "v49" | "v50" | "v52" | "v53";
 
 function threadKeys(cut: AskCut) {
+  if (cut === "v53") return { threads: V53_THREADS_KEY, list: V53_LIST_KEY, inspector: V53_INSPECTOR_KEY };
   if (cut === "v52") return { threads: V52_THREADS_KEY, list: V52_LIST_KEY, inspector: V52_INSPECTOR_KEY };
   if (cut === "v50") return { threads: V50_THREADS_KEY, list: V50_LIST_KEY, inspector: V50_INSPECTOR_KEY };
   if (cut === "v48" || cut === "v49") return { threads: V48_THREADS_KEY, list: V48_LIST_KEY, inspector: V48_INSPECTOR_KEY };
@@ -115,7 +119,7 @@ function threadKeys(cut: AskCut) {
 }
 
 function nextCut(cut: AskCut) {
-  return cut === "v46" || cut === "v47" || cut === "v48" || cut === "v49" || cut === "v50" || cut === "v52";
+  return cut === "v46" || cut === "v47" || cut === "v48" || cut === "v49" || cut === "v50" || cut === "v52" || cut === "v53";
 }
 const ESCALATION = { name: "Gary Ong", email: "gary.ong@cag.com.sg" };
 
@@ -746,6 +750,7 @@ export function ChatV42Page() {
   const navigate = useNavigate();
   const askV47 = isV47Path(location.pathname);
   const askV49 = isV49Path(location.pathname);
+  const askV53 = isV53Path(location.pathname);
   const askV52 = isV52Path(location.pathname);
   const askV50 = usesV50Cut(location.pathname);
   /** Navigation Header sidebar. v48, v49, and v50. v47 keeps the TeMPo wordmark list. */
@@ -757,8 +762,8 @@ export function ChatV42Page() {
   const drawer = isV44Path(location.pathname) || isV45Path(location.pathname) || askNext;
   const pageHeader = isV45Path(location.pathname) || isV46Path(location.pathname);
   const chat45 = drawer;
-  const listStorageKey = askV52 ? V52_LIST_KEY : askV50 ? V50_LIST_KEY : askV49 || isV48Path(location.pathname) ? V48_LIST_KEY : isV47Path(location.pathname) ? V47_LIST_KEY : isV46Path(location.pathname) ? V46_LIST_KEY : isV45Path(location.pathname) ? V45_LIST_KEY : drawer ? V44_LIST_KEY : V43_LIST_KEY;
-  const inspectorStorageKey = askV52 ? V52_INSPECTOR_KEY : askV50 ? V50_INSPECTOR_KEY : askV49 || isV48Path(location.pathname) ? V48_INSPECTOR_KEY : isV47Path(location.pathname) ? V47_INSPECTOR_KEY : isV46Path(location.pathname) ? V46_INSPECTOR_KEY : isV45Path(location.pathname) ? V45_INSPECTOR_KEY : drawer ? V44_INSPECTOR_KEY : V43_INSPECTOR_KEY;
+  const listStorageKey = askV53 ? V53_LIST_KEY : askV52 ? V52_LIST_KEY : askV50 ? V50_LIST_KEY : askV49 || isV48Path(location.pathname) ? V48_LIST_KEY : isV47Path(location.pathname) ? V47_LIST_KEY : isV46Path(location.pathname) ? V46_LIST_KEY : isV45Path(location.pathname) ? V45_LIST_KEY : drawer ? V44_LIST_KEY : V43_LIST_KEY;
+  const inspectorStorageKey = askV53 ? V53_INSPECTOR_KEY : askV52 ? V52_INSPECTOR_KEY : askV50 ? V50_INSPECTOR_KEY : askV49 || isV48Path(location.pathname) ? V48_INSPECTOR_KEY : isV47Path(location.pathname) ? V47_INSPECTOR_KEY : isV46Path(location.pathname) ? V46_INSPECTOR_KEY : isV45Path(location.pathname) ? V45_INSPECTOR_KEY : drawer ? V44_INSPECTOR_KEY : V43_INSPECTOR_KEY;
   const [inspectorHidden, setInspectorHidden] = useState(() => ask && localStorage.getItem(inspectorStorageKey) === "hidden");
   const isOfficer = role === "officer";
   const showInspector = isOfficer && !inspectorHidden;
@@ -822,7 +827,7 @@ export function ChatV42Page() {
       setMobileSearchOpen(true);
     }
   }
-  const storeKey = askV52 ? V52_THREADS_KEY : askV50 ? V50_THREADS_KEY : askV49 || isV48Path(location.pathname) ? V48_THREADS_KEY : isV47Path(location.pathname) ? V47_THREADS_KEY : isV46Path(location.pathname) ? V46_THREADS_KEY : isV45Path(location.pathname) ? V45_THREADS_KEY : drawer ? V44_THREADS_KEY : ask ? V43_THREADS_KEY : V42_THREADS_KEY;
+  const storeKey = askV53 ? V53_THREADS_KEY : askV52 ? V52_THREADS_KEY : askV50 ? V50_THREADS_KEY : askV49 || isV48Path(location.pathname) ? V48_THREADS_KEY : isV47Path(location.pathname) ? V47_THREADS_KEY : isV46Path(location.pathname) ? V46_THREADS_KEY : isV45Path(location.pathname) ? V45_THREADS_KEY : drawer ? V44_THREADS_KEY : ask ? V43_THREADS_KEY : V42_THREADS_KEY;
   const [threads, setThreads] = useState<Thread[]>(() => loadThreads(storeKey));
   const [activeId, setActiveId] = useState<string | null>(null);
   const seed = location.state as { question?: string; context?: AskContext; focus?: boolean } | null;

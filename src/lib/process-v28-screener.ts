@@ -1,5 +1,8 @@
 import type { V26ChecklistDoc } from "@/lib/process-v26-works";
 
+/** v53 files every document under the project, since a document is no longer filed under one permit. */
+export const V53_PACK_NAME = "this project";
+
 export const V28_SCREEN_EVENT = "tempo:v28:screen";
 
 export type V28ApplyStep = "checklist" | "upload" | "screen" | "results";
@@ -327,6 +330,9 @@ export function v35DocumentSlots(docs: V26ChecklistDoc[]): V35DocSlot[] {
       docs.filter((row) => row.doc.name === name).map((row) => row.permitName),
     ),
   ];
+  if (docs.length > 0 && docs.every((row) => row.permitName === V53_PACK_NAME)) {
+    return docs.map((row) => ({ id: `${row.permitName}::${row.doc.name}`, rows: [row], share: null }));
+  }
   let sharedIndemnity = false;
   const slots: V35DocSlot[] = [];
   for (const row of docs) {
