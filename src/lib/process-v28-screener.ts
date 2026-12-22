@@ -5,7 +5,7 @@ export const V53_PACK_NAME = "this project";
 
 export const V28_SCREEN_EVENT = "tempo:v28:screen";
 
-export type V28ApplyStep = "checklist" | "upload" | "screen" | "results";
+export type V28ApplyStep = "checklist" | "upload" | "screen" | "results" | "apply";
 
 export const V28_APPLY_STEPS: { id: V28ApplyStep; label: string }[] = [
   { id: "checklist", label: "Checklist" },
@@ -296,7 +296,8 @@ export function isV28ApplyStep(value: string | null): value is V28ApplyStep {
     value === "checklist" ||
     value === "upload" ||
     value === "screen" ||
-    value === "results"
+    value === "results" ||
+    value === "apply"
   );
 }
 

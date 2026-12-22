@@ -69,6 +69,8 @@ import {
   isV34Path,
   isV48Path,
   isV53Path,
+  isV54Path,
+  usesV53Quiz,
   usesV50Cut,
   usesV38Modules,
   usesV37Cut,
@@ -76,6 +78,8 @@ import {
   V31_HOME_HREF,
 } from "@/lib/process-v31-preview";
 import { V53QuestionnaireResults } from "@/components/v53/QuestionnaireResults";
+import { V54QuestionnaireResults } from "@/components/v54/Results";
+import { V54Screening } from "@/components/v54/Screening";
 import { v53ChecklistDocs } from "@/lib/process-v53-documents";
 import { V35ProjectsList } from "@/components/v35/ProjectsList";
 import { V35CheckDocuments } from "@/components/v35/CheckDocuments";
@@ -525,7 +529,7 @@ export function WorksV28Page() {
     : null;
   const quiz = selected ? v28QuizForWork(selected, ctxUnit) : null;
   const docs = outcome
-    ? isV53Path(location.pathname) && quiz && outcome.permits.length > 0
+    ? usesV53Quiz(location.pathname) && quiz && outcome.permits.length > 0
       ? v53ChecklistDocs(quiz, ctxUnit)
       : usesV33Feed
         ? v33DocumentChecklist(outcome.permits, role)
@@ -585,6 +589,11 @@ export function WorksV28Page() {
     ? v28WorkReadiness(selected, ctxUnit, role, edition)
     : null;
   const selectedPast = Boolean(v31 && selectedReady && v31IsPast(selectedReady));
+  const selectedArchived = Boolean(
+    selected &&
+      readV31Archived(usesV37Cut(location.pathname) ? "v37" : ctxUnit.id).includes(selected.id),
+  );
+  const selectedClosed = selectedPast || selectedArchived;
   const onParts = applyParam === V28_APPLY_PARTS && quizLocked;
   const apply =
     isV28ApplyStep(applyParam) && quizLocked ? applyParam : null;
@@ -730,13 +739,15 @@ export function WorksV28Page() {
           {selected ? (
             <p className="min-w-0 text-sm leading-[18px] text-grey-500">
               {v31
-                ? selectedPast
+                ? selectedClosed
                   ? `${
-                      usesV37Cut(location.pathname)
-                        ? V37_STATUS.downloaded
-                        : selectedReady?.chip === "Complete"
-                          ? "Completed"
-                          : "No Permit Needed"
+                      selectedArchived && !selectedPast
+                        ? "Archived"
+                        : usesV37Cut(location.pathname)
+                          ? V37_STATUS.downloaded
+                          : selectedReady?.chip === "Complete"
+                            ? "Completed"
+                            : "No Permit Needed"
                     } at ${ctxUnit.unitNo}`
                   : v35
                     ? `${
@@ -762,18 +773,26 @@ export function WorksV28Page() {
         {usesV37Cut(location.pathname) &&
         selected &&
         quizLocked &&
-        !(params.get("result") === "review" && !(canWrite && !selectedPast)) ? (
+        !(params.get("result") === "review" && !(canWrite && !selectedClosed)) &&
+        !(
+          isV54Path(location.pathname) &&
+          canWrite &&
+          !selectedClosed &&
+          !apply &&
+          resultParam !== "steps" &&
+          resultParam !== "review"
+        ) ? (
           <ActionButton
             variant="tertiary"
             size="sm"
             className="w-fit shrink-0 print:hidden"
             iconEnd={
               <ActionButtonIcon
-                src={canWrite && !selectedPast ? editIcon : documentsOutlineIcon}
+                src={canWrite && !selectedClosed ? editIcon : documentsOutlineIcon}
               />
             }
             onClick={() => {
-              if (canWrite && !selectedPast) {
+              if (canWrite && !selectedClosed) {
                 editSnapshot.current = quiz ?? selected.quiz;
                 persistWork(ctxUnit, selected, quiz ?? selected.quiz, false);
                 setWorks(pullWorks());
@@ -801,7 +820,7 @@ export function WorksV28Page() {
               setParams(next);
             }}
           >
-            {canWrite && !selectedPast ? "Edit Scope" : "View Scope"}
+            {canWrite && !selectedClosed ? "Edit Scope" : "View Scope"}
           </ActionButton>
         ) : null}
         {v34 && !selected ? picker : null}
@@ -866,7 +885,7 @@ export function WorksV28Page() {
           selected={selected}
           unit={ctxUnit}
           role={role}
-          canWrite={canWrite}
+          canWrite={canWrite && !selectedClosed}
           outcome={outcome}
           docs={docs}
           quiz={quiz ?? selected.quiz}
@@ -912,7 +931,7 @@ export function WorksV28Page() {
               const back = params.get("return");
               if (
                 usesV37Cut(location.pathname) &&
-                (back === "checklist" || back === "upload" || back === "screen" || back === "results")
+                (back === "checklist" || back === "upload" || back === "screen" || back === "results" || back === "apply")
               ) {
                 next.set("tab", "pack");
                 next.set("apply", back);
@@ -969,7 +988,8 @@ export function WorksV28Page() {
               back === "checklist" ||
               back === "upload" ||
               back === "screen" ||
-              back === "results"
+              back === "results" ||
+              back === "apply"
             ) {
               next.set("tab", "pack");
               next.set("apply", back);
@@ -4170,17 +4190,18 @@ function V34JobList({
   const returnTo = searchParams.get("return");
   const returnStep =
     v37 &&
-    (returnTo === "checklist" ||
+    (      returnTo === "checklist" ||
       returnTo === "upload" ||
       returnTo === "screen" ||
-      returnTo === "results")
+      returnTo === "results" ||
+      returnTo === "apply")
       ? returnTo
       : null;
   const [draftSaved, setDraftSaved] = useState(false);
   const [permitTick, setPermitTick] = useState(0);
   const viewOnly = role === "tenant";
   const permitStep: V28ApplyStep =
-    apply === "screen" || apply === "results" || apply === "upload"
+    apply === "screen" || apply === "results" || apply === "upload" || apply === "apply"
       ? apply
       : v35 && apply === "checklist"
         ? "checklist"
@@ -4384,6 +4405,27 @@ function V34JobList({
     );
   }
 
+  if (isV54Path(pathname) && hasPermit && permitOpen) {
+    return (
+      <V54Screening
+        work={selected}
+        unit={unit}
+        quiz={quiz}
+        permits={outcome?.permits ?? []}
+        canWrite={canWrite}
+        step={permitStep === "checklist" ? "upload" : permitStep}
+        onStep={(next) => onApply(next)}
+        onBack={() => {
+          const next = new URLSearchParams(searchParams);
+          next.delete("apply");
+          next.delete("result");
+          next.delete("tab");
+          setParams(next);
+        }}
+      />
+    );
+  }
+
   if (v35 && hasPermit && (permitOpen || resultParam === "answers")) {
     return (
       <V35CheckDocuments
@@ -4422,6 +4464,23 @@ function V34JobList({
       ...numberedLater.map(({ step }) => v28PackCard(step).title),
       ...blueprintGuide.map(({ card }) => card.title),
     ];
+    if (isV54Path(pathname)) {
+      return (
+        <V54QuestionnaireResults
+          key={selected.id}
+          hasPermit={hasPermit}
+          permits={outcome?.permits ?? []}
+          canWrite={canWrite}
+          role={role}
+          unit={unit}
+          quiz={quiz}
+          workId={selected.id}
+          onScreen={openPermitDocs}
+          onApplyPage={() => onApply("apply")}
+          onEdit={canWrite ? () => onUnlock() : undefined}
+        />
+      );
+    }
     if (isV53Path(pathname)) {
       return (
         <V53QuestionnaireResults
@@ -5597,7 +5656,8 @@ function WorkDetail({
   if (v34Chrome) {
     const readyNow = v28WorkReadiness(selected, unit, role, edition);
     const past = v31IsPast(readyNow);
-    if (past && !(v37Path && resultParam === "steps")) {
+    const archived = readV31Archived(v37Path ? "v37" : unit.id).includes(selected.id);
+    if (past && !isV54Path(window.location.pathname) && !(v37Path && resultParam === "steps")) {
       return (
         <V34PastSummary
           selected={selected}
@@ -5615,7 +5675,7 @@ function WorkDetail({
         selected={selected}
         unit={unit}
         role={role}
-        canWrite={canWrite && !past}
+        canWrite={canWrite && !past && !archived}
         outcome={outcome}
         docs={docs}
         quiz={quiz}

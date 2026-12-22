@@ -619,6 +619,19 @@ export default function App() {
                   <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
                   <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
                 </Route>
+                <Route path="chat-v54" element={<ChatV42Page />} />
+                <Route path="home-v54" element={CUT_STANDALONE && V31_HOME_HREF !== "/home-v54" ? <LegacyCutRedirect to={V31_HOME_HREF} /> : <DashboardV31Page />} />
+                <Route path="process-v54" element={CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v54" ? <LegacyCutRedirect to={V31_PROCESS_HREF} /> : <ProcessV31Page />} />
+                <Route path="works-v54" element={CUT_STANDALONE && V31_WORKS_HREF !== "/works-v54" ? <LegacyCutRedirect to={V31_WORKS_HREF} /> : <WorksV28Page />} />
+                <Route path="settings-v54" element={<SettingsV39Layout />}>
+                  <Route index element={<SettingsV39Home />} />
+                  <Route path="accounts/:kind/new" element={<SettingsV39AccountForm mode="create" />} />
+                  <Route path="accounts/:kind/:id/edit" element={<SettingsV39AccountForm mode="edit" />} />
+                  <Route path="accounts/requests/:id" element={<SettingsV39ReviewRequest />} />
+                  <Route path="staff/new" element={<SettingsV39StaffForm mode="create" />} />
+                  <Route path="staff/:id/edit" element={<SettingsV39StaffForm mode="edit" />} />
+                  <Route path="units/:id/edit" element={<SettingsV39EditUnit />} />
+                </Route>
                 <Route path="chat-v53" element={<ChatV42Page />} />
                 <Route path="home-v53" element={CUT_STANDALONE && V31_HOME_HREF !== "/home-v53" ? <LegacyCutRedirect to={V31_HOME_HREF} /> : <DashboardV31Page />} />
                 <Route path="process-v53" element={CUT_STANDALONE && V31_PROCESS_HREF !== "/process-v53" ? <LegacyCutRedirect to={V31_PROCESS_HREF} /> : <ProcessV31Page />} />

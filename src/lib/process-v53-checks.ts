@@ -189,8 +189,8 @@ const CHECKS: CheckSource[] = [
   },
 ];
 
-export function v53Checks(quiz: QuizState, unit: Unit, role: Role): V53Check[] {
-  if (v53Outcome(quiz) === "none") return [];
+export function v53Checks(quiz: QuizState, unit: Unit, role: Role, allowNone = false): V53Check[] {
+  if (!allowNone && v53Outcome(quiz) === "none") return [];
   const picked = (id: string) => {
     const answer = v28Answer(quiz, id);
     return answer.kind === "selected" ? answer.slugs.length > 0 : answer.kind === "flags" && answer.on.length > 0;

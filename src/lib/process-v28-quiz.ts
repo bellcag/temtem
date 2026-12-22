@@ -1,5 +1,5 @@
 import type { PlannedWorkSlug, Unit } from "@/lib/tenancy-data";
-import { isV53Path, usesV37Cut } from "@/lib/process-v31-preview";
+import { usesV37Cut, usesV53Quiz } from "@/lib/process-v31-preview";
 import { v37TenanciesOnUnit, v37UnitOptions } from "@/lib/process-v37";
 import {
   completeAnswers,
@@ -918,7 +918,7 @@ export const V53_QUIZ_SECTIONS: V28Section[] = [
 ];
 
 function onV53(): boolean {
-  return typeof window !== "undefined" && isV53Path(window.location.pathname);
+  return typeof window !== "undefined" && usesV53Quiz(window.location.pathname);
 }
 
 function quizSections(): V28Section[] {
