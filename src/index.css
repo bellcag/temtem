@@ -51,6 +51,7 @@
   --color-warning-900: #994400;
   --color-warning-700: #e06a27;
   --color-warning-600: #f2721b;
+  --color-warning-300: #f9c26c;
   --color-warning-200: #fce1b6;
   --color-warning-100: #fef5e7;
   /* Requirement updates. Warning is orange; these stay yellow. */
@@ -60,6 +61,7 @@
   --color-yellow-100: #fff6c8;
   --color-success-800: #026529;
   --color-success-600: #008545;
+  --color-success-300: #bbe2c1;
   --color-success-200: #daedd9;
   --color-success-100: #f3f9f3;
 

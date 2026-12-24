@@ -12,7 +12,7 @@ import {
   V28_APPLY_STEPS,
   type V28ApplyStep,
 } from "@/lib/process-v28-screener";
-import { cutHomeHref, cutWorksHref, usesV37Cut } from "@/lib/process-v31-preview";
+import { cutHomeHref, cutWorksHref, isV55Path, usesV37Cut } from "@/lib/process-v31-preview";
 import { cn } from "@/lib/utils";
 import { Banner } from "@/components/dls/Banner";
 import { QuizChecklistV28 } from "@/components/dls/QuizChecklistV28";
@@ -114,7 +114,9 @@ export function V35CheckDocuments({
   };
 
   const go = (next: Pane) => {
-    if (!reached[next]) return;
+    // v55: screening calls this when it finishes, so read the saved result, not the one from when it started.
+    const saved = isV55Path(pathname) && next === "results" ? readV28Screen(unit.id, work.id).result : null;
+    if (!reached[next] && saved !== "pass" && saved !== "issues") return;
     setPane(next);
     const query = new URLSearchParams(params);
     query.set("work", work.id);

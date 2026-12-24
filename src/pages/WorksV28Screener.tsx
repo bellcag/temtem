@@ -1,12 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, CircleCheck, CircleX, ExternalLink, RotateCw, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, CircleMinus, CircleX, ExternalLink, RotateCw, Upload } from "lucide-react";
 import checkSolidIcon from "@/assets/figma/check-solid.svg";
 import checkCompleteIcon from "@/assets/figma/check-complete.svg";
 import checkDuotoneIcon from "@/assets/figma/check-duotone.svg";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { Role } from "@/lib/app-state";
-import { cutWorksHref, isV34Path, usesV41Cut, usesV37Cut, usesV35Flow } from "@/lib/process-v31-preview";
+import { cutWorksHref, isV34Path, isV55Path, usesV41Cut, usesV37Cut, usesV35Flow } from "@/lib/process-v31-preview";
 import { SheetFrame } from "@/components/dls/SheetFrame";
 import { DlsTooltipTip } from "@/components/dls/Tooltip";
 import { SampleModalHeader } from "@/components/v34/SampleModalHeader";
@@ -52,6 +52,20 @@ import deleteBinIcon from "@/assets/figma/delete-bin.svg";
 import sampleIcon from "@/assets/figma/documents-sample.svg";
 import planeIllustration from "@/assets/figma/illustration-plane.svg";
 import { PackHowItWorks } from "@/components/v31/PackHowItWorks";
+import { V55CheckBanner } from "@/components/v55/CheckBanner";
+import { V55ResultBanner } from "@/components/v55/ResultBanner";
+import {
+  V55_SAVE_ERROR,
+  v55Attachments,
+  v55CrossDocument,
+  v55FileError,
+  v55FlaggedCopy,
+  v55IsMissing,
+  v55IssuePoints,
+  v55MissingCopy,
+  v55OldFiles,
+  v55ScreenResult,
+} from "@/lib/process-v55-screening";
 
 const PRIMARY =
   "inline-flex h-10 w-fit items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-purple-600 px-[var(--spacing-16)] text-sm leading-[18px] font-bold text-white hover:bg-purple-700 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]";
@@ -120,7 +134,7 @@ export function WorksV28Screener({
   const [sample, setSample] = useState<V26ChecklistDoc | null>(null);
   const [screenRetry, setScreenRetry] = useState(0);
   const screenRetryHandled = useRef(0);
-  const [attachments, setAttachments] = useState<Record<string, V28Attachment>>(
+  const [savedFiles, setSavedFiles] = useState<Record<string, V28Attachment>>(
     {},
   );
   const [screen, setScreen] = useState<V28ScreenState>(() =>
@@ -131,6 +145,24 @@ export function WorksV28Screener({
   const navigate = useNavigate();
   const v37 = usesV37Cut(pathname);
   const v41 = usesV41Cut(pathname);
+  const v55 = isV55Path(pathname);
+  const attachments = useMemo(
+    () => (v55 ? v55Attachments(savedFiles, docs) : savedFiles),
+    [v55, savedFiles, docs],
+  );
+  /** v55: a replaced or removed file also clears the copy saved under its older name. */
+  const clearOldFiles = (name: string) => {
+    if (!v55) return;
+    for (const [permit, oldName] of v55OldFiles(savedFiles, name)) removeV28Doc(unit.id, work.id, permit, oldName);
+  };
+  const attachFile = (permit: string, name: string, file: string) => {
+    clearOldFiles(name);
+    attachV28Doc(unit.id, work.id, permit, name, file);
+  };
+  const removeFile = (permit: string, name: string) => {
+    clearOldFiles(name);
+    removeV28Doc(unit.id, work.id, permit, name);
+  };
   const zipKey = `tempo:v41:zip:${unit.id}:${work.id}`;
   const [zipTaken, setZipTaken] = useState(
     () => window.localStorage.getItem(zipKey) === "1",
@@ -139,7 +171,7 @@ export function WorksV28Screener({
 
   useEffect(() => {
     const refresh = () => {
-      setAttachments(readV28Attachments(unit.id, work.id));
+      setSavedFiles(readV28Attachments(unit.id, work.id));
       setScreen(readV28Screen(unit.id, work.id));
       setHandedOff(readV28Submitted(unit.id, work.id));
       setZipTaken(window.localStorage.getItem(zipKey) === "1");
@@ -189,12 +221,14 @@ export function WorksV28Screener({
     const wait = window.setTimeout(() => {
       const nextRuns = stored.runs;
       const atts = readV28Attachments(unit.id, work.id);
-      const result = v28DecideResult({
-        workId: work.id,
-        attached: Object.keys(atts).length,
-        runs: nextRuns,
-        flagged: v28FlaggedCount(atts),
-      });
+      const result = v55
+        ? v55ScreenResult(atts, docs)
+        : v28DecideResult({
+            workId: work.id,
+            attached: Object.keys(atts).length,
+            runs: nextRuns,
+            flagged: v28FlaggedCount(atts),
+          });
       writeV28Screen(unit.id, work.id, {
         result,
         runs: nextRuns + 1,
@@ -207,6 +241,16 @@ export function WorksV28Screener({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, unit.id, work.id, screenRetry]);
 
+  /** v55: says why Screen Documents is greyed out. */
+  const uploadHintId = useId();
+  const uploadsLeft = requiredCount - attachedRequired;
+  const uploadsLeftText = `${uploadsLeft} more required ${uploadsLeft === 1 ? "document" : "documents"}`;
+  const uploadHint =
+    !v55 || step !== "upload" || uploadsLeft <= 0
+      ? null
+      : role === "contractor"
+        ? `Upload ${uploadsLeftText} to continue.`
+        : `${role === "tenant" ? "Your" : "The"} contractor needs to upload ${uploadsLeftText}.`;
   const canAttach =
     edition === "v31" || edition === "v35"
       ? role === "contractor"
@@ -289,6 +333,7 @@ export function WorksV28Screener({
         type="button"
         onClick={goNext}
         disabled={requiredCount > 0 && attachedRequired < requiredCount}
+        aria-describedby={uploadHint ? uploadHintId : undefined}
         className={cn(
           PRIMARY,
           "min-w-0 flex-1 desktop:flex-none disabled:cursor-default disabled:bg-grey-200 disabled:text-grey-500",
@@ -444,17 +489,16 @@ export function WorksV28Screener({
           attachments={attachments}
           canAttach={canAttach}
           onSample={setSample}
-          onAttach={(permit, name, file) =>
-            attachV28Doc(unit.id, work.id, permit, name, file)
-          }
-          onRemove={(permit, name) =>
-            removeV28Doc(unit.id, work.id, permit, name)
-          }
+          onAttach={attachFile}
+          onRemove={removeFile}
         />
       ) : null}
       {step === "screen" ? (
         edition === "v35" && screen.result === "error" ? (
-          <ScreenError onRetry={() => setScreenRetry((n) => n + 1)} />
+          <ScreenError
+            onRetry={() => setScreenRetry((n) => n + 1)}
+            onCheckFiles={v55 ? () => onStep("upload") : undefined}
+          />
         ) : (
           <ScreeningPane homeHref={homeHref} v37={v37} />
         )
@@ -470,16 +514,8 @@ export function WorksV28Screener({
           onSample={setSample}
           v37={v37}
           onDownloadZip={takeZip}
-          onAttach={
-            canAttach
-              ? (permit, name, file) => attachV28Doc(unit.id, work.id, permit, name, file)
-              : undefined
-          }
-          onRemove={
-            canAttach
-              ? (permit, name) => removeV28Doc(unit.id, work.id, permit, name)
-              : undefined
-          }
+          onAttach={canAttach ? attachFile : undefined}
+          onRemove={canAttach ? removeFile : undefined}
           onRescreen={() => {
             writeV28Screen(unit.id, work.id, {
               result: "idle",
@@ -496,6 +532,11 @@ export function WorksV28Screener({
 
       {step !== "screen" ? (
         <ScreenFooter bleed={edition === "v35"}>
+          {uploadHint ? (
+            <p id={uploadHintId} className="text-sm leading-[18px] text-grey-700 desktop:w-full desktop:text-right">
+              {uploadHint}
+            </p>
+          ) : null}
           {v41Passed ? null : (
           <p className="text-xs leading-4 text-grey-400 desktop:hidden">
             {v37
@@ -1039,7 +1080,7 @@ function formatUploadSize(bytes: number) {
 type UploadQueue =
   | { status: "progress"; name: string; bytes: number; pct: number }
   | { status: "cancelled"; name: string; bytes: number }
-  | { status: "failed"; name: string; bytes: number; reason: string };
+  | { status: "failed"; name: string; bytes: number; reason: string; again?: "choose" | "retry" };
 
 function UploadSpinner() {
   return (
@@ -1076,6 +1117,7 @@ function V37FileUpload({
   onAttach: (fileName: string) => void;
   onRemove: () => void;
 }) {
+  const v55 = isV55Path(useLocation().pathname);
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<number | null>(null);
   const pending = useRef<File | null>(null);
@@ -1091,6 +1133,11 @@ function V37FileUpload({
   );
 
   const finish = (next: File) => {
+    if (v55 && /fail/i.test(next.name)) {
+      const { message, again } = V55_SAVE_ERROR;
+      setQueue({ status: "failed", name: next.name, bytes: next.size, reason: message, again });
+      return;
+    }
     if (next.size > UPLOAD_LIMIT || /fail/i.test(next.name)) {
       setQueue({
         status: "failed",
@@ -1108,6 +1155,12 @@ function V37FileUpload({
   const begin = (next: File) => {
     if (timer.current != null) window.clearInterval(timer.current);
     pending.current = next;
+    const fileError = v55 ? v55FileError(next, formats) : null;
+    if (fileError) {
+      timer.current = null;
+      setQueue({ status: "failed", name: next.name, bytes: next.size, reason: fileError.message, again: fileError.again });
+      return;
+    }
     const started = Date.now();
     setQueue({ status: "progress", name: next.name, bytes: next.size, pct: 0 });
     timer.current = window.setInterval(() => {
@@ -1219,7 +1272,8 @@ function V37FileUpload({
                       setQueue(null);
                       setKnownBytes(null);
                       pending.current = null;
-                      if (file) onRemove();
+                      // v55: clearing a failed or cancelled upload keeps the file that was already saved.
+                      if (file && (!v55 || !queue)) onRemove();
                     }}
                     className="grid size-5 shrink-0 place-items-center focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
                   >
@@ -1254,11 +1308,30 @@ function V37FileUpload({
                   }}
                   className="shrink-0 text-sm leading-[18px] font-bold text-purple-600 hover:text-purple-700 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
                 >
-                  Try again
+                  {v55 ? "Try Again" : "Try again"}
                 </button>
               </div>
             ) : null}
-            {shown.status === "failed" ? (
+            {shown.status === "failed" && v55 ? (
+              <div className="flex flex-col items-start gap-2 tablet:flex-row tablet:gap-6">
+                <p role="alert" className="flex min-w-0 items-start gap-1 text-sm leading-[18px] text-error-600 tablet:flex-1">
+                  <CircleX aria-hidden size={16} strokeWidth={1.75} className="mt-px shrink-0" />
+                  {shown.reason}
+                </p>
+                {shown.again === "retry" || showDropzone ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (shown.again === "choose") inputRef.current?.click();
+                      else if (pending.current) begin(pending.current);
+                    }}
+                    className="shrink-0 text-sm leading-[18px] font-bold text-error-600 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]"
+                  >
+                    {shown.again === "choose" ? "Choose Another File" : "Try Again"}
+                  </button>
+                ) : null}
+              </div>
+            ) : shown.status === "failed" ? (
               <div className="flex items-end gap-6">
                 <p className="inline-flex min-w-0 flex-1 items-start gap-1 text-sm leading-[18px] text-error-600">
                   <CircleX aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" />
@@ -1463,19 +1536,27 @@ function UploadCard({
   );
 }
 
-function ScreenError({ onRetry }: { onRetry: () => void }) {
+/** v55 passes `onCheckFiles`, which adds the way back to the files. */
+function ScreenError({ onRetry, onCheckFiles }: { onRetry: () => void; onCheckFiles?: () => void }) {
   return (
     <section className="flex flex-col items-center gap-4 rounded-[var(--radius-2xl)] border border-grey-200 bg-white px-6 py-16 text-center">
       <ErrorCloud />
       <div className="max-w-[29rem]">
         <h2 className="text-lg leading-7 font-bold text-black">
-          Hmm, something went wrong.
+          {onCheckFiles ? "We couldn't read your documents" : "Hmm, something went wrong."}
         </h2>
         <p className="mt-2 text-sm leading-5 text-grey-600">
-          It looks like we weren’t able to extract your documents thoroughly.
-          Try re-screening all documents again.
+          {onCheckFiles
+            ? "Try again, or go back and check your files."
+            : "It looks like we weren’t able to extract your documents thoroughly. Try re-screening all documents again."}
         </p>
       </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+      {onCheckFiles ? (
+        <button type="button" onClick={onCheckFiles} className={cn(QUIET, "h-11 border-grey-300")}>
+          Check Files
+        </button>
+      ) : null}
       <button
         type="button"
         onClick={onRetry}
@@ -1484,6 +1565,7 @@ function ScreenError({ onRetry }: { onRetry: () => void }) {
         Try Again
         <RotateCw className="size-4" aria-hidden />
       </button>
+      </div>
     </section>
   );
 }
@@ -1555,6 +1637,7 @@ function ResultsPane({
   onAttach?: (permit: string, name: string, fileName: string) => void;
   onRemove?: (permit: string, name: string) => void;
 }) {
+  const v55 = isV55Path(useLocation().pathname);
   if (screen.result === "error") {
     return (
       <section className="flex flex-col items-center gap-3 rounded-[var(--radius-2xl)] bg-white px-6 py-16 text-center shadow-[var(--shadow-light-bg)]">
@@ -1570,6 +1653,15 @@ function ResultsPane({
   }
 
   const passed = screen.result === "pass";
+  const resultTitle = passed ? "Ready for submission in OneCalendar" : "Some issues found";
+  const resultBody = passed
+    ? v37
+      ? "The files passed this check. Download them for OneCalendar — this is not the application, and OneCalendar still has to approve."
+      : edition === "v31"
+        ? "The files passed the check. Download the zip, submit it in OneCalendar, then mark it here."
+        : "Your documents have passed all checks. Save the summary and documents for submission in OneCalendar."
+    : "Review all issues and upload your revised documents. All documents will be re-screened.";
+  const crossDocument = v55 && !passed ? v55CrossDocument(work.id, attachments) : null;
   return (
     <section className="flex flex-col gap-4">
       <div>
@@ -1581,6 +1673,33 @@ function ResultsPane({
           double-check them.
         </p>
       </div>
+      {v55 ? (
+        <V55ResultBanner tone={passed ? "success" : "warning"} title={resultTitle}>
+          {crossDocument ? (
+            <>
+              <p>{crossDocument.summary}</p>
+              <ul className="flex list-disc flex-col gap-1 pl-5">
+                {crossDocument.fixes.map(({ doc, fix }) => (
+                  <li key={doc}>
+                    <span className="font-bold">{doc}:</span> {fix}
+                  </li>
+                ))}
+              </ul>
+              <p>
+                Fix these and any other issues below, then select{" "}
+                <span className="font-bold whitespace-nowrap">Re-screen All Documents</span>.
+              </p>
+            </>
+          ) : passed ? (
+            <p>{resultBody}</p>
+          ) : (
+            <p>
+              Fix the issues below, then select{" "}
+              <span className="font-bold whitespace-nowrap">Re-screen All Documents</span>.
+            </p>
+          )}
+        </V55ResultBanner>
+      ) : (
       <div
         className={cn(
           "rounded-[var(--radius-2xl)] px-4 py-4 tablet:px-6",
@@ -1596,20 +1715,11 @@ function ResultsPane({
               className={passed ? "text-success-600" : "text-warning-600"}
             />
           ) : null}
-          {passed
-            ? "Ready for submission in OneCalendar"
-            : "Some issues found"}
+          {resultTitle}
         </p>
-        <p className="mt-1 text-sm leading-[18px] text-grey-700">
-          {passed
-            ? v37
-              ? "The files passed this check. Download them for OneCalendar — this is not the application, and OneCalendar still has to approve."
-              : edition === "v31"
-                ? "The files passed the check. Download the zip, submit it in OneCalendar, then mark it here."
-                : "Your documents have passed all checks. Save the summary and documents for submission in OneCalendar."
-            : "Review all issues and upload your revised documents. All documents will be re-screened."}
-        </p>
+        <p className="mt-1 text-sm leading-[18px] text-grey-700">{resultBody}</p>
       </div>
+      )}
       {passed && v37 ? (
         <V37PassSummary work={work} unit={unit} groups={groups} attachments={attachments} />
       ) : passed ? (
@@ -1795,6 +1905,7 @@ function MarkedDoneModal({
 }
 
 function V37NextSteps({ onDownloadZip }: { onDownloadZip?: () => void }) {
+  const v55 = isV55Path(useLocation().pathname);
   const downloadSummary = () => {
     const blob = new Blob(
       ["Permit screening summary\n\nYour documents passed the check. Submit the pack in OneCalendar.\n"],
@@ -1833,9 +1944,15 @@ function V37NextSteps({ onDownloadZip }: { onDownloadZip?: () => void }) {
   return (
     <div className="rounded-[var(--radius-xl)] border border-grey-100 bg-white p-4 tablet:p-6">
       <h3 className="text-base leading-5 font-bold text-black">Next Steps</h3>
+      {v55 ? (
+        <V55ResultBanner tone="warning" icon={false} className="mt-3">
+          This is only a preliminary screening. You still need to submit your permit application in OneCalendar.
+        </V55ResultBanner>
+      ) : (
       <p className="mt-3 rounded-[var(--radius-md)] bg-warning-100 px-3 py-3 text-sm leading-[18px] text-grey-700">
         This is only a preliminary screening. You still need to submit your permit application in OneCalendar.
       </p>
+      )}
       <ol className="mt-4 flex flex-col gap-4">
         {rows.map((row) => (
           <li key={row.n} className="flex flex-col gap-3 tablet:flex-row tablet:items-start tablet:justify-between tablet:gap-4">
@@ -1891,9 +2008,11 @@ function V37DetailedResults({
     }
     return [...map.entries()];
   }, [groups]);
+  const v55 = isV55Path(useLocation().pathname);
   const hasIssue = (rows: V26ChecklistDoc[]) =>
     rows.some((row) => {
       const file = attachments[docAttachKey(row.permitName, row.doc.name)];
+      if (v55) return v55IsMissing(row, attachments) || Boolean(file?.issue);
       return !file || Boolean(file.issue);
     });
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
@@ -1966,6 +2085,14 @@ function V37DetailedResults({
   );
 }
 
+function RescreenStep({ before }: { before: string }) {
+  return (
+    <>
+      {before} <span className="font-bold whitespace-nowrap">Re-screen All Documents</span>.
+    </>
+  );
+}
+
 function ResultCard({
   permit,
   heading,
@@ -1994,14 +2121,17 @@ function ResultCard({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const v55 = isV55Path(useLocation().pathname);
   const [localOpen, setLocalOpen] = useState(!passed);
   const open = openProp ?? localOpen;
   const setOpen = (next: boolean) => {
     onOpenChange?.(next);
     if (openProp === undefined) setLocalOpen(next);
   };
-  const missing = rows.filter(
-    (row) => !attachments[docAttachKey(row.permitName, row.doc.name)],
+  const missing = rows.filter((row) =>
+    v55
+      ? v55IsMissing(row, attachments)
+      : !attachments[docAttachKey(row.permitName, row.doc.name)],
   );
   const flagged = rows.filter((row) =>
     attachments[docAttachKey(row.permitName, row.doc.name)]?.issue,
@@ -2012,6 +2142,8 @@ function ResultCard({
     const file = attachments[docAttachKey(row.permitName, row.doc.name)];
     return Boolean(file) && !file?.issue;
   });
+  /** v55: a "May be needed" document with no file. Not an issue, and not a pass. */
+  const notUploaded = v55 && missing.length === 0 && flagged.length === 0 && passedRows.length === 0;
   const checkLines = v37
     ? v37DocumentScreen(heading ?? rows[0]?.doc.name ?? permit).requirements
     : [];
@@ -2019,7 +2151,9 @@ function ResultCard({
     return (
       <article className="overflow-hidden rounded-[var(--radius-xl)] border border-grey-100 bg-white">
         <div className={cn("flex items-center gap-4 px-5 py-4", open && "border-b border-grey-100")}>
-          {passChip ? (
+          {notUploaded ? (
+            <CircleMinus aria-hidden size={24} strokeWidth={1.75} className="mt-2 shrink-0 self-start text-grey-400" />
+          ) : passChip ? (
             <img src={checkDuotoneIcon} alt="" width={24} height={24} className="mt-2 size-6 shrink-0 self-start" />
           ) : (
             <CircleX aria-hidden size={24} strokeWidth={1.75} className="mt-2 shrink-0 self-start text-error-600" />
@@ -2034,8 +2168,10 @@ function ResultCard({
               <span className="block truncate text-base leading-5 font-bold text-black">
                 {heading ?? permit}
               </span>
-              <span className="mt-0.5 block truncate text-sm leading-[18px] text-grey-400">
-                {passChip
+              <span className={cn("mt-0.5 block text-sm leading-[18px] text-grey-400", !notUploaded && "truncate")}>
+                {notUploaded
+                  ? rows[0]?.who
+                  : passChip
                   ? "All checks passed"
                   : `${issueCount} ${issueCount === 1 ? "issue" : "issues"} found`}
               </span>
@@ -2052,10 +2188,14 @@ function ResultCard({
               <span
                 className={cn(
                   "inline-flex h-[30px] shrink-0 items-center rounded-full px-3 text-sm leading-[18px] font-bold",
-                  passChip ? "bg-success-200 text-success-600" : "bg-error-200 text-error-600",
+                  notUploaded
+                    ? "bg-grey-100 text-grey-700"
+                    : passChip
+                      ? "bg-success-200 text-success-600"
+                      : "bg-error-200 text-error-600",
                 )}
               >
-                {passChip ? "Pass" : "Issues Found"}
+                {notUploaded ? "If Applicable" : passChip ? "Pass" : "Issues Found"}
               </span>
             </div>
           </div>
@@ -2079,7 +2219,14 @@ function ResultCard({
                     {issueCount}
                   </span>
                 </div>
-                {missing.map((row) => (
+                {missing.map((row) => v55 ? (
+                  <V55CheckBanner
+                    key={row.doc.name}
+                    title={`${row.doc.name} is missing`}
+                    points={[v55MissingCopy(canAttach).point]}
+                    whatToDo={<RescreenStep before={v55MissingCopy(canAttach).before} />}
+                  />
+                ) : (
                   <div
                     key={row.doc.name}
                     className="flex items-start gap-2 rounded-[var(--radius-xl)] border border-grey-200 bg-grey-50 p-4"
@@ -2097,6 +2244,16 @@ function ResultCard({
                 ))}
                 {flagged.map((row) => {
                   const issue = attachments[docAttachKey(row.permitName, row.doc.name)]?.issue;
+                  if (v55) {
+                    return (
+                      <V55CheckBanner
+                        key={`${row.doc.name}-flag`}
+                        title={`${row.doc.name} needs changes`}
+                        points={v55IssuePoints(issue ?? "")}
+                        whatToDo={<RescreenStep before={v55FlaggedCopy(canAttach)} />}
+                      />
+                    );
+                  }
                   return (
                     <div
                       key={`${row.doc.name}-flag`}
