@@ -32,15 +32,23 @@ Build from the live page, not by cloning a v37 frame and changing the strings. S
 
 Desktop is 1440 wide. Mobile is one viewport, 402×874. Do not grow the phone frame to the scroll height. A long list clips the way the existing expanded results frames clip, and the note says what Expand or scroll opens.
 
-Read the JSX tag before placing a control. A `<button>` is Buttons. Purple words are not a text link. A count joined with `·` is its own text node. The title stays bold. The dot and the count are regular grey.
+Read the JSX tag before placing a control. A `<button>` is Buttons. Purple words are not a text link. A count joined with `·` is its own text node. The title stays bold. On v55 the dot and the count on a card head are bold grey.
 
 ## Source
 
-Local prototype: `http://localhost:4202`. Sign in as **BuildRight Contractors Pte Ltd**.
+Source branch **v51**, commit `c045374`, is pushed. Local prototype: `http://localhost:4202`. If localhost is not running, use the published cut: `https://bellcag.github.io/temtem/v55/`. Read the live page you open. Do not build from an older crop.
 
-The permit project is **Restaurant Takeover & Full Refit**:
+Sign in as **BuildRight Contractors Pte Ltd**.
+
+The permit project is **Restaurant Takeover & Full Refit**, Tory Burch, T3-AS-114. Open it from the account menu: **Projects** → **Full renovation · mixed documents**. Then open that project.
+
+Direct results, after that story is on:
 
 `/works-v55?work=v34-scope-every-u-301&tab=answers&result=scope`
+
+Published:
+
+`https://bellcag.github.io/temtem/v55/works-v55?work=v34-scope-every-u-301&tab=answers&result=scope`
 
 Full Guide:
 
@@ -57,15 +65,15 @@ Do not change v50–v54. Do not restore the reverted accordion or the jump tiles
 Open each route and write the list from the DOM before drawing. These are the differences from the v37 frames:
 
 - The summary is **This Project Needs 13 Permits and 9 Checks, with 773 Guidelines to Refer To**. The v37 line “1 Permit and 2 Checks” is not this screen.
-- **Print** sits on the results card header, opposite the summary. It is a text button. Iconography has no approved Print glyph, so the icon stays off.
-- **Edit Scope** stays in the page header.
-- **Permits to Apply**, **Documents to Prepare**, **Checks**, and **Guidelines** are separate cards. Each head is 16px bold, with the count as `·` plus a regular grey number.
+- **Print** sits on the results card header, opposite the summary. The button uses the draft Print icon after the label (`src/assets/figma/print-outline.svg`). The official Iconography glyph is still pending review. Use the icon the page that is open shows. Do not invent an icon.
+- **Edit Scope** stays in the page header, with its existing icon. A tenant or officer sees **View Scope**, with its existing icon.
+- **Permits to Apply**, **Documents to Prepare**, **Checks**, and **Guidelines** are separate cards. Each head is 16px bold. Permits to Apply, Documents to Prepare, and Guidelines put the count on the head as `·` plus a bold grey number. The Checks head has no count.
 - Permit names, document names, check titles, and guideline section titles are 14px bold. The v37 frames keep permit names regular.
-- Every guideline group head uses the same Story-Read book. Drafts for Key, Droplet, and Fan are on page `7004:235058` for review. Do not put them on these screens.
-- Guidelines open on the page. A tap expands the wording under that section. There is no guideline modal.
-- **May Apply** starts closed behind **Show 12 Sections That May Apply**. Open is a second state of the same results page. The open groups keep the border the live page paints.
-- The screening bar stays: the note, and **Start Screening** for the contractor. A tenant or officer sees **View Screening** and a different pack lead. They do not get their own frames unless the layout changes. The note on the contractor screen says who else sees it, and that an officer sees 11 checks while the contractor sees 9.
-- Full Guide is one card per check, in the sitting-card layout. The contractor sees 9 cards, starting with **Qualified Person Endorsed Letter of Undertaking**. There is no **See What’s Required**. Do not draw that control, and do not draw the old permit-step cards.
+- The Guidelines card head stays Story-Read. Each guideline group head uses its own glyph: Handover and running the unit uses draft Key; Every job: site rules uses Tool; Fire safety and hot work uses Fire Alarm; Electrical and metering uses Flash-On; Walls, ceiling, floor, shopfront uses Marketplace; Cabling, CCTV, PA, wireless uses CCTV; Plumbing, water and gas uses draft Droplet; Air-con and ventilation uses draft Fan; Events uses Attraction-Events. Official Iconography glyphs for Key, Droplet, and Fan are still pending review. Use the icon the page shows. Do not invent an icon.
+- Guidelines open on the page. A tap expands the wording under that section. There is no guideline modal. The opened panel is `border-t border-grey-100`, white fill, and padding.
+- **May Apply** starts closed behind **Show 12 Sections That May Apply**. Open is a second state of the same results page. The open groups keep the dashed border the live page paints.
+- The screening bar stays: the note, and **Start Screening** for the contractor. A tenant or officer sees **View Screening** and a different pack lead. They do not get their own frames unless the layout changes. The note on the contractor screen says who else sees it, and that an officer sees 10 checks while the contractor sees 9.
+- Full Guide is one card per check. Each card is the JourneyStep layout: the index, the title, the bullets, People Involved, Documents, and the required-because band. The contractor sees 9 cards, starting with **Qualified Person Endorsed Letter of Undertaking**. The lead is **A guide for this project. These steps are not tracked.** There is no **See What’s Required**. Do not draw that control, and do not draw the old permit-step cards.
 
 ## Screens to add
 
@@ -81,7 +89,7 @@ Each row is desktop and mobile, contractor, unless a note says otherwise.
 
 **No permit.** Store Opening, from the account menu.
 
-6. The live no-permit results, desktop and mobile. Read the heading on the page. If checks remain, it is **Proceed Once the CAG Checks Are Complete**. If none remain, it is **You May Proceed with These Works.** Print is on this page too. Add the print-preview frames when the sheet’s layout differs from the permit sheet. If the preview shows **Guidelines · 0**, that is the live page: draw 0 and say so in the note. Do not invent a count.
+6. The live no-permit results, desktop and mobile. The heading is **You May Proceed with These Works.** Print is on this page too. The print preview shows **Guidelines · 0**. That is the live page: draw 0 and say so in the note. The preview layout differs from the permit sheet, so add those print-preview frames.
 
 **Full Guide.**
 
@@ -100,7 +108,7 @@ Four notes, and no more than the screen needs.
 - A guideline section opens on the page. May Apply opens the other groups on the same page.
 - View Full Guide opens the check cards. Start Screening opens screening. Edit Scope returns to the questions.
 - Full Guide has no See What’s Required.
-- The contractor creates and screens. The tenant and the officer view. An officer sees two more checks.
+- The contractor creates and screens. The tenant and the officer view. An officer sees one more check.
 - Completed starts from Past projects. Say that on the completed frames.
 
 ## Leave alone

@@ -12,6 +12,15 @@ import permitFileIcon from "@/assets/figma/permit-file.svg";
 import infoIcon from "@/assets/figma/info.svg";
 import arrowTopIcon from "@/assets/figma/arrow-top.svg";
 import guidelinesIcon from "@/assets/figma/story-read-outline.svg";
+import keyOutlineIcon from "@/assets/figma/key-outline.svg";
+import toolOutlineIcon from "@/assets/figma/tool-outline.svg";
+import fireAlarmOutlineIcon from "@/assets/figma/fire-alarm-outline.svg";
+import flashOnOutlineIcon from "@/assets/figma/flash-on-outline.svg";
+import marketplaceOutlineIcon from "@/assets/figma/marketplace-outline.svg";
+import cctvOutlineIcon from "@/assets/figma/cctv-outline.svg";
+import dropletOutlineIcon from "@/assets/figma/droplet-outline.svg";
+import fanOutlineIcon from "@/assets/figma/fan-outline.svg";
+import attractionEventsOutlineIcon from "@/assets/figma/attraction-events-outline.svg";
 import { Button } from "@/components/Button/Button";
 import projectsIcon from "@/assets/figma-setup/projects.svg";
 import {
@@ -61,6 +70,7 @@ import {
 import { ActionButton, ActionButtonIcon } from "@/components/dls/ActionButton";
 import { DlsTooltipTip } from "@/components/dls/Tooltip";
 import editIcon from "@/assets/figma/edit.svg";
+import printOutlineIcon from "@/assets/figma/print-outline.svg";
 import { QuizChecklistV28 } from "@/components/dls/QuizChecklistV28";
 import { WorkStepRail } from "@/components/WorkStepRail";
 import { markV28Preview, V28_PREVIEW_KEY } from "@/lib/process-v28-preview";
@@ -2187,6 +2197,23 @@ function V55ScopeReady({
   );
 }
 
+/** v55: Outline glyph for each guideline work-group head. The Guidelines card head stays Story-Read. */
+const V55_GROUP_HEAD_ICONS: Record<string, string> = {
+  "Handover and running the unit": keyOutlineIcon,
+  "Every job: site rules": toolOutlineIcon,
+  "Fire safety and hot work": fireAlarmOutlineIcon,
+  "Electrical and metering": flashOnOutlineIcon,
+  "Walls, ceiling, floor, shopfront": marketplaceOutlineIcon,
+  "Cabling, CCTV, PA, wireless": cctvOutlineIcon,
+  "Plumbing, water and gas": dropletOutlineIcon,
+  "Air-con and ventilation": fanOutlineIcon,
+  Events: attractionEventsOutlineIcon,
+};
+
+function v55GroupHeadIcon(title: string) {
+  return V55_GROUP_HEAD_ICONS[title.replace(/ · May Apply$/, "")] ?? guidelinesIcon;
+}
+
 /** v55: the Renovation Requirements and Tenant-Contractor Kit sections, matched to the answers. */
 function V55Guidelines({
   quiz,
@@ -2238,7 +2265,7 @@ function V55Guidelines({
       )}
     >
       <V37PackHead
-        icon={guidelinesIcon}
+        icon={v55GroupHeadIcon(title)}
         tone="white"
         title={
           <>
@@ -2719,6 +2746,7 @@ function V37ScopeReady({
           variant="tertiary"
           size="sm"
           className="w-fit shrink-0 self-end print:hidden tablet:self-auto"
+          iconEnd={<ActionButtonIcon src={printOutlineIcon} />}
           onClick={onPrint}
         >
           Print
