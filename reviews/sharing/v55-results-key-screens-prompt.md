@@ -36,7 +36,7 @@ Read the JSX tag before placing a control. A `<button>` is Buttons. Purple words
 
 ## Source
 
-Source branch **v51**, commit `c045374`, is pushed. Local prototype: `http://localhost:4202`. If localhost is not running, use the published cut: `https://bellcag.github.io/temtem/v55/`. Read the live page you open. Do not build from an older crop.
+Source branch **v51**, commit `544801f`, is pushed. Local prototype: `http://localhost:4202`. If localhost is not running, use the published cut: `https://bellcag.github.io/temtem/v55/`. Read the live page you open. Do not build from an older crop.
 
 Sign in as **BuildRight Contractors Pte Ltd**.
 
