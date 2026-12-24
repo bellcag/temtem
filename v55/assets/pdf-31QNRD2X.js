@@ -1,0 +1,1 @@
+var e=`/temtem/v55/assets/pdf-BmpOGVci.svg`;export{e as t};
