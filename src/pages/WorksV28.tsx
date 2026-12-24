@@ -68,6 +68,7 @@ import {
   v28TextValue,
 } from "@/lib/process-v28-quiz";
 import { ActionButton, ActionButtonIcon } from "@/components/dls/ActionButton";
+import { DlsTabs } from "@/components/dls/Tabs";
 import { DlsTooltipTip } from "@/components/dls/Tooltip";
 import editIcon from "@/assets/figma/edit.svg";
 import printOutlineIcon from "@/assets/figma/print-outline.svg";
@@ -98,6 +99,7 @@ import {
   V53_TOPIC_SCOPE,
   v53ObligationTopics,
   type V53Obligation,
+  type V53Phase,
   type V53Topic,
 } from "@/lib/process-v53-obligations";
 import { TopicGuidelinesBody, useV53Obligations } from "@/components/v53/Obligations";
@@ -108,8 +110,10 @@ import {
   V55_CHECK_PEOPLE,
   V55_CHECK_POINTS,
   V55_CHECK_WHY,
-  V55_WORK_GROUPS,
   v55CheckRequired,
+  v55GuidePhases,
+  v55TopicLine,
+  type V55GuideTopic,
 } from "@/lib/process-v55-checks";
 import { v54CheckBecause } from "@/lib/process-v54";
 import { V35ProjectsList } from "@/components/v35/ProjectsList";
@@ -2114,16 +2118,19 @@ function V37PackHead({
   title,
   lead,
   tone = "purple",
+  small = false,
   action,
 }: {
   icon: string;
   title: ReactNode;
   lead?: ReactNode;
   tone?: "purple" | "grey" | "white";
+  /** A 48px row with a 14px title, centred on the icon: the title size of the rows in the other lists. */
+  small?: boolean;
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3 px-4 py-4">
+    <div className={cn("flex gap-3 px-4", small ? "items-center py-2" : "items-start py-4")}>
       <span
         className={cn(
           "grid size-8 shrink-0 place-items-center overflow-hidden rounded-full",
@@ -2134,8 +2141,8 @@ function V37PackHead({
       >
         <img src={icon} alt="" className="size-4 object-contain" />
       </span>
-      <div className="min-w-0 flex-1 pt-1">
-        <p className="text-base leading-5 font-bold text-black">{title}</p>
+      <div className={cn("min-w-0 flex-1", !small && "pt-1")}>
+        <p className={cn("font-bold text-black", small ? "text-sm leading-[18px]" : "text-base leading-5")}>{title}</p>
         {lead ? (
           <p className="mt-1 text-sm leading-[18px] text-grey-700">{lead}</p>
         ) : null}
@@ -2144,8 +2151,6 @@ function V37PackHead({
     </div>
   );
 }
-
-type V55GuideTopic = V53Topic & { because?: string; when?: string };
 
 /** v55: guidelines in every listed section, the same total the Guidelines panel shows. */
 function v55GuidelineTotal(rows: V53Obligation[] | null, quiz: QuizState, unit: Unit, permits: string[]) {
@@ -2200,7 +2205,7 @@ function V55ScopeReady({
 
 /** v55: Outline glyph for each guideline work-group head. The Guidelines card head stays Story-Read. */
 const V55_GROUP_HEAD_ICONS: Record<string, string> = {
-  "Handover and running the unit": keyOutlineIcon,
+  "Finishing and running your unit": keyOutlineIcon,
   "Every job: site rules": toolOutlineIcon,
   "Fire safety and hot work": fireAlarmOutlineIcon,
   "Electrical and metering": flashOnOutlineIcon,
@@ -2227,6 +2232,9 @@ function V55Guidelines({
 }) {
   const rows = useV53Obligations();
   const [openIds, setOpenIds] = useState<string[]>([]);
+  const [phaseId, setPhaseId] = useState<V53Phase>("before");
+  /** Groups moved off their starting state. During starts closed; Before and After start open. */
+  const [flipped, setFlipped] = useState<string[]>([]);
   const [clipOpen, setClipOpen] = useState(false);
   const guidelinesInner = useRef<HTMLDivElement>(null);
   const [clipCap, setClipCap] = useState<number | null>(280);
@@ -2235,11 +2243,9 @@ function V55Guidelines({
     const inner = guidelinesInner.current;
     if (!inner) return;
     const measure = () => {
-      const firstItem = inner.querySelector("ol > li");
-      if (!firstItem) return;
-      const innerBox = inner.getBoundingClientRect();
-      const itemBox = firstItem.getBoundingClientRect();
-      const peek = Math.ceil(itemBox.top - innerBox.top + Math.min(itemBox.height, 72));
+      const head = [...inner.querySelectorAll("[data-guide-head]")].find((el) => el.getBoundingClientRect().height > 0);
+      if (!head) return;
+      const peek = Math.ceil(head.getBoundingClientRect().bottom - inner.getBoundingClientRect().top + 72);
       setClipCap(peek > 160 ? peek : 280);
     };
     measure();
@@ -2264,82 +2270,91 @@ function V55Guidelines({
   const total = v55GuidelineTotal(rows, quiz, unit, permits) ?? 0;
   if (rows && answers.length + every.length + maybe.length === 0) return null;
 
-  const workGroups = (topics: V55GuideTopic[]) => {
-    const byId = new Map(topics.map((topic) => [topic.id, topic]));
-    const placed = new Set(V55_WORK_GROUPS.flatMap((group) => group.topics));
-    const groups = V55_WORK_GROUPS.map((group) => ({
-      title: group.title,
-      topics: group.topics.flatMap((id) => byId.get(id) ?? []),
-    }));
-    const rest = topics.filter((topic) => !placed.has(topic.id));
-    return [...groups, { title: "Other sections", topics: rest }].filter((group) => group.topics.length > 0);
-  };
-  const applies = workGroups([...answers, ...every, ...maybe]);
+  const phases = v55GuidePhases([...answers, ...every, ...maybe]);
+  const current = phases.find((phase) => phase.id === phaseId) ?? phases[0];
+  const sum = (topics: V55GuideTopic[]) => topics.reduce((n, topic) => n + count(topic), 0);
 
-  const block = (title: string, lead: string | null, topics: V55GuideTopic[]) => (
-    <div className="overflow-hidden rounded-[var(--radius-md)] border border-grey-100 bg-grey-25">
-      <V37PackHead
-        icon={v55GroupHeadIcon(title)}
-        tone="white"
-        title={
-          <>
-            {title}
-            <span className="ml-1.5 font-bold text-grey-700">
-              · {topics.reduce((sum, topic) => sum + count(topic), 0)}
-            </span>
-          </>
-        }
-        lead={lead}
-      />
-      <ol>
-        {topics.map((topic, index) => {
-          const open = openIds.includes(topic.id);
-          const panelId = `guideline-${topic.id}`;
-          return (
-            <li key={topic.id} className="border-t border-grey-100">
-              <button
-                type="button"
-                aria-expanded={open}
-                aria-controls={panelId}
-                onClick={() => {
-                  const opening = !openIds.includes(topic.id);
-                  setOpenIds((current) =>
-                    current.includes(topic.id) ? current.filter((id) => id !== topic.id) : [...current, topic.id],
-                  );
-                  if (opening) setClipOpen(true);
-                }}
-                className="flex w-full min-w-0 items-start gap-3 px-4 py-3 text-left hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-purple-600)]"
-              >
-                <V37StepNo n={index + 1} />
-                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="block text-sm leading-[18px] font-bold text-black">{topic.title}</span>
-                  <span className="block text-xs leading-4 text-grey-700">
-                    {topic.because
-                      ? `Applies because of your answer: ${topic.because}`
-                      : topic.when ?? topic.source}
+  const block = (phase: V53Phase, title: string, topics: V55GuideTopic[]) => {
+    const key = `${phase}-${title}`;
+    const open = (phase !== "during") !== flipped.includes(key);
+    const panelId = `guide-group-${key.replace(/[^a-z]+/gi, "-").toLowerCase()}`;
+    return (
+      <div key={key} className="overflow-hidden rounded-[var(--radius-md)] border border-grey-100 bg-grey-25">
+        <div data-guide-head="" className="relative hover:bg-grey-50">
+          <V37PackHead
+            icon={v55GroupHeadIcon(title)}
+            tone="white"
+            small
+            title={
+              <>
+                {title}
+                <span className="ml-1.5 whitespace-nowrap font-bold text-grey-700">· {sum(topics)}</span>
+              </>
+            }
+            action={
+              <ChevronDown className={cn("size-4 text-grey-700", open && "rotate-180")} aria-hidden />
+            }
+          />
+          <button
+            type="button"
+            aria-label={`${title}, ${sum(topics)} guidelines`}
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => {
+              setFlipped((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
+              if (!open) setClipOpen(true);
+            }}
+            className="absolute inset-0 rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-purple-600)] print:hidden"
+          />
+        </div>
+        <ol id={panelId} className={open ? undefined : "hidden print:block"}>
+          {topics.map((topic, index) => {
+            const topicOpen = openIds.includes(topic.id);
+            const topicPanelId = `guideline-${topic.id}`;
+            return (
+              <li key={topic.id} className="border-t border-grey-100">
+                <button
+                  type="button"
+                  aria-expanded={topicOpen}
+                  aria-controls={topicPanelId}
+                  onClick={() => {
+                    const opening = !openIds.includes(topic.id);
+                    setOpenIds((current) =>
+                      current.includes(topic.id) ? current.filter((id) => id !== topic.id) : [...current, topic.id],
+                    );
+                    if (opening) setClipOpen(true);
+                  }}
+                  className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-purple-600)]"
+                >
+                  <V37StepNo n={index + 1} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <span className="block text-sm leading-[18px] font-bold text-black">{topic.title}</span>
+                    {v55TopicLine(topic) ? (
+                      <span className="block text-xs leading-4 text-grey-700">{v55TopicLine(topic)}</span>
+                    ) : null}
                   </span>
-                </span>
-                <span className="shrink-0 text-sm leading-[18px] tabular-nums text-grey-700">{count(topic)}</span>
-                <ChevronDown
-                  className={cn("mt-px size-4 shrink-0 text-grey-700", open && "rotate-180")}
-                  aria-hidden
-                />
-              </button>
-              <div
-                id={panelId}
-                className={cn(
-                  "border-t border-grey-100 bg-white px-4 py-4",
-                  open ? "block" : "hidden print:block",
-                )}
-              >
-                <TopicGuidelinesBody rows={byTopic.get(topic.id) ?? []} summaries={[]} citeDoc v37Rows />
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
+                  <span className="shrink-0 text-sm leading-[18px] tabular-nums text-grey-700">{count(topic)}</span>
+                  <ChevronDown
+                    className={cn("size-4 shrink-0 text-grey-700", topicOpen && "rotate-180")}
+                    aria-hidden
+                  />
+                </button>
+                <div
+                  id={topicPanelId}
+                  className={cn(
+                    "border-t border-grey-100 bg-white px-4 py-4",
+                    topicOpen ? "block" : "hidden print:block",
+                  )}
+                >
+                  <TopicGuidelinesBody rows={byTopic.get(topic.id) ?? []} summaries={[]} citeDoc v37Rows />
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    );
+  };
 
   return (
     <V37ClipPanel
@@ -2348,7 +2363,10 @@ function V55Guidelines({
       open={clipOpen || openIds.length > 0}
       onOpenChange={(next) => {
         setClipOpen(next);
-        if (!next) setOpenIds([]);
+        if (!next) {
+          setOpenIds([]);
+          setFlipped([]);
+        }
       }}
     >
       <V37PackHead
@@ -2359,12 +2377,43 @@ function V55Guidelines({
             {rows ? <span className="ml-1.5 font-bold text-grey-700">· {total}</span> : null}
           </>
         }
-        lead="From the Renovation Requirements and Tenant-Contractor Kit, grouped by type of work. Open a section to read the full wording on this page."
+        lead="What to follow before, during and after the renovation."
       />
       {rows ? (
-        <div className="flex flex-col gap-4 px-4 pb-4">
-          {applies.map((group) => (
-            <div key={group.title}>{block(group.title, null, group.topics)}</div>
+        <div className="px-4 pb-4">
+          <DlsTabs
+            label="Renovation phase"
+            className="print:hidden"
+            value={current?.id ?? phaseId}
+            onChange={setPhaseId}
+            tabs={phases.map((phase) => {
+              const phaseTotal = sum(phase.groups.flatMap((group) => group.topics));
+              return {
+                id: phase.id,
+                label: (
+                  <span>
+                    {phase.title.replace(/ renovation$/, "")}
+                    <span className="hidden tablet:inline"> renovation</span>
+                  </span>
+                ),
+                count: phaseTotal,
+                ariaLabel: `${phase.title}, ${phaseTotal} guidelines`,
+                tabId: `guide-tab-${phase.id}`,
+                panelId: `guide-phase-${phase.id}`,
+              };
+            })}
+          />
+          {phases.map((phase) => (
+            <div
+              key={phase.id}
+              role="tabpanel"
+              id={`guide-phase-${phase.id}`}
+              aria-labelledby={`guide-tab-${phase.id}`}
+              className={cn("mt-4 flex-col gap-4", phase.id === current?.id ? "flex" : "hidden print:flex")}
+            >
+              <p className="hidden text-base leading-5 font-bold text-black print:block">{phase.title}</p>
+              {phase.groups.map((group) => block(phase.id, group.title, group.topics))}
+            </div>
           ))}
         </div>
       ) : (

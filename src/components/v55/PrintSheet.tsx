@@ -17,13 +17,14 @@ import {
   V55_CHECK_PEOPLE,
   V55_CHECK_POINTS,
   V55_CHECK_WHY,
-  V55_WORK_GROUPS,
   v55CheckRequired,
+  v55GuidePhases,
+  v55TopicLine,
+  type V55GuideTopic,
 } from "@/lib/process-v55-checks";
+import { v55Cite } from "@/lib/process-v55-cite";
 import type { Unit } from "@/lib/tenancy-data";
-import type { V35DocSummary } from "@/lib/process-v28-screener";
-
-type GuideTopic = V53Topic & { because?: string; when?: string };
+import { V53_PACK_NAME, type V35DocSummary } from "@/lib/process-v28-screener";
 
 function needRows(summary: V35DocSummary | null, fallback: string[]) {
   const needs =
@@ -47,22 +48,11 @@ function needRows(summary: V35DocSummary | null, fallback: string[]) {
               ? need.permits.join(" and ")
               : `${need.permits.slice(0, -1).join(", ")} and ${need.permits[need.permits.length - 1]}`
           }`
-        : need.kind === "one"
+        : need.kind === "one" && need.permits[0] !== V53_PACK_NAME
           ? need.permits[0] ?? null
           : null,
     chip: need.kind === "all" ? "One for All Permits" : need.kind === "each" ? "One per Permit" : null,
   }));
-}
-
-function workGroups(topics: GuideTopic[]) {
-  const byId = new Map(topics.map((topic) => [topic.id, topic]));
-  const placed = new Set(V55_WORK_GROUPS.flatMap((group) => group.topics));
-  const groups = V55_WORK_GROUPS.map((group) => ({
-    title: group.title,
-    topics: group.topics.flatMap((id) => byId.get(id) ?? []),
-  }));
-  const rest = topics.filter((topic) => !placed.has(topic.id));
-  return [...groups, { title: "Other sections", topics: rest }].filter((group) => group.topics.length > 0);
 }
 
 function sourceName(doc: V53Obligation["doc"]) {
@@ -117,11 +107,13 @@ export function V55PrintSheet({
     topics.filter((topic) => (byTopic.get(topic.id)?.length ?? 0) > 0);
   const answers = listed(groups.answers);
   const every = listed(groups.every);
-  const maybe: GuideTopic[] = listed(groups.other).map((topic) => ({
+  const maybe: V55GuideTopic[] = listed(groups.other).map((topic) => ({
     ...topic,
     when: V53_TOPIC_SCOPE[topic.id]?.when,
   }));
-  const applies = workGroups([...answers, ...every, ...maybe]);
+  const phases = v55GuidePhases([...answers, ...every, ...maybe]);
+  const topicTotal = (topics: V55GuideTopic[]) =>
+    topics.reduce((sum, topic) => sum + (byTopic.get(topic.id)?.length ?? 0), 0);
   const packLead = canWrite
     ? "Submit these in OneCalendar when you apply. Screening only checks the files."
     : role === "tenant"
@@ -133,20 +125,18 @@ export function V55PrintSheet({
     return () => document.body.removeAttribute("data-v55-print-open");
   }, []);
 
-  const guidelineBlock = (title: string, lead: string | null, topics: GuideTopic[]) => (
+  const guidelineBlock = (title: string, topics: V55GuideTopic[]) => (
     <section key={title} className="mt-6 break-inside-avoid">
-      <h3 className="text-base leading-5 font-bold text-black">{title}</h3>
-      {lead ? <p className="mt-1 text-sm leading-[18px] text-grey-700">{lead}</p> : null}
+      <h4 className="text-base leading-5 font-bold text-black">{title}</h4>
       {topics.map((topic) => {
         const topicRows = byTopic.get(topic.id) ?? [];
         return (
           <div key={topic.id} className="mt-4">
-            <h4 className="text-sm leading-[18px] font-bold text-black">{topic.title}</h4>
+            <h5 className="text-sm leading-[18px] font-bold text-black">{topic.title}</h5>
             <p className="mt-1 text-xs leading-4 text-grey-700">
-              {topic.because
-                ? `Applies because of your answer: ${topic.because}`
-                : topic.when ?? topic.source}
-              {` · ${topicRows.length} ${topicRows.length === 1 ? "guideline" : "guidelines"}`}
+              {[v55TopicLine(topic), `${topicRows.length} ${topicRows.length === 1 ? "guideline" : "guidelines"}`]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
             <ol className="mt-2 flex flex-col gap-3">
               {topicRows.map((row, index) => (
@@ -156,7 +146,7 @@ export function V55PrintSheet({
                     {row.text}
                   </p>
                   <p className="mt-1 text-xs leading-4 text-grey-500">
-                    {sourceName(row.doc)}, {row.cite}
+                    {sourceName(row.doc)}, {v55Cite(row.cite)}
                   </p>
                 </li>
               ))}
@@ -181,7 +171,7 @@ export function V55PrintSheet({
           </div>
           <ProjectCloseButton aria-label="Close" onClick={onClose} className="print:hidden" />
         </header>
-        <div data-v55-print-sheet="" className="min-h-0 flex-1 overflow-y-auto px-6 py-6 tablet:px-8">
+        <div data-v55-print-sheet="" className="scroll-visible min-h-0 flex-1 overflow-y-auto px-6 py-6 tablet:px-8">
           <p className="text-sm leading-[18px] text-grey-700">{unitLine}</p>
           <h1 className="mt-1 text-[28px] leading-9 font-bold text-black">{projectTitle}</h1>
           <p className="mt-3 text-xl leading-[26px] font-bold text-black">
@@ -294,13 +284,20 @@ export function V55PrintSheet({
               Guidelines{guidelineCount != null ? ` · ${guidelineCount}` : ""}
             </h2>
             <p className="mt-1 text-sm leading-[18px] text-grey-700">
-              From the Renovation Requirements and Tenant-Contractor Kit, grouped by type of work. Each line keeps
-              the source wording and the section it comes from.
+              What to follow before, during and after the renovation. The source is listed under each guideline.
             </p>
             {rows ? (
-              <>
-                {applies.map((group) => guidelineBlock(group.title, null, group.topics))}
-              </>
+              phases.map((phase) => (
+                <section key={phase.id} className="mt-8">
+                  <h3 className="border-b border-grey-200 pb-2 text-base leading-5 font-bold text-black">
+                    {phase.title}
+                    <span className="ml-1.5 font-bold text-grey-700">
+                      · {topicTotal(phase.groups.flatMap((group) => group.topics))}
+                    </span>
+                  </h3>
+                  {phase.groups.map((group) => guidelineBlock(group.title, group.topics))}
+                </section>
+              ))
             ) : (
               <p className="mt-3 text-sm leading-[18px] text-grey-600">Loading guidelines…</p>
             )}

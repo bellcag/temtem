@@ -1,5 +1,6 @@
 import { v54CheckBecause } from "@/lib/process-v54";
 import type { V53Check } from "@/lib/process-v53-checks";
+import { V53_PHASES, type V53Phase, type V53Topic } from "@/lib/process-v53-obligations";
 
 /** People Involved where v55 differs from the blueprint row. The blueprint names only AES for TGFS. */
 export const V55_CHECK_PEOPLE: Record<string, string> = {
@@ -104,16 +105,15 @@ export const V55_CHECK_POINTS: Record<string, string[]> = {
 
 /**
  * Guideline groups by type of work, from the Tenant Management Service Blueprint board.
- * Each group holds whole source sections, in the board's order. A section never splits across groups.
+ * Each group holds whole source sections. A section never splits across groups.
+ * Two sections moved from the board's handover group so each sits with the phase it is read in:
+ * Renovation and Handover of Premises to site rules, Performance-Based Areas to fire safety.
  */
-export const V55_WORK_GROUPS: { title: string; topics: string[] }[] = [
-  {
-    title: "Handover and running the unit",
-    topics: ["rr-3.5", "kit-renovation", "kit-operations", "rr-5.13", "rr-appendix-e"],
-  },
+const V55_WORK_GROUPS: { title: string; topics: string[] }[] = [
   {
     title: "Every job: site rules",
     topics: [
+      "kit-renovation",
       "rr-1",
       "rr-2",
       "rr-3.1",
@@ -130,7 +130,7 @@ export const V55_WORK_GROUPS: { title: string; topics: string[] }[] = [
       "rr-5.15",
     ],
   },
-  { title: "Fire safety and hot work", topics: ["rr-5.4", "rr-5.9", "rr-hot-work"] },
+  { title: "Fire safety and hot work", topics: ["rr-appendix-e", "rr-5.4", "rr-5.9", "rr-hot-work"] },
   { title: "Electrical and metering", topics: ["rr-5.1", "rr-6.10", "rr-6.11"] },
   { title: "Walls, ceiling, floor, shopfront", topics: ["rr-4.1", "rr-4.3", "rr-5.7"] },
   {
@@ -140,4 +140,70 @@ export const V55_WORK_GROUPS: { title: string; topics: string[] }[] = [
   { title: "Plumbing, water and gas", topics: ["rr-5.5", "rr-5.6", "rr-6.9"] },
   { title: "Air-con and ventilation", topics: ["rr-5.2", "rr-5.3"] },
   { title: "Events", topics: ["rr-4.2"] },
+  { title: "Finishing and running your unit", topics: ["rr-3.5", "kit-operations", "rr-5.13"] },
 ];
+
+export type V55GuideTopic = V53Topic & { because?: string; when?: string };
+
+/** "Renovation Requirements §4.3–4.4, 6.7" reads "Renovation Requirements, Sections 4.3–4.4 and 6.7". v53 and v54 keep the § form. */
+export function v55TopicSource(topic: V53Topic) {
+  const [, doc, rest] = topic.source.match(/^(Renovation Requirements|Tenant-Contractor Kit) (.+)$/) ?? [];
+  if (!doc) return topic.source;
+  if (!rest.startsWith("§")) return `${doc}, ${rest}`;
+  const parts = rest.slice(1);
+  const word = /[,–]/.test(parts) ? "Sections" : "Section";
+  return `${doc}, ${word} ${parts.replace(/, ([^,]+)$/, " and $1")}`;
+}
+
+/** The line under a section title. A Tenant-Contractor Kit section shows none; each guideline inside it still names its source. */
+export function v55TopicLine(topic: V55GuideTopic) {
+  if (topic.because) return `Applies because of your answer: ${topic.because}`;
+  if (topic.when) return topic.when;
+  return topic.source.startsWith("Tenant-Contractor Kit") ? null : v55TopicSource(topic);
+}
+
+/** Draft placement, one phase per whole section; to be confirmed with CAG. v53 and v54 keep their own map. */
+const V55_BEFORE = new Set([
+  "kit-renovation",
+  "rr-1",
+  "rr-2",
+  "rr-3.1",
+  "rr-3.6",
+  "rr-3.7",
+  "rr-appendix-e",
+]);
+const V55_AFTER = new Set(["rr-3.5", "rr-5.13", "kit-operations"]);
+
+function v55TopicPhase(id: string): V53Phase {
+  if (V55_BEFORE.has(id)) return "before";
+  if (V55_AFTER.has(id)) return "after";
+  return "during";
+}
+
+/** Sections picked by an answer first, then those for every project, then the "If you…" sections. */
+function topicRank(topic: V55GuideTopic) {
+  if (topic.because) return 0;
+  return topic.when ? 2 : 1;
+}
+
+/** Guidelines by phase, then by type of work. The results page and the print sheet both read this. */
+export function v55GuidePhases(topics: V55GuideTopic[]) {
+  const placed = new Set(V55_WORK_GROUPS.flatMap((group) => group.topics));
+  const all = [
+    ...V55_WORK_GROUPS,
+    { title: "Other sections", topics: topics.filter((topic) => !placed.has(topic.id)).map((topic) => topic.id) },
+  ];
+  const byId = new Map(topics.map((topic) => [topic.id, topic]));
+  return V53_PHASES.map((phase) => ({
+    ...phase,
+    groups: all
+      .map((group) => ({
+        title: group.title,
+        topics: group.topics
+          .flatMap((id) => byId.get(id) ?? [])
+          .filter((topic) => v55TopicPhase(topic.id) === phase.id)
+          .sort((a, b) => topicRank(a) - topicRank(b)),
+      }))
+      .filter((group) => group.topics.length > 0),
+  })).filter((phase) => phase.groups.length > 0);
+}

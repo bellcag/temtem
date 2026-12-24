@@ -14,6 +14,7 @@ import {
   V53_TOPIC_SCOPE,
   v53TopicPhase,
 } from "@/lib/process-v53-obligations";
+import { v55Cite } from "@/lib/process-v55-cite";
 
 export function useV53Obligations() {
   const [rows, setRows] = useState<V53Obligation[] | null>(null);
@@ -285,7 +286,7 @@ export function TopicGuidelinesBody({
                 <p className={v37Rows ? "text-sm leading-[18px] text-black" : "text-sm leading-5 text-black"}>{row.text}</p>
                 <p className="mt-2 text-xs leading-4 text-grey-500">
                   {citeDoc ? `${row.doc === "Kit" ? "Tenant-Contractor Kit" : "Renovation Requirements"}, ` : null}
-                  {row.cite}
+                  {citeDoc ? v55Cite(row.cite) : row.cite}
                 </p>
               </li>
             ))}

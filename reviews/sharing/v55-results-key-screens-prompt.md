@@ -67,9 +67,15 @@ Open each route and write the list from the DOM before drawing. These are the di
 - The summary is **This Project Needs 13 Permits and 9 Checks, with 1126 Guidelines to Refer To**. The v37 line “1 Permit and 2 Checks” is not this screen.
 - **Print** sits on the results card header, opposite the summary. The button uses the draft Print icon after the label (`src/assets/figma/print-outline.svg`). The official Iconography glyph is still pending review. Use the icon the page that is open shows. Do not invent an icon.
 - **Edit Scope** stays in the page header, with its existing icon. A tenant or officer sees **View Scope**, with its existing icon.
-- **Permits to Apply**, **Documents to Prepare**, **Checks**, and **Guidelines** are separate cards. Each head is 16px bold. Permits to Apply, Documents to Prepare, and Guidelines put the count on the head as `·` plus a bold grey number. The Checks head has no count.
+- **Permits and Documents**, **Other Submissions & Approvals**, and **Guidelines** are three cards. Permits to Apply and Documents to Prepare sit inside the first. Each head is 16px bold. Every head except Permits and Documents puts its count on the head as `·` plus a bold grey number: 13, 39, 9, and 1126.
+- The Guidelines lead is **What to follow before, during and after the renovation.** Under it are the Runway DLS tabs (`src/components/dls/Tabs.tsx`): **Before renovation** 148, **During renovation** 715, **After renovation** 263. On a phone they read Before, During, and After. The selected tab’s count is purple; the others are grey. The page starts on Before.
+- Guideline groups by tab. Before: Every job: site rules (146), Fire safety and hot work (2). During: eight groups, all closed to start. After: Finishing and running your unit (263).
+- Guideline group titles and their counts are 14px bold, the same size as the rows in Other Submissions & Approvals, and centred on the icon. A group heading is 48px high, with 8px above and below the 32px icon.
+- In a guideline row, the number, the count, and the arrow are centred against the title and its source line.
+- Sources are written in words, with no § sign. A closed row says “Renovation Requirements, Section 3.5”. Renovation and Handover of Premises has no line under its title; the guidelines inside it still name the Tenant-Contractor Kit. A line inside an opened section says “Renovation Requirements, Section 3.5.1, page 23”.
 - Permit names, document names, check titles, and guideline section titles are 14px bold. The v37 frames keep permit names regular.
-- The Guidelines card head stays Story-Read. Each guideline group head uses its own glyph: Handover and running the unit uses draft Key; Every job: site rules uses Tool; Fire safety and hot work uses Fire Alarm; Electrical and metering uses Flash-On; Walls, ceiling, floor, shopfront uses Marketplace; Cabling, CCTV, PA, wireless uses CCTV; Plumbing, water and gas uses draft Droplet; Air-con and ventilation uses draft Fan; Events uses Attraction-Events. Official Iconography glyphs for Key, Droplet, and Fan are still pending review. Use the icon the page shows. Do not invent an icon.
+- The permit print preview scrolls. Use the Runway Scroll bar (Inputs & Selections) at its 25% length on the right edge of the sheet body. The no-permit print preview fits, so it has none.
+- The Guidelines card head stays Story-Read. Each guideline group head uses its own glyph: Finishing and running your unit uses draft Key; Every job: site rules uses Tool; Fire safety and hot work uses Fire Alarm; Electrical and metering uses Flash-On; Walls, ceiling, floor, shopfront uses Marketplace; Cabling, CCTV, PA, wireless uses CCTV; Plumbing, water and gas uses draft Droplet; Air-con and ventilation uses draft Fan; Events uses Attraction-Events. Official Iconography glyphs for Key, Droplet, and Fan are still pending review. Use the icon the page shows. Do not invent an icon.
 - Guidelines open on the page. A tap expands the wording under that section. There is no guideline modal. The opened panel is `border-t border-grey-100`, white fill, and padding.
 - The twelve sections that apply only in some cases sit in the main guideline groups. Each keeps its own line, such as “If you install an auto door.” There is no **Show 12 Sections That May Apply** control, and no dashed May Apply cards.
 - The screening bar stays: the note, and **Start Screening** for the contractor. A tenant or officer sees **View Screening** and a different pack lead. They do not get their own frames unless the layout changes. The note on the contractor screen says who else sees it, and that an officer sees 10 checks while the contractor sees 9.
@@ -81,22 +87,23 @@ Each row is desktop and mobile, contractor, unless a note says otherwise.
 
 **Permit required.** Restaurant Takeover & Full Refit.
 
-1. Default. Lists collapsed. Guidelines closed.
-2. One document’s requirements open. This is the Expanded state the current section already uses.
-3. One guideline section open, with the wording on the page.
-4. Print preview open. The sheet is the full results: permits, documents, checks, the guideline wording, and the source on each line. The sheet title is **Print preview**. Desktop is the centered sheet. Mobile is the bottom sheet. The Print control on the sheet stays disabled until the guidelines have loaded. Do not capture it while the page still says Loading.
+1. Default. Lists collapsed. Guidelines closed, on the Before tab.
+2. One document’s requirements open. This is the Expanded state the current section already uses. Guidelines shows the Before tab.
+3. Guidelines expanded on the During tab, with all eight groups closed.
+4. Guidelines expanded on the After tab, with After Completion of Work open and its wording on the page.
+5. Print preview open. The sheet is the full results: permits, documents, checks, then the guideline wording under before, during, and after, with the source on each line. The sheet title is **Print preview**. Desktop is the centered sheet. Mobile is the bottom sheet. The Print control on the sheet stays disabled until the guidelines have loaded. Do not capture it while the page still says Loading.
 
 **No permit.** Store Opening, from the account menu.
 
-5. The live no-permit results, desktop and mobile. The heading is **You May Proceed with These Works.** Print is on this page too. The print preview shows **Guidelines · 0**. That is the live page: draw 0 and say so in the note. The preview layout differs from the permit sheet, so add those print-preview frames.
+6. The live no-permit results, desktop and mobile. The heading is **You May Proceed with These Works.** Print is on this page too. The print preview shows **Guidelines · 0**. That is the live page: draw 0 and say so in the note. The preview layout differs from the permit sheet, so add those print-preview frames.
 
 **Full Guide.**
 
-6. The check cards, desktop and mobile. The old Project Steps frames and the See What’s Required frames stay untouched. These new frames replace them for v55.
+7. The check cards, desktop and mobile. The old Project Steps frames and the See What’s Required frames stay untouched. These new frames replace them for v55.
 
 **Completed.** Store Renovation, from Past projects.
 
-7. Desktop and mobile of the live past page. Opening it currently crashes: `packCountClass` is used in `V37PastReady` and is only defined in `V37ScopeReady` (`src/pages/WorksV28.tsx`). Define that class on the past page the same way the scoping page defines it, only so the page renders. Do not restyle the past page while fixing it. Then draw what the page actually shows. The past page does not use the v55 results header, so it may still lack Guidelines and Print. If those are absent, the screen matches the page, and the note says they are not on the past project.
+8. Desktop and mobile of the live past page. Opening it currently crashes: `packCountClass` is used in `V37PastReady` and is only defined in `V37ScopeReady` (`src/pages/WorksV28.tsx`). Define that class on the past page the same way the scoping page defines it, only so the page renders. Do not restyle the past page while fixing it. Then draw what the page actually shows. The past page does not use the v55 results header, so it may still lack Guidelines and Print. If those are absent, the screen matches the page, and the note says they are not on the past project.
 
 ## Notes on the canvas
 

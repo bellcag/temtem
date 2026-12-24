@@ -298,6 +298,32 @@
   border-radius: 9999px;
   background: var(--color-grey-300);
 }
+/* v55 print preview: the Runway Scroll bar, an 8px Grey/200 bar inset 4px.
+   Chrome ignores ::-webkit-scrollbar while scrollbar-width is set, and macOS then hides the bar
+   until you scroll, so both are reset here. The 16px gutter comes out of the right padding. */
+@media screen {
+  @supports selector(::-webkit-scrollbar) {
+    .scroll-visible[data-v55-print-sheet] {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+      scrollbar-gutter: stable;
+      padding-right: 8px;
+    }
+    .scroll-visible[data-v55-print-sheet]::-webkit-scrollbar {
+      width: 16px;
+    }
+    .scroll-visible[data-v55-print-sheet]::-webkit-scrollbar-thumb {
+      min-height: 64px;
+      border: 4px solid transparent;
+      background: var(--color-grey-200) content-box;
+    }
+    @media (min-width: 768px) {
+      .scroll-visible[data-v55-print-sheet] {
+        padding-right: 16px;
+      }
+    }
+  }
+}
 
 @media (max-width: 767px) {
   .process-chip-scroll {
