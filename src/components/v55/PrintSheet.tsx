@@ -1,9 +1,8 @@
 import { useEffect, useId, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { ActionButton, ActionButtonIcon } from "@/components/dls/ActionButton";
+import { ActionButton, ProjectCloseButton } from "@/components/dls/ActionButton";
 import { SheetFrame } from "@/components/dls/SheetFrame";
 import { useV53Obligations } from "@/components/v53/Obligations";
-import closeIcon from "@/assets/figma/x-close.svg";
 import type { Role } from "@/lib/app-state";
 import type { QuizState } from "@/lib/process-planned-works-quiz";
 import { v37DocumentScreen } from "@/lib/process-v28-document-row";
@@ -122,8 +121,7 @@ export function V55PrintSheet({
     ...topic,
     when: V53_TOPIC_SCOPE[topic.id]?.when,
   }));
-  const applies = workGroups([...answers, ...every]);
-  const maybeGroups = workGroups(maybe);
+  const applies = workGroups([...answers, ...every, ...maybe]);
   const packLead = canWrite
     ? "Submit these in OneCalendar when you apply. Screening only checks the files."
     : role === "tenant"
@@ -157,9 +155,6 @@ export function V55PrintSheet({
                     <span className="mr-1.5 tabular-nums text-grey-500">{index + 1}.</span>
                     {row.text}
                   </p>
-                  <p className="mt-1 text-xs leading-4 text-grey-700">
-                    <span className="font-bold">Applies to:</span> {row.who}
-                  </p>
                   <p className="mt-1 text-xs leading-4 text-grey-500">
                     {sourceName(row.doc)}, {row.cite}
                   </p>
@@ -184,14 +179,7 @@ export function V55PrintSheet({
               The full results for this project, including every guideline and its source.
             </p>
           </div>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)] hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)] print:hidden"
-          >
-            <ActionButtonIcon src={closeIcon} className="size-5" />
-          </button>
+          <ProjectCloseButton aria-label="Close" onClick={onClose} className="print:hidden" />
         </header>
         <div data-v55-print-sheet="" className="min-h-0 flex-1 overflow-y-auto px-6 py-6 tablet:px-8">
           <p className="text-sm leading-[18px] text-grey-700">{unitLine}</p>
@@ -262,9 +250,14 @@ export function V55PrintSheet({
 
           {checks.length > 0 ? (
             <section className="mt-8">
-              <h2 className="text-base leading-5 font-bold text-black">Checks · {checks.length}</h2>
+              <h2 className="text-base leading-5 font-bold text-black">
+                Other Submissions & Approvals
+                <span className="ml-1.5 font-bold text-grey-700">· {checks.length}</span>
+              </h2>
               <p className="mt-1 text-sm leading-[18px] text-grey-700">
-                You still need to do these. Screening does not cover them.
+                {hasPermit
+                  ? "Submissions and sign-offs for this project. These are not tracked."
+                  : "Submissions and sign-offs for this project, even without a permit. These are not tracked."}
               </p>
               <ol className="mt-3 flex flex-col gap-4">
                 {checks.map((check, index) => (
@@ -307,17 +300,6 @@ export function V55PrintSheet({
             {rows ? (
               <>
                 {applies.map((group) => guidelineBlock(group.title, null, group.topics))}
-                {maybeGroups.length > 0 ? (
-                  <div className="mt-8">
-                    <h3 className="text-base leading-5 font-bold text-black">May Apply</h3>
-                    <p className="mt-1 text-sm leading-[18px] text-grey-700">
-                      Only if your works include what each line names.
-                    </p>
-                    {maybeGroups.map((group) =>
-                      guidelineBlock(`${group.title} · May Apply`, "Only if your works include what each line names", group.topics),
-                    )}
-                  </div>
-                ) : null}
               </>
             ) : (
               <p className="mt-3 text-sm leading-[18px] text-grey-600">Loading guidelines…</p>

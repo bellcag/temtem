@@ -251,7 +251,7 @@ export function TopicGuidelinesBody({
   summaries: V53Summary[];
   /** v55: name the source document on each guideline's citation line. */
   citeDoc?: boolean;
-  /** v55: guideline text and "Applies to" lines follow the v37 results rows. */
+  /** v55: guideline text follows the v37 results rows. */
   v37Rows?: boolean;
 }) {
   const sourceName = rows[0]?.doc === "Kit" ? "Tenant-Contractor Kit" : "Renovation Requirements";
@@ -283,10 +283,7 @@ export function TopicGuidelinesBody({
             {rows.map((row) => (
               <li key={row.id} className="py-4">
                 <p className={v37Rows ? "text-sm leading-[18px] text-black" : "text-sm leading-5 text-black"}>{row.text}</p>
-                <p className={cn("mt-2 text-xs leading-4", v37Rows ? "text-grey-700" : "text-grey-600")}>
-                  <span className="font-bold text-grey-700">Applies to:</span> {row.who}
-                </p>
-                <p className="mt-1 text-xs leading-4 text-grey-500">
+                <p className="mt-2 text-xs leading-4 text-grey-500">
                   {citeDoc ? `${row.doc === "Kit" ? "Tenant-Contractor Kit" : "Renovation Requirements"}, ` : null}
                   {row.cite}
                 </p>
@@ -313,7 +310,7 @@ export function TopicDialog({
   onClose: () => void;
   /** v55: name the source document on each guideline's citation line. */
   citeDoc?: boolean;
-  /** v55: guideline text and "Applies to" lines follow the v37 results rows. */
+  /** v55: guideline text follows the v37 results rows. */
   v37Rows?: boolean;
 }) {
   const titleId = useId();

@@ -2147,11 +2147,11 @@ function V37PackHead({
 
 type V55GuideTopic = V53Topic & { because?: string; when?: string };
 
-/** v55: guidelines in the sections that apply, the same total the Guidelines panel shows. */
+/** v55: guidelines in every listed section, the same total the Guidelines panel shows. */
 function v55GuidelineTotal(rows: V53Obligation[] | null, quiz: QuizState, unit: Unit, permits: string[]) {
   if (!rows) return null;
   const groups = v53ObligationTopics(quiz, unit, permits);
-  const ids = new Set([...groups.answers, ...groups.every].map((topic) => topic.id));
+  const ids = new Set([...groups.answers, ...groups.every, ...groups.other].map((topic) => topic.id));
   return rows.filter((row) => ids.has(row.topic)).length;
 }
 
@@ -2212,7 +2212,7 @@ const V55_GROUP_HEAD_ICONS: Record<string, string> = {
 };
 
 function v55GroupHeadIcon(title: string) {
-  return V55_GROUP_HEAD_ICONS[title.replace(/ · May Apply$/, "")] ?? guidelinesIcon;
+  return V55_GROUP_HEAD_ICONS[title] ?? guidelinesIcon;
 }
 
 /** v55: the Renovation Requirements and Tenant-Contractor Kit sections, matched to the answers. */
@@ -2227,7 +2227,6 @@ function V55Guidelines({
 }) {
   const rows = useV53Obligations();
   const [openIds, setOpenIds] = useState<string[]>([]);
-  const [showMaybe, setShowMaybe] = useState(false);
   const [clipOpen, setClipOpen] = useState(false);
   const guidelinesInner = useRef<HTMLDivElement>(null);
   const [clipCap, setClipCap] = useState<number | null>(280);
@@ -2247,7 +2246,7 @@ function V55Guidelines({
     const ro = new ResizeObserver(measure);
     ro.observe(inner);
     return () => ro.disconnect();
-  }, [rows, showMaybe]);
+  }, [rows]);
   const groups = useMemo(() => v53ObligationTopics(quiz, unit, permits), [quiz, unit, permits]);
   const byTopic = useMemo(() => {
     const map = new Map<string, V53Obligation[]>();
@@ -2275,16 +2274,10 @@ function V55Guidelines({
     const rest = topics.filter((topic) => !placed.has(topic.id));
     return [...groups, { title: "Other sections", topics: rest }].filter((group) => group.topics.length > 0);
   };
-  const applies = workGroups([...answers, ...every]);
-  const maybeGroups = workGroups(maybe);
+  const applies = workGroups([...answers, ...every, ...maybe]);
 
-  const block = (title: string, lead: string | null, topics: V55GuideTopic[], dashed = false) => (
-    <div
-      className={cn(
-        "overflow-hidden rounded-[var(--radius-md)] border bg-grey-25",
-        dashed ? "border-dashed border-grey-200" : "border-grey-100",
-      )}
-    >
+  const block = (title: string, lead: string | null, topics: V55GuideTopic[]) => (
+    <div className="overflow-hidden rounded-[var(--radius-md)] border border-grey-100 bg-grey-25">
       <V37PackHead
         icon={v55GroupHeadIcon(title)}
         tone="white"
@@ -2373,43 +2366,6 @@ function V55Guidelines({
           {applies.map((group) => (
             <div key={group.title}>{block(group.title, null, group.topics)}</div>
           ))}
-          {maybe.length > 0 ? (
-            showMaybe ? (
-              <>
-                {maybeGroups.map((group) => (
-                  <div key={group.title}>
-                    {block(`${group.title} · May Apply`, "Only if your works include what each line names", group.topics, true)}
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  aria-expanded
-                  onClick={() => setShowMaybe(false)}
-                  className="w-fit text-sm leading-[18px] font-bold text-purple-600 hover:text-purple-700 print:hidden"
-                >
-                  Hide Other Sections
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  aria-expanded={false}
-                  onClick={() => setShowMaybe(true)}
-                  className="w-fit text-sm leading-[18px] font-bold text-purple-600 hover:text-purple-700 print:hidden"
-                >
-                  Show {maybe.length} Sections That May Apply
-                </button>
-                <div className="hidden flex-col gap-4 print:flex">
-                  {maybeGroups.map((group) => (
-                    <div key={group.title}>
-                      {block(`${group.title} · May Apply`, "Only if your works include what each line names", group.topics, true)}
-                    </div>
-                  ))}
-                </div>
-              </>
-            )
-          ) : null}
         </div>
       ) : (
         <p className="px-4 pb-4 text-sm leading-[18px] text-grey-600">Loading guidelines…</p>
@@ -2892,11 +2848,26 @@ function V37ScopeReady({
                   <>
                     <V37PackHead
                       icon={checkCircleIcon}
-                      title="Checks"
+                      title={
+                        mappedChecks ? (
+                          <>
+                            Other Submissions & Approvals
+                            <span className={packCountClass}>
+                              · {checkRows.length}
+                            </span>
+                          </>
+                        ) : (
+                          "Checks"
+                        )
+                      }
                       lead={
-                        hasPermit
-                          ? "You still need to do these. Screening does not cover them."
-                          : "You still need to do these at CAG, even without a permit."
+                        mappedChecks
+                          ? hasPermit
+                            ? "Submissions and sign-offs for this project. These are not tracked."
+                            : "Submissions and sign-offs for this project, even without a permit. These are not tracked."
+                          : hasPermit
+                            ? "You still need to do these. Screening does not cover them."
+                            : "You still need to do these at CAG, even without a permit."
                       }
                     />
                     <ol>
@@ -3029,6 +3000,7 @@ function V37PastReady({
   const [gotPack, setGotPack] = useState(false);
   const [sampleName, setSampleName] = useState<string | null>(null);
   const attachments = readV28Attachments(unit.id, selected.id);
+  const packCountClass = "ml-1.5 font-normal text-grey-700";
 
   const takeZip = () => {
     const files = docs

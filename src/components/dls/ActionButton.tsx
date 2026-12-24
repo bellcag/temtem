@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import closeGlyph from "@/assets/figma/close-icon.svg";
 
 export type ActionButtonVariant = "primary" | "secondary" | "secondaryColored" | "secondaryMono" | "tertiary";
 export type ActionButtonSize = "sm" | "md" | "lg";
@@ -30,6 +31,38 @@ const VARIANT: Record<ActionButtonVariant, string> = {
   tertiary:
     "bg-transparent text-purple-600 hover:text-purple-700 disabled:text-grey-300",
 };
+
+/**
+ * `_Atoms/Projects/CloseButton` Icon=16, as placed on `_Components/Projects/HowItWorksDialog`.
+ * 52px hit area, 12px inset, Buttons/Icon Semi-Rounded Secondary Mono sm, Icons/Black/Close 16px.
+ */
+export const ProjectCloseButton = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement>
+>(function ProjectCloseButton({ className, type = "button", ...rest }, ref) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={cn(
+        "group grid size-[52px] shrink-0 place-items-center rounded-[var(--radius-md)]",
+        "focus-visible:outline-none",
+        className,
+      )}
+      {...rest}
+    >
+      <span
+        className={cn(
+          "grid size-7 place-items-center rounded-[var(--radius-md)] border border-grey-300",
+          "bg-[rgba(252,252,252,0.1)] text-grey-700 group-hover:bg-grey-50",
+          "group-focus-visible:shadow-[0_0_0_4px_rgba(204,204,204,0.24)]",
+        )}
+      >
+        <ActionButtonIcon src={closeGlyph} className="size-4" />
+      </span>
+    </button>
+  );
+});
 
 /** Buttons/Icon Semi-Rounded — Type Tertiary (Mono), Size sm. 28px, no fill, 16px icon sits in a 6px inset. */
 export const IconSemiMonoButton = forwardRef<

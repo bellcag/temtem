@@ -64,14 +64,14 @@ Do not change v50–v54. Do not restore the reverted accordion or the jump tiles
 
 Open each route and write the list from the DOM before drawing. These are the differences from the v37 frames:
 
-- The summary is **This Project Needs 13 Permits and 9 Checks, with 773 Guidelines to Refer To**. The v37 line “1 Permit and 2 Checks” is not this screen.
+- The summary is **This Project Needs 13 Permits and 9 Checks, with 1126 Guidelines to Refer To**. The v37 line “1 Permit and 2 Checks” is not this screen.
 - **Print** sits on the results card header, opposite the summary. The button uses the draft Print icon after the label (`src/assets/figma/print-outline.svg`). The official Iconography glyph is still pending review. Use the icon the page that is open shows. Do not invent an icon.
 - **Edit Scope** stays in the page header, with its existing icon. A tenant or officer sees **View Scope**, with its existing icon.
 - **Permits to Apply**, **Documents to Prepare**, **Checks**, and **Guidelines** are separate cards. Each head is 16px bold. Permits to Apply, Documents to Prepare, and Guidelines put the count on the head as `·` plus a bold grey number. The Checks head has no count.
 - Permit names, document names, check titles, and guideline section titles are 14px bold. The v37 frames keep permit names regular.
 - The Guidelines card head stays Story-Read. Each guideline group head uses its own glyph: Handover and running the unit uses draft Key; Every job: site rules uses Tool; Fire safety and hot work uses Fire Alarm; Electrical and metering uses Flash-On; Walls, ceiling, floor, shopfront uses Marketplace; Cabling, CCTV, PA, wireless uses CCTV; Plumbing, water and gas uses draft Droplet; Air-con and ventilation uses draft Fan; Events uses Attraction-Events. Official Iconography glyphs for Key, Droplet, and Fan are still pending review. Use the icon the page shows. Do not invent an icon.
 - Guidelines open on the page. A tap expands the wording under that section. There is no guideline modal. The opened panel is `border-t border-grey-100`, white fill, and padding.
-- **May Apply** starts closed behind **Show 12 Sections That May Apply**. Open is a second state of the same results page. The open groups keep the dashed border the live page paints.
+- The twelve sections that apply only in some cases sit in the main guideline groups. Each keeps its own line, such as “If you install an auto door.” There is no **Show 12 Sections That May Apply** control, and no dashed May Apply cards.
 - The screening bar stays: the note, and **Start Screening** for the contractor. A tenant or officer sees **View Screening** and a different pack lead. They do not get their own frames unless the layout changes. The note on the contractor screen says who else sees it, and that an officer sees 10 checks while the contractor sees 9.
 - Full Guide is one card per check. Each card is the JourneyStep layout: the index, the title, the bullets, People Involved, Documents, and the required-because band. The contractor sees 9 cards, starting with **Qualified Person Endorsed Letter of Undertaking**. The lead is **A guide for this project. These steps are not tracked.** There is no **See What’s Required**. Do not draw that control, and do not draw the old permit-step cards.
 
@@ -81,31 +81,30 @@ Each row is desktop and mobile, contractor, unless a note says otherwise.
 
 **Permit required.** Restaurant Takeover & Full Refit.
 
-1. Default. Lists collapsed. May Apply closed. Guidelines closed.
+1. Default. Lists collapsed. Guidelines closed.
 2. One document’s requirements open. This is the Expanded state the current section already uses.
 3. One guideline section open, with the wording on the page.
-4. May Apply open.
-5. Print preview open. The sheet is the full results: permits, documents, checks, the guideline wording, the source on each line, and May Apply. The sheet title is **Print preview**. Desktop is the centered sheet. Mobile is the bottom sheet. The Print control on the sheet stays disabled until the guidelines have loaded. Do not capture it while the page still says Loading.
+4. Print preview open. The sheet is the full results: permits, documents, checks, the guideline wording, and the source on each line. The sheet title is **Print preview**. Desktop is the centered sheet. Mobile is the bottom sheet. The Print control on the sheet stays disabled until the guidelines have loaded. Do not capture it while the page still says Loading.
 
 **No permit.** Store Opening, from the account menu.
 
-6. The live no-permit results, desktop and mobile. The heading is **You May Proceed with These Works.** Print is on this page too. The print preview shows **Guidelines · 0**. That is the live page: draw 0 and say so in the note. The preview layout differs from the permit sheet, so add those print-preview frames.
+5. The live no-permit results, desktop and mobile. The heading is **You May Proceed with These Works.** Print is on this page too. The print preview shows **Guidelines · 0**. That is the live page: draw 0 and say so in the note. The preview layout differs from the permit sheet, so add those print-preview frames.
 
 **Full Guide.**
 
-7. The check cards, desktop and mobile. The old Project Steps frames and the See What’s Required frames stay untouched. These new frames replace them for v55.
+6. The check cards, desktop and mobile. The old Project Steps frames and the See What’s Required frames stay untouched. These new frames replace them for v55.
 
 **Completed.** Store Renovation, from Past projects.
 
-8. Desktop and mobile of the live past page. Opening it currently crashes: `packCountClass` is used in `V37PastReady` and is only defined in `V37ScopeReady` (`src/pages/WorksV28.tsx`). Define that class on the past page the same way the scoping page defines it, only so the page renders. Do not restyle the past page while fixing it. Then draw what the page actually shows. The past page does not use the v55 results header, so it may still lack Guidelines and Print. If those are absent, the screen matches the page, and the note says they are not on the past project.
+7. Desktop and mobile of the live past page. Opening it currently crashes: `packCountClass` is used in `V37PastReady` and is only defined in `V37ScopeReady` (`src/pages/WorksV28.tsx`). Define that class on the past page the same way the scoping page defines it, only so the page renders. Do not restyle the past page while fixing it. Then draw what the page actually shows. The past page does not use the v55 results header, so it may still lack Guidelines and Print. If those are absent, the screen matches the page, and the note says they are not on the past project.
 
 ## Notes on the canvas
 
 Four notes, and no more than the screen needs.
 
-- The screen starts collapsed: requirements closed, guidelines closed, May Apply closed.
+- The screen starts collapsed: requirements closed, and guidelines closed.
 - Print opens the preview. It does not print until the button inside the sheet is used.
-- A guideline section opens on the page. May Apply opens the other groups on the same page.
+- A guideline section opens on the page.
 - View Full Guide opens the check cards. Start Screening opens screening. Edit Scope returns to the questions.
 - Full Guide has no See What’s Required.
 - The contractor creates and screens. The tenant and the officer view. An officer sees one more check.
@@ -115,6 +114,6 @@ Four notes, and no more than the screen needs.
 
 Do not redraw the listing, the questionnaire, screening, or submission. Those rows are already in the section.
 
-Do not rewrite the live copy. These lines stay as the page shows them: the FSSD card, and the check-reason lines with no colon — “Required for taking over an existing unit”, “Required for fire protection changes”, “Required for fire safety changes”, “Required for waterproofing works”, “Required for ceiling works”, “Required for cooking with open flames or deep frying”, “Required for LPG gas works”, “Required for units without a permanent meter”, and “Required for units with a server or computer room”. Do not change the May Apply border, the guideline counts, or the group icons.
+Do not rewrite the live copy. These lines stay as the page shows them: the FSSD card, and the check-reason lines with no colon — “Required for taking over an existing unit”, “Required for fire protection changes”, “Required for fire safety changes”, “Required for waterproofing works”, “Required for ceiling works”, “Required for cooking with open flames or deep frying”, “Required for LPG gas works”, “Required for units without a permanent meter”, and “Required for units with a server or computer room”. Do not change the guideline counts or the group icons.
 
 Do not publish, and do not commit.
