@@ -2,6 +2,7 @@ import type { Role } from "@/lib/app-state";
 import type { PlannedWorkSlug, Unit } from "@/lib/tenancy-data";
 import {
   EMPTY_ANSWERS,
+  isOptionOn,
   type QuizState,
 } from "@/lib/process-planned-works-quiz";
 import { stampV26UnitFacts } from "@/lib/process-v26-quiz";
@@ -28,6 +29,7 @@ import {
   v28QuizProgress,
   v28VisibleSections,
   v28YesNoValue,
+  type V28FieldId,
 } from "@/lib/process-v28-quiz";
 import {
   clearV28Attachments,
@@ -87,7 +89,11 @@ type QuizTicks = {
   external?: PlannedWorkSlug[];
 };
 
-function confirmedQuiz(unit: Unit, ticks: QuizTicks = {}): QuizState {
+function confirmedQuiz(
+  unit: Unit,
+  ticks: QuizTicks = {},
+  answer: (quiz: QuizState) => QuizState = (quiz) => quiz,
+): QuizState {
   const legacy: QuizState = {
     status: "done",
     confirmed: true,
@@ -112,7 +118,7 @@ function confirmedQuiz(unit: Unit, ticks: QuizTicks = {}): QuizState {
         : { kind: "none" },
     },
   };
-  let quiz = stampV26UnitFacts(hydrateV28FromLegacy(legacy, unit), unit);
+  let quiz = answer(stampV26UnitFacts(hydrateV28FromLegacy(legacy, unit), unit));
   for (let i = 0; i < 6; i += 1) {
     const { answered, total } = v28QuizProgress(quiz);
     if (total > 0 && answered >= total) break;
@@ -930,6 +936,73 @@ export function applyV34ScopeFullProject(unit: Unit) {
   writeV28Screen(unit.id, work.id, { result: "idle", runs: 0 });
   writeV28Submitted(unit.id, work.id, false);
   clearV31Closes(unit.id, work.id);
+  return id;
+}
+
+export function v55EveryCheckWorkId(unitId: string) {
+  return `v34-scope-every-${unitId}`;
+}
+
+function checksOn(quiz: QuizState, id: V28FieldId, options: string[]) {
+  return options.reduce(
+    (next, option) => (isOptionOn(v28Answer(next, id), option) ? next : setV28Check(next, id, option)),
+    quiz,
+  );
+}
+
+function yesTo(quiz: QuizState, ids: V28FieldId[]) {
+  return ids.reduce((next, id) => (v28YesNoValue(next, id) === "yes" ? next : setV28YesNo(next, id, "yes")), quiz);
+}
+
+/**
+ * v55: an F&B takeover and full refit whose answers turn on every check and every permit a T3 unit can have.
+ * Structured Cabling Disconnection needs reinstatement works, and the catwalk and transit permits need T4.
+ */
+function everyCheckQuiz(unit: Unit): QuizState {
+  return confirmedQuiz(unit, FULL_TICKS, (start) => {
+    let quiz = start;
+    quiz = setV28Text(quiz, "q-start", "2027-01-11");
+    quiz = setV28Text(quiz, "q-end", "2027-04-30");
+    quiz = setV28Text(quiz, "q-contractor", "BuildRight Contractors Pte Ltd");
+    quiz = setV28Choice(quiz, "q1", "fnb-cooking");
+    quiz = setV28Choice(quiz, "q-terminal", "T3");
+    quiz = setV28Choice(quiz, "q-zone", "airside");
+    quiz = setV28Choice(quiz, "q-trade", "fnb");
+    quiz = setV28Choice(quiz, "q2", "takeover");
+    quiz = setV28Choice(quiz, "q6", "3-to-6m");
+    quiz = yesTo(quiz, ["q3", "q-ceiling-own", "q-bim", "q-own-pa", "q11", "q16", "q19"]);
+    quiz = checksOn(quiz, "q4", ["apron-bhs", "shopfront", "esc-zone", "emergency-db"]);
+    quiz = checksOn(quiz, "q7", ["partitions", "ceiling-works", "floor-hacking", "structural-elements", "signage"]);
+    quiz = checksOn(quiz, "q8", ["above-ceiling", "catwalk"]);
+    quiz = checksOn(quiz, "q9", ["electrical", "acmv", "plumbing", "sprinkler-pipe", "pa", "data-cabling", "telco-cabling"]);
+    quiz = checksOn(quiz, "q-heat", ["heat-equipment"]);
+    quiz = checksOn(quiz, "q10", ["smoke-detectors", "sprinklers", "fire-alarm-devices"]);
+    quiz = checksOn(quiz, "q12", ["exit-routes", "occupant-load"]);
+    quiz = checksOn(quiz, "q13", ["fire-rated-walls"]);
+    quiz = checksOn(quiz, "q14", ["hot-works", "dust-works"]);
+    quiz = checksOn(quiz, "q15", ["lpg", "cooking"]);
+    quiz = checksOn(quiz, "q17", ["waterproofing", "kitchen-suppression", "grease-trap"]);
+    quiz = checksOn(quiz, "q18", ["apron", "skytrain"]);
+    return quiz;
+  });
+}
+
+/** v55: a second project under “Full renovation · mixed documents”, with every check and permit on. */
+export function addV55EveryCheckProject(unit: Unit) {
+  const id = v55EveryCheckWorkId(unit.id);
+  const title = "Restaurant Takeover & Full Refit";
+  const work: V26Work = {
+    id,
+    unitId: unit.id,
+    title,
+    createdAt: "2026-10-08T09:00:00.000Z",
+    quiz: withAbout(setV28Text(everyCheckQuiz(unit), "q-name", title), "Take over the kitchen unit and refit it end to end."),
+  };
+  upsertV26Work(unit.id, work);
+  resetV28PackState(unit.id, id);
+  writeV28Screen(unit.id, id, { result: "idle", runs: 0 });
+  writeV28Submitted(unit.id, id, false);
+  clearV31Closes(unit.id, id);
   return id;
 }
 

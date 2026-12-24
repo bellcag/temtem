@@ -1,0 +1,117 @@
+/** People Involved where v55 differs from the blueprint row. The blueprint names only AES for TGFS. */
+export const V55_CHECK_PEOPLE: Record<string, string> = {
+  "total-gas-flooding-system-test": "AES, Contractor",
+  "fssd-notice-of-approval": "Contractor, Tenant, AES",
+  "gas-leak-test": "AES, Contractor, IFM",
+  "fire-safety-certification-submission": "Tenant, Qualified Person, AES",
+};
+
+/** Grey reason after the bold lead in the JourneyStep `Condition=Footer` strip. */
+export const V55_CHECK_WHY: Record<string, string> = {
+  "confirm-fire-safety-submission-route": "The route decides which fire safety submission your QP prepares.",
+  "qualified-person-letter-of-undertaking": "Someone has to take responsibility for what the last tenant left behind.",
+  "fssd-notice-of-approval": "SCDF has to approve fire safety changes before and after your works.",
+  "temporary-power-request": "Works can’t run on site without a power supply.",
+  "fire-safety-certification-submission": "Your unit can’t open until the fire safety changes are certified.",
+  "waterproofing-and-ponding-test": "A leaking wet area can damage the terminal around your unit.",
+  "ceiling-inspection-sign-off": "Opening the ceiling can affect the sprinklers and detectors above it.",
+  "kitchen-fire-suppression-test": "Open flames and deep fryers need automatic fire suppression.",
+  "gas-leak-test": "Gas work has to be proven safe before the supply is turned on.",
+  "total-gas-flooding-system-test": "Server rooms are protected by gas, so the system has to be proven to work.",
+  "stc-disconnection": "Your security deposit is released only after the cabling is handed back.",
+};
+
+/**
+ * v55 check wording, written like `exports/tempo-screening-dls.html`:
+ * at most two lines, what you do, then what happens next.
+ * v53 and v54 keep the long blueprint points in `process-v53-checks.ts`.
+ */
+export const V55_CHECK_POINTS: Record<string, string[]> = {
+  "confirm-fire-safety-submission-route": [
+    "Your QP confirms in writing whether your works need a Fire Safety Certificate (FSC) or only a Minor Addition & Alteration (MAA) submission.",
+    "Do this before you prepare the permit documents. The wrong route is a common cause of rejected or late submissions.",
+  ],
+  "qualified-person-letter-of-undertaking": [
+    "Your QP endorses a letter taking responsibility for items you take over, usually the hoarding.",
+    "Email it to your Project Officer. It isn’t submitted in OneCalendar.",
+  ],
+  "fssd-notice-of-approval": [
+    "Submit the FSSD Notice of Approval in OneCalendar. Confirm timing with your Project Officer and AES.",
+    "File it again with your opening submission, with as-built drawings and the Certificate of Fitness.",
+  ],
+  "temporary-power-request": [
+    "Request temporary power in OneCalendar.",
+    "IFM switches on the temporary supply on site.",
+  ],
+  "fire-safety-certification-submission": [
+    "Submit the FSC, MAA or Temporary Fire Permit, whichever route your QP confirmed.",
+    "You can’t occupy the unit until AES has it.",
+    "AES reviews it at the Pre-Opening Inspection.",
+  ],
+  "waterproofing-and-ponding-test": [
+    "Use a CAG-approved waterproofing system with a 5- or 10-year warranty that matches your lease.",
+    "IFM checks it and watches a 48-hour ponding test. Lay floor finishes only after IFM is satisfied.",
+  ],
+  "ceiling-inspection-sign-off": [
+    "IFM inspects the ceiling with you, using the signed Pre-Ceiling Opening Inspection Form.",
+    "AES checks it again at the Pre-Opening Inspection.",
+  ],
+  "kitchen-fire-suppression-test": [
+    "Fit an AES-approved suppression system over every open-flame or deep-frying range, linked to the fire alarm.",
+    "Your QP shows it in the FSSD drawings.",
+    "AES checks the test at the Pre-Opening Inspection.",
+  ],
+  "gas-leak-test": [
+    "Use City Energy or a Licensed Gas Service Worker. Get City Energy’s written approval before touching existing gas pipes.",
+    "Live gas connections happen only between 12:01am and 5:00am.",
+    "AES checks the leak test at the Pre-Opening Inspection.",
+  ],
+  "total-gas-flooding-system-test": [
+    "Test the Total Gas Flooding System in your server or computer room.",
+    "AES checks the test at the Pre-Opening Inspection, and confirms it in OneCalendar.",
+  ],
+  "stc-disconnection": [
+    "IFM checks your rectifications, then signs the takeover form with you.",
+    "Your Project Officer gets a copy and releases your security deposit.",
+  ],
+};
+
+/**
+ * Guideline groups by type of work, from the Tenant Management Service Blueprint board.
+ * Each group holds whole source sections, in the board's order. A section never splits across groups.
+ */
+export const V55_WORK_GROUPS: { title: string; topics: string[] }[] = [
+  {
+    title: "Handover and running the unit",
+    topics: ["rr-3.5", "kit-renovation", "kit-operations", "rr-5.13", "rr-appendix-e"],
+  },
+  {
+    title: "Every job: site rules",
+    topics: [
+      "rr-1",
+      "rr-2",
+      "rr-3.1",
+      "rr-3.2",
+      "rr-3.3",
+      "rr-3.4",
+      "rr-3.6",
+      "rr-3.7",
+      "rr-appendix-b",
+      "rr-appendix-d",
+      "rr-8",
+      "rr-10",
+      "rr-annex-forms",
+      "rr-5.15",
+    ],
+  },
+  { title: "Fire safety and hot work", topics: ["rr-5.4", "rr-5.9", "rr-hot-work"] },
+  { title: "Electrical and metering", topics: ["rr-5.1", "rr-6.10", "rr-6.11"] },
+  { title: "Walls, ceiling, floor, shopfront", topics: ["rr-4.1", "rr-4.3", "rr-5.7"] },
+  {
+    title: "Cabling, CCTV, PA, wireless",
+    topics: ["rr-5.10", "rr-5.12", "rr-5.14", "rr-5.8", "rr-annex-d"],
+  },
+  { title: "Plumbing, water and gas", topics: ["rr-5.5", "rr-5.6", "rr-6.9"] },
+  { title: "Air-con and ventilation", topics: ["rr-5.2", "rr-5.3"] },
+  { title: "Events", topics: ["rr-4.2"] },
+];

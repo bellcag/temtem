@@ -241,27 +241,22 @@ export function V53ObligationsBody({
   );
 }
 
-function TopicDialog({
-  topic,
+export function TopicGuidelinesBody({
   rows,
   summaries,
-  onClose,
+  citeDoc,
+  v37Rows,
 }: {
-  topic: V53Topic;
   rows: V53Obligation[];
   summaries: V53Summary[];
-  onClose: () => void;
+  /** v55: name the source document on each guideline's citation line. */
+  citeDoc?: boolean;
+  /** v55: guideline text and "Applies to" lines follow the v37 results rows. */
+  v37Rows?: boolean;
 }) {
-  const titleId = useId();
   const sourceName = rows[0]?.doc === "Kit" ? "Tenant-Contractor Kit" : "Renovation Requirements";
-  const total = rows.length + summaries.length;
   return (
-    <TempoModal
-      onClose={onClose}
-      titleId={titleId}
-      title={topic.title}
-      subtitle={`${topic.source} · ${total} ${total === 1 ? "guideline" : "guidelines"}`}
-    >
+    <>
       {summaries.length > 0 ? (
         <section className="rounded-[var(--radius-md)] bg-purple-50 px-4 py-4">
           <h3 className="text-sm leading-[18px] font-bold text-black">In plain words</h3>
@@ -269,11 +264,11 @@ function TopicDialog({
             {summaries.map((item) => (
               <li key={item.id} className="py-3 last:pb-0">
                 <p className="text-xs leading-4 font-bold text-purple-700">{item.phase}</p>
-                <p className="mt-1 text-sm leading-5 text-black">
+                <p className={v37Rows ? "mt-1 text-sm leading-[18px] text-black" : "mt-1 text-sm leading-5 text-black"}>
                   {item.title.endsWith("…") && item.body ? item.body : item.title}
                 </p>
                 {item.body && !item.title.endsWith("…") ? (
-                  <p className="mt-1 text-sm leading-5 text-grey-700">{item.body}</p>
+                  <p className={v37Rows ? "mt-1 text-sm leading-[18px] text-grey-700" : "mt-1 text-sm leading-5 text-grey-700"}>{item.body}</p>
                 ) : null}
                 <p className="mt-1 text-xs leading-4 text-grey-500">{item.cite}</p>
               </li>
@@ -287,16 +282,50 @@ function TopicDialog({
           <ol className="mt-2 flex flex-col divide-y divide-grey-100">
             {rows.map((row) => (
               <li key={row.id} className="py-4">
-                <p className="text-sm leading-5 text-black">{row.text}</p>
-                <p className="mt-2 text-xs leading-4 text-grey-600">
+                <p className={v37Rows ? "text-sm leading-[18px] text-black" : "text-sm leading-5 text-black"}>{row.text}</p>
+                <p className={cn("mt-2 text-xs leading-4", v37Rows ? "text-grey-700" : "text-grey-600")}>
                   <span className="font-bold text-grey-700">Applies to:</span> {row.who}
                 </p>
-                <p className="mt-1 text-xs leading-4 text-grey-500">{row.cite}</p>
+                <p className="mt-1 text-xs leading-4 text-grey-500">
+                  {citeDoc ? `${row.doc === "Kit" ? "Tenant-Contractor Kit" : "Renovation Requirements"}, ` : null}
+                  {row.cite}
+                </p>
               </li>
             ))}
           </ol>
         </section>
       ) : null}
+    </>
+  );
+}
+
+export function TopicDialog({
+  topic,
+  rows,
+  summaries,
+  onClose,
+  citeDoc,
+  v37Rows,
+}: {
+  topic: V53Topic;
+  rows: V53Obligation[];
+  summaries: V53Summary[];
+  onClose: () => void;
+  /** v55: name the source document on each guideline's citation line. */
+  citeDoc?: boolean;
+  /** v55: guideline text and "Applies to" lines follow the v37 results rows. */
+  v37Rows?: boolean;
+}) {
+  const titleId = useId();
+  const total = rows.length + summaries.length;
+  return (
+    <TempoModal
+      onClose={onClose}
+      titleId={titleId}
+      title={topic.title}
+      subtitle={`${topic.source} · ${total} ${total === 1 ? "guideline" : "guidelines"}`}
+    >
+      <TopicGuidelinesBody rows={rows} summaries={summaries} citeDoc={citeDoc} v37Rows={v37Rows} />
     </TempoModal>
   );
 }

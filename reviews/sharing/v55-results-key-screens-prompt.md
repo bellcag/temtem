@@ -1,0 +1,112 @@
+# v55 results — key screens prompt
+
+Copy everything below the line into a new chat when you are ready to build the screens.
+
+---
+
+You are adding the **v55 results key screens** to the existing Projects section. The source is the live v55 prototype. The existing frames in that section stay. They are the v37 record.
+
+## Where they go
+
+Figma file **TeMPo Designs** `4BLwttsXSn0qbNt1i0L9AL`, page **└ Projects** `3052:31722`, section **Projects** `5081:172493`.
+
+https://www.figma.com/design/4BLwttsXSn0qbNt1i0L9AL/TeMPo-Designs?node-id=5081-172493
+
+Follow that section’s layout. An overview card sits on the left. Each flow is a black header row: the scenario, then Desktop and Mobile, then the role. Desktop frames use the desktop column’s x. Mobile frames use the mobile column’s x. A new row starts one gap below the taller of the pair. Do not open a new row off to the right, and do not start a new page.
+
+Add one new scenario group in that section for the v55 results. Name it so a reader can tell it from the v37 rows already there. Reuse the section’s header component. Do not draw a second header style.
+
+Leave these frames as they are. Do not edit their copy, and do not swap their components:
+
+- Result: Permit & Inspections Required — desktop `4190:130345`, mobile `4190:130377`, expanded desktop `4190:130877`, expanded mobile `4190:130910`
+- Result: Permit & Inspections Not Required — desktop `4190:130386`, mobile `4190:130416`
+- Project Steps — desktop `4190:130545`, mobile `4190:130575`
+- See What’s Required — desktop `4190:130584`, mobile `4190:130617`
+- Completed Project — desktop `4190:130464`, mobile `4190:130494`
+
+## How to build
+
+Load and follow `.cursor/skills/tempo-key-screens/SKILL.md`, including `figma-use` and `figma-generate-design`, before the first write. The last action is the ship audit in `.cursor/skills/tempo-key-screens/ship-audit.md` on every page frame and every new set. The reply quotes `leftoverCount` for spacing and for text. Zero only.
+
+Build from the live page, not by cloning a v37 frame and changing the strings. Search TeMPo `_Atoms` and `_Components` first, then the connected Runway libraries. A block that repeats is one set with `Format=Desktop|Mobile` and a `State` for each real change. Put new sets in a components section next to these screens. The only raw frame on a screen is one unpainted `Main`. Bind padding, gap, and radius to Foundational Layout tokens, and text to Foundational text styles. The prototype’s `--radius-2xl` is 16px, and 16px in the library is `Radius/radius-lg`.
+
+Desktop is 1440 wide. Mobile is one viewport, 402×874. Do not grow the phone frame to the scroll height. A long list clips the way the existing expanded results frames clip, and the note says what Expand or scroll opens.
+
+Read the JSX tag before placing a control. A `<button>` is Buttons. Purple words are not a text link. A count joined with `·` is its own text node. The title stays bold. The dot and the count are regular grey.
+
+## Source
+
+Local prototype: `http://localhost:4202`. Sign in as **BuildRight Contractors Pte Ltd**.
+
+The permit project is **Restaurant Takeover & Full Refit**:
+
+`/works-v55?work=v34-scope-every-u-301&tab=answers&result=scope`
+
+Full Guide:
+
+`/works-v55?work=v34-scope-every-u-301&tab=answers&result=steps`
+
+Store Opening is the account-menu story **No permit needed**. Do not assume a work id. If a direct URL returns the Projects list, the work is not in the current seed. Open it from that story.
+
+Completed is **Store Renovation**, opened from the account-menu story **Past projects**.
+
+Do not change v50–v54. Do not restore the reverted accordion or the jump tiles. Do not change the prototype except the one crash named below.
+
+## What the live v55 page shows
+
+Open each route and write the list from the DOM before drawing. These are the differences from the v37 frames:
+
+- The summary is **This Project Needs 13 Permits and 9 Checks, with 773 Guidelines to Refer To**. The v37 line “1 Permit and 2 Checks” is not this screen.
+- **Print** sits on the results card header, opposite the summary. It is a text button. Iconography has no approved Print glyph, so the icon stays off.
+- **Edit Scope** stays in the page header.
+- **Permits to Apply**, **Documents to Prepare**, **Checks**, and **Guidelines** are separate cards. Each head is 16px bold, with the count as `·` plus a regular grey number.
+- Permit names, document names, check titles, and guideline section titles are 14px bold. The v37 frames keep permit names regular.
+- Every guideline group head uses the same Story-Read book. Drafts for Key, Droplet, and Fan are on page `7004:235058` for review. Do not put them on these screens.
+- Guidelines open on the page. A tap expands the wording under that section. There is no guideline modal.
+- **May Apply** starts closed behind **Show 12 Sections That May Apply**. Open is a second state of the same results page. The open groups keep the border the live page paints.
+- The screening bar stays: the note, and **Start Screening** for the contractor. A tenant or officer sees **View Screening** and a different pack lead. They do not get their own frames unless the layout changes. The note on the contractor screen says who else sees it, and that an officer sees 11 checks while the contractor sees 9.
+- Full Guide is one card per check, in the sitting-card layout. The contractor sees 9 cards, starting with **Qualified Person Endorsed Letter of Undertaking**. There is no **See What’s Required**. Do not draw that control, and do not draw the old permit-step cards.
+
+## Screens to add
+
+Each row is desktop and mobile, contractor, unless a note says otherwise.
+
+**Permit required.** Restaurant Takeover & Full Refit.
+
+1. Default. Lists collapsed. May Apply closed. Guidelines closed.
+2. One document’s requirements open. This is the Expanded state the current section already uses.
+3. One guideline section open, with the wording on the page.
+4. May Apply open.
+5. Print preview open. The sheet is the full results: permits, documents, checks, the guideline wording, the source on each line, and May Apply. The sheet title is **Print preview**. Desktop is the centered sheet. Mobile is the bottom sheet. The Print control on the sheet stays disabled until the guidelines have loaded. Do not capture it while the page still says Loading.
+
+**No permit.** Store Opening, from the account menu.
+
+6. The live no-permit results, desktop and mobile. Read the heading on the page. If checks remain, it is **Proceed Once the CAG Checks Are Complete**. If none remain, it is **You May Proceed with These Works.** Print is on this page too. Add the print-preview frames when the sheet’s layout differs from the permit sheet. If the preview shows **Guidelines · 0**, that is the live page: draw 0 and say so in the note. Do not invent a count.
+
+**Full Guide.**
+
+7. The check cards, desktop and mobile. The old Project Steps frames and the See What’s Required frames stay untouched. These new frames replace them for v55.
+
+**Completed.** Store Renovation, from Past projects.
+
+8. Desktop and mobile of the live past page. Opening it currently crashes: `packCountClass` is used in `V37PastReady` and is only defined in `V37ScopeReady` (`src/pages/WorksV28.tsx`). Define that class on the past page the same way the scoping page defines it, only so the page renders. Do not restyle the past page while fixing it. Then draw what the page actually shows. The past page does not use the v55 results header, so it may still lack Guidelines and Print. If those are absent, the screen matches the page, and the note says they are not on the past project.
+
+## Notes on the canvas
+
+Four notes, and no more than the screen needs.
+
+- The screen starts collapsed: requirements closed, guidelines closed, May Apply closed.
+- Print opens the preview. It does not print until the button inside the sheet is used.
+- A guideline section opens on the page. May Apply opens the other groups on the same page.
+- View Full Guide opens the check cards. Start Screening opens screening. Edit Scope returns to the questions.
+- Full Guide has no See What’s Required.
+- The contractor creates and screens. The tenant and the officer view. An officer sees two more checks.
+- Completed starts from Past projects. Say that on the completed frames.
+
+## Leave alone
+
+Do not redraw the listing, the questionnaire, screening, or submission. Those rows are already in the section.
+
+Do not rewrite the live copy. These lines stay as the page shows them: the FSSD card, “Required because your answers include …”, and the temporary-power line. Do not change the May Apply border, the guideline counts, or the group icons.
+
+Do not publish, and do not commit.

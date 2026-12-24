@@ -54,6 +54,7 @@ import {
   isV47Path,
   isV48Path,
   isV49Path,
+  isV55Path,
   usesV50Cut,
   usesV37Cut,
   askChatHref,
@@ -78,7 +79,7 @@ import {
   V37_CHIP_TONE,
 } from "@/lib/process-v37";
 import { readV31Archived, V31_ARCHIVED_CHANGED } from "@/lib/process-v31-works";
-import { V48_DASH_EVENT, v48DashFrom, v50DashFrom } from "@/lib/dashboard-v48-screens";
+import { V48_DASH_EVENT, v48DashFrom, v50DashFrom, v55DashFrom } from "@/lib/dashboard-v48-screens";
 import { V47_DASH_EVENT, readV47DashEmpty } from "@/lib/dashboard-v47-preview";
 import {
   readV26Works,
@@ -536,8 +537,9 @@ export function DashboardV31Page() {
   };
 
   const onV48 = isV48Path(location.pathname);
+  const onV55 = isV55Path(location.pathname);
   const onV50 = usesV50Cut(location.pathname);
-  const dash = onV48 ? v48DashFrom(location.state) : onV50 ? v50DashFrom(location.state) : null;
+  const dash = onV48 ? v48DashFrom(location.state) : onV55 ? v55DashFrom(location.state) : onV50 ? v50DashFrom(location.state) : null;
   const freshDocs = v35FreshDocIds().flatMap((id) => updated.filter((doc) => doc.id === id));
   const withheld = updated.filter((doc) => doc.changelog.startsWith("Not shared"));
   const v47Empty = isV47Path(location.pathname) ? readV47DashEmpty() : "filled";

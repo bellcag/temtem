@@ -2,6 +2,7 @@ import type { Role } from "@/lib/app-state";
 import type { Unit } from "@/lib/tenancy-data";
 import { readV26Works, writeV26Works, type V26Work } from "@/lib/process-v26-works";
 import {
+  addV55EveryCheckProject,
   applyV28WorksStory,
   applyV31LifespanStory,
   applyV31StatusCatalog,
@@ -22,7 +23,7 @@ import {
   setV31Archived,
   writeV31Completed,
 } from "@/lib/process-v31-works";
-import { isV48Path, usesV50Cut, usesV37Cut } from "@/lib/process-v31-preview";
+import { isV48Path, isV55Path, usesV50Cut, usesV37Cut } from "@/lib/process-v31-preview";
 import { V35_INTRO_KEY } from "@/lib/process-v35";
 import {
   readV37Works,
@@ -197,6 +198,7 @@ function applyV37WorksStory(unit: Unit, role: Role, story: V31WorksStory): strin
     let id = "";
     const works = preserveUnit(unit, () => {
       id = applyV34ScopeFullProject(unit);
+      if (isV55Path(window.location.pathname)) id = addV55EveryCheckProject(unit);
     });
     writeV37Works(
       works.map((work) => v37StampWork(work, role)),

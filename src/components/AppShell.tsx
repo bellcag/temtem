@@ -5,7 +5,7 @@ import { SideNav } from "@/components/SideNav";
 import { AssistantPanel } from "@/components/AssistantPanel";
 import { useFigmaFullCapture } from "@/lib/figma-capture";
 import { TopNav } from "@/components/TopNav";
-import { V41_HOME_HREF, V42_HOME_HREF, V43_HOME_HREF, V44_HOME_HREF, V45_HOME_HREF, V46_HOME_HREF, V47_HOME_HREF, V48_HOME_HREF, V49_HOME_HREF, V50_HOME_HREF, cutHomeHref, isV41Path, isV42Path, isV43Path, isV44Path, isV45Path, isV46Path, isV47Path, isV48Path, isV49Path, usesV50Cut, usesV37Cut, rememberCutFromPath, usesV36Chrome } from "@/lib/process-v31-preview";
+import { V41_HOME_HREF, V42_HOME_HREF, V43_HOME_HREF, V44_HOME_HREF, V45_HOME_HREF, V46_HOME_HREF, V47_HOME_HREF, V48_HOME_HREF, V49_HOME_HREF, V50_HOME_HREF, V55_HOME_HREF, cutHomeHref, isV41Path, isV42Path, isV43Path, isV44Path, isV45Path, isV46Path, isV47Path, isV48Path, isV49Path, usesV50Cut, usesV37Cut, rememberCutFromPath, usesV36Chrome } from "@/lib/process-v31-preview";
 import { captureV37Actor } from "@/lib/process-v37";
 import { cn } from "@/lib/utils";
 import logoMobile from "@/assets/figma-setup/logo-mobile.svg";
@@ -25,7 +25,7 @@ export function AppShell() {
   const onV47 = isV47Path(location.pathname) || cutHomeHref(location.pathname) === V47_HOME_HREF;
   const onV48 = isV48Path(location.pathname) || cutHomeHref(location.pathname) === V48_HOME_HREF;
   const onV49 = isV49Path(location.pathname) || cutHomeHref(location.pathname) === V49_HOME_HREF;
-  const onV50 = usesV50Cut(location.pathname) || cutHomeHref(location.pathname) === V50_HOME_HREF;
+  const onV50 = usesV50Cut(location.pathname) || cutHomeHref(location.pathname) === V50_HOME_HREF || cutHomeHref(location.pathname) === V55_HOME_HREF;
   const onLatest = onV41 || onV42 || onV43 || onV45 || onV46;
   const chatFill =
     location.pathname === "/chat-v45" || location.pathname.startsWith("/chat-v45/") ||
@@ -50,7 +50,9 @@ export function AppShell() {
     location.pathname === "/chat-v53" ||
     location.pathname.startsWith("/chat-v53/") ||
     location.pathname === "/chat-v54" ||
-    location.pathname.startsWith("/chat-v54/");
+    location.pathname.startsWith("/chat-v54/") ||
+    location.pathname === "/chat-v55" ||
+    location.pathname.startsWith("/chat-v55/");
 
   useEffect(() => {
     rememberCutFromPath(location.pathname);

@@ -495,4 +495,30 @@
     max-width: none !important;
     padding: 0 !important;
   }
+
+  body[data-v55-print-open] #root,
+  body[data-v55-print-open] [data-v55-print-root] > div > button {
+    display: none !important;
+  }
+
+  body[data-v55-print-open] [data-v55-print-root],
+  body[data-v55-print-open] [data-v55-print-root] > div,
+  body[data-v55-print-open] [data-v55-print-sheet] {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  body[data-v55-print-open] [data-v55-print-root] aside {
+    position: static !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
 }

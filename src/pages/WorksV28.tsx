@@ -11,6 +11,7 @@ import downloadIcon from "@/assets/figma/download.svg";
 import permitFileIcon from "@/assets/figma/permit-file.svg";
 import infoIcon from "@/assets/figma/info.svg";
 import arrowTopIcon from "@/assets/figma/arrow-top.svg";
+import guidelinesIcon from "@/assets/figma/story-read-outline.svg";
 import { Button } from "@/components/Button/Button";
 import projectsIcon from "@/assets/figma-setup/projects.svg";
 import {
@@ -70,6 +71,7 @@ import {
   isV48Path,
   isV53Path,
   isV54Path,
+  isV55Path,
   usesV53Quiz,
   usesV50Cut,
   usesV38Modules,
@@ -81,6 +83,24 @@ import { V53QuestionnaireResults } from "@/components/v53/QuestionnaireResults";
 import { V54QuestionnaireResults } from "@/components/v54/Results";
 import { V54Screening } from "@/components/v54/Screening";
 import { v53ChecklistDocs } from "@/lib/process-v53-documents";
+import { v53Checks, type V53Check } from "@/lib/process-v53-checks";
+import {
+  V53_TOPIC_SCOPE,
+  v53ObligationTopics,
+  type V53Obligation,
+  type V53Topic,
+} from "@/lib/process-v53-obligations";
+import { TopicGuidelinesBody, useV53Obligations } from "@/components/v53/Obligations";
+import { V55PrintSheet } from "@/components/v55/PrintSheet";
+import { JourneyStepV50 } from "@/components/v50/JourneyStep";
+import { v52DocumentHref } from "@/lib/process-v52-guide";
+import {
+  V55_CHECK_PEOPLE,
+  V55_CHECK_POINTS,
+  V55_CHECK_WHY,
+  V55_WORK_GROUPS,
+} from "@/lib/process-v55-checks";
+import { v54CheckBecause } from "@/lib/process-v54";
 import { V35ProjectsList } from "@/components/v35/ProjectsList";
 import { V35CheckDocuments } from "@/components/v35/CheckDocuments";
 import {
@@ -155,7 +175,7 @@ import {
   V28_WORKS_STORY_CHANGED,
 } from "@/lib/process-v28-seed";
 import { ensureV31WorksStory, syncV48DashProjects } from "@/lib/process-v31-seed";
-import { v48DashFrom, v50DashFrom } from "@/lib/dashboard-v48-screens";
+import { v48DashFrom, v50DashFrom, v55DashFrom } from "@/lib/dashboard-v48-screens";
 import {
   V28_PACK_PHASE,
   V28_WORK_TABS,
@@ -179,6 +199,7 @@ import {
   v28FlaggedCount,
   v35DocumentSlots,
   v35DocumentSummary,
+  V53_PACK_NAME,
   type V35DocSummary,
   V28_APPLY_PARTS,
   V28_APPLY_STEPS,
@@ -435,7 +456,7 @@ export function WorksV28Page() {
       if (usesV37Cut(location.pathname)) {
         if (isV48Path(location.pathname)) syncV48DashProjects(role, v48DashFrom(location.state).id);
         if (usesV50Cut(location.pathname)) {
-          const picked = v50DashFrom(location.state);
+          const picked = isV55Path(location.pathname) ? v55DashFrom(location.state) : v50DashFrom(location.state);
           if (picked) syncV48DashProjects(role, picked.id);
         }
         setWorks(v37VisibleWorks(role));
@@ -770,59 +791,68 @@ export function WorksV28Page() {
             </p>
           ) : null}
         </div>
-        {usesV37Cut(location.pathname) &&
-        selected &&
-        quizLocked &&
-        !(params.get("result") === "review" && !(canWrite && !selectedClosed)) &&
-        !(
-          isV54Path(location.pathname) &&
-          canWrite &&
-          !selectedClosed &&
-          !apply &&
-          resultParam !== "steps" &&
-          resultParam !== "review"
-        ) ? (
-          <ActionButton
-            variant="tertiary"
-            size="sm"
-            className="w-fit shrink-0 print:hidden"
-            iconEnd={
-              <ActionButtonIcon
-                src={canWrite && !selectedClosed ? editIcon : documentsOutlineIcon}
-              />
-            }
-            onClick={() => {
-              if (canWrite && !selectedClosed) {
-                editSnapshot.current = quiz ?? selected.quiz;
-                persistWork(ctxUnit, selected, quiz ?? selected.quiz, false);
-                setWorks(pullWorks());
-                const next = new URLSearchParams(params);
-                next.set("work", selected.id);
-                next.set("tab", "answers");
-                next.delete("apply");
-                next.delete("result");
-                const back = params.get("apply");
-                if (
-                  back === "checklist" ||
-                  back === "upload" ||
-                  back === "screen" ||
-                  back === "results"
-                ) {
-                  next.set("return", back);
-                }
-                setParams(next);
-                return;
-              }
-              const next = new URLSearchParams();
-              next.set("work", selected.id);
-              next.set("tab", "answers");
-              next.set("result", "review");
-              setParams(next);
-            }}
-          >
-            {canWrite && !selectedClosed ? "Edit Scope" : "View Scope"}
-          </ActionButton>
-        ) : null}
+        {(() => {
+          const showScopeEdit =
+            usesV37Cut(location.pathname) &&
+            selected &&
+            quizLocked &&
+            !(params.get("result") === "review" && !(canWrite && !selectedClosed)) &&
+            !(
+              isV54Path(location.pathname) &&
+              canWrite &&
+              !selectedClosed &&
+              !apply &&
+              resultParam !== "steps" &&
+              resultParam !== "review"
+            );
+          if (!showScopeEdit) return null;
+          return (
+            <div className="flex shrink-0 items-center gap-3 print:hidden">
+              {showScopeEdit ? (
+                <ActionButton
+                  variant="tertiary"
+                  size="sm"
+                  className="w-fit shrink-0 print:hidden"
+                  iconEnd={
+                    <ActionButtonIcon
+                      src={canWrite && !selectedClosed ? editIcon : documentsOutlineIcon}
+                    />
+                  }
+                  onClick={() => {
+                    if (canWrite && !selectedClosed) {
+                      editSnapshot.current = quiz ?? selected.quiz;
+                      persistWork(ctxUnit, selected, quiz ?? selected.quiz, false);
+                      setWorks(pullWorks());
+                      const next = new URLSearchParams(params);
+                      next.set("work", selected.id);
+                      next.set("tab", "answers");
+                      next.delete("apply");
+                      next.delete("result");
+                      const back = params.get("apply");
+                      if (
+                        back === "checklist" ||
+                        back === "upload" ||
+                        back === "screen" ||
+                        back === "results"
+                      ) {
+                        next.set("return", back);
+                      }
+                      setParams(next);
+                      return;
+                    }
+                    const next = new URLSearchParams();
+                    next.set("work", selected.id);
+                    next.set("tab", "answers");
+                    next.set("result", "review");
+                    setParams(next);
+                  }}
+                >
+                  {canWrite && !selectedClosed ? "Edit Scope" : "View Scope"}
+                </ActionButton>
+              ) : null}
+            </div>
+          );
+        })()}
         {v34 && !selected ? picker : null}
         </div>
         {!usesV37Cut(location.pathname) && projectTabs.length > 1 ? (
@@ -1809,9 +1839,13 @@ function V37ClipPanel({
     ro.observe(main);
     ro.observe(inner);
     window.addEventListener("resize", measure);
+    window.addEventListener("beforeprint", measure);
+    window.addEventListener("afterprint", measure);
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", measure);
+      window.removeEventListener("beforeprint", measure);
+      window.removeEventListener("afterprint", measure);
     };
   }, [open, children, cap, reserve]);
 
@@ -1912,9 +1946,13 @@ function V37PackFold({
     const header = inner.firstElementChild;
     if (header) ro.observe(header);
     window.addEventListener("resize", measure);
+    window.addEventListener("beforeprint", measure);
+    window.addEventListener("afterprint", measure);
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", measure);
+      window.removeEventListener("beforeprint", measure);
+      window.removeEventListener("afterprint", measure);
     };
   }, [checks]);
 
@@ -1960,7 +1998,7 @@ function v37NeedRows(
               ? need.permits.join(" and ")
               : `${need.permits.slice(0, -1).join(", ")} and ${need.permits[need.permits.length - 1]}`
           }`
-        : need.kind === "one"
+        : need.kind === "one" && need.permits[0] !== V53_PACK_NAME
           ? need.permits[0] ?? null
           : null,
     chip:
@@ -2092,6 +2130,232 @@ function V37PackHead({
         ) : null}
       </div>
       {action ? <div className="shrink-0 print:hidden">{action}</div> : null}
+    </div>
+  );
+}
+
+type V55GuideTopic = V53Topic & { because?: string; when?: string };
+
+/** v55: guidelines in the sections that apply, the same total the Guidelines panel shows. */
+function v55GuidelineTotal(rows: V53Obligation[] | null, quiz: QuizState, unit: Unit, permits: string[]) {
+  if (!rows) return null;
+  const groups = v53ObligationTopics(quiz, unit, permits);
+  const ids = new Set([...groups.answers, ...groups.every].map((topic) => topic.id));
+  return rows.filter((row) => ids.has(row.topic)).length;
+}
+
+/** v55: the results page, with the guideline total added to the header once the rows load. */
+function V55ScopeReady({
+  quiz,
+  unit,
+  guidePermits,
+  projectTitle,
+  unitLine,
+  ...props
+}: Parameters<typeof V37ScopeReady>[0] & {
+  quiz: QuizState;
+  unit: Unit;
+  guidePermits: string[];
+  projectTitle: string;
+  unitLine: string;
+}) {
+  const rows = useV53Obligations();
+  const [printOpen, setPrintOpen] = useState(false);
+  const guidelineCount = v55GuidelineTotal(rows, quiz, unit, guidePermits);
+  return (
+    <>
+      <V37ScopeReady {...props} guidelineCount={guidelineCount} onPrint={() => setPrintOpen(true)} />
+      {printOpen ? (
+        <V55PrintSheet
+          projectTitle={projectTitle}
+          unitLine={unitLine}
+          hasPermit={props.hasPermit}
+          permits={props.permits}
+          docSummary={props.docSummary}
+          documents={props.documents}
+          checks={props.mappedChecks ?? []}
+          quiz={quiz}
+          unit={unit}
+          guidePermits={guidePermits}
+          guidelineCount={guidelineCount}
+          role={props.role}
+          canWrite={props.canWrite}
+          onClose={() => setPrintOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** v55: the Renovation Requirements and Tenant-Contractor Kit sections, matched to the answers. */
+function V55Guidelines({
+  quiz,
+  unit,
+  permits,
+}: {
+  quiz: QuizState;
+  unit: Unit;
+  permits: string[];
+}) {
+  const rows = useV53Obligations();
+  const [openIds, setOpenIds] = useState<string[]>([]);
+  const [showMaybe, setShowMaybe] = useState(false);
+  const groups = useMemo(() => v53ObligationTopics(quiz, unit, permits), [quiz, unit, permits]);
+  const byTopic = useMemo(() => {
+    const map = new Map<string, V53Obligation[]>();
+    for (const row of rows ?? []) map.set(row.topic, [...(map.get(row.topic) ?? []), row]);
+    return map;
+  }, [rows]);
+  const count = (topic: V53Topic) => byTopic.get(topic.id)?.length ?? 0;
+  const listed = <T extends V53Topic>(topics: T[]) => topics.filter((topic) => count(topic) > 0);
+  const answers: V55GuideTopic[] = listed(groups.answers);
+  const every: V55GuideTopic[] = listed(groups.every);
+  const maybe: V55GuideTopic[] = listed(groups.other).map((topic) => ({
+    ...topic,
+    when: V53_TOPIC_SCOPE[topic.id]?.when,
+  }));
+  const total = v55GuidelineTotal(rows, quiz, unit, permits) ?? 0;
+  if (rows && answers.length + every.length + maybe.length === 0) return null;
+
+  const workGroups = (topics: V55GuideTopic[]) => {
+    const byId = new Map(topics.map((topic) => [topic.id, topic]));
+    const placed = new Set(V55_WORK_GROUPS.flatMap((group) => group.topics));
+    const groups = V55_WORK_GROUPS.map((group) => ({
+      title: group.title,
+      topics: group.topics.flatMap((id) => byId.get(id) ?? []),
+    }));
+    const rest = topics.filter((topic) => !placed.has(topic.id));
+    return [...groups, { title: "Other sections", topics: rest }].filter((group) => group.topics.length > 0);
+  };
+  const applies = workGroups([...answers, ...every]);
+  const maybeGroups = workGroups(maybe);
+
+  const block = (title: string, lead: string | null, topics: V55GuideTopic[], dashed = false) => (
+    <div
+      className={cn(
+        "overflow-hidden rounded-[var(--radius-md)] border bg-grey-25",
+        dashed ? "border-dashed border-grey-200" : "border-grey-100",
+      )}
+    >
+      <V37PackHead
+        icon={guidelinesIcon}
+        tone="white"
+        title={
+          <>
+            {title}
+            <span className="ml-1.5 font-bold text-grey-700">
+              · {topics.reduce((sum, topic) => sum + count(topic), 0)}
+            </span>
+          </>
+        }
+        lead={lead}
+      />
+      <ol>
+        {topics.map((topic, index) => {
+          const open = openIds.includes(topic.id);
+          const panelId = `guideline-${topic.id}`;
+          return (
+            <li key={topic.id} className="border-t border-grey-100">
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={panelId}
+                onClick={() =>
+                  setOpenIds((current) =>
+                    current.includes(topic.id) ? current.filter((id) => id !== topic.id) : [...current, topic.id],
+                  )
+                }
+                className="flex w-full min-w-0 items-start gap-3 px-4 py-3 text-left hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-purple-600)]"
+              >
+                <V37StepNo n={index + 1} />
+                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <span className="block text-sm leading-[18px] font-bold text-black">{topic.title}</span>
+                  <span className="block text-xs leading-4 text-grey-700">
+                    {topic.because
+                      ? `Applies because of your answer: ${topic.because}`
+                      : topic.when ?? topic.source}
+                  </span>
+                </span>
+                <span className="shrink-0 text-sm leading-[18px] tabular-nums text-grey-700">{count(topic)}</span>
+                <ChevronDown
+                  className={cn("mt-px size-4 shrink-0 text-grey-700", open && "rotate-180")}
+                  aria-hidden
+                />
+              </button>
+              <div
+                id={panelId}
+                className={cn(
+                  "border-t border-grey-100 bg-white px-4 py-4",
+                  open ? "block" : "hidden print:block",
+                )}
+              >
+                <TopicGuidelinesBody rows={byTopic.get(topic.id) ?? []} summaries={[]} citeDoc v37Rows />
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+
+  return (
+    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-grey-100 print:break-inside-avoid">
+      <V37PackHead
+        icon={guidelinesIcon}
+        title={
+          <>
+            Guidelines
+            {rows ? <span className="ml-1.5 font-bold text-grey-700">· {total}</span> : null}
+          </>
+        }
+        lead="From the Renovation Requirements and Tenant-Contractor Kit, grouped by type of work. Open a section to read the full wording on this page."
+      />
+      {rows ? (
+        <div className="flex flex-col gap-4 px-4 pb-4">
+          {applies.map((group) => (
+            <div key={group.title}>{block(group.title, null, group.topics)}</div>
+          ))}
+          {maybe.length > 0 ? (
+            showMaybe ? (
+              <>
+                {maybeGroups.map((group) => (
+                  <div key={group.title}>
+                    {block(`${group.title} · May Apply`, "Only if your works include what each line names", group.topics, true)}
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  aria-expanded
+                  onClick={() => setShowMaybe(false)}
+                  className="w-fit text-sm leading-[18px] font-bold text-purple-600 hover:text-purple-700 print:hidden"
+                >
+                  Hide Other Sections
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={false}
+                  onClick={() => setShowMaybe(true)}
+                  className="w-fit text-sm leading-[18px] font-bold text-purple-600 hover:text-purple-700 print:hidden"
+                >
+                  Show {maybe.length} Sections That May Apply
+                </button>
+                <div className="hidden flex-col gap-4 print:flex">
+                  {maybeGroups.map((group) => (
+                    <div key={group.title}>
+                      {block(`${group.title} · May Apply`, "Only if your works include what each line names", group.topics, true)}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )
+          ) : null}
+        </div>
+      ) : (
+        <p className="px-4 pb-4 text-sm leading-[18px] text-grey-600">Loading guidelines…</p>
+      )}
     </div>
   );
 }
@@ -2372,6 +2636,10 @@ function V37ScopeReady({
   role,
   onScreen,
   onGuide,
+  mappedChecks,
+  guidelines,
+  guidelineCount,
+  onPrint,
 }: {
   hasPermit: boolean;
   permits: string[];
@@ -2383,8 +2651,23 @@ function V37ScopeReady({
   role: Role;
   onScreen: () => void;
   onGuide: () => void;
+  mappedChecks?: V53Check[];
+  guidelines?: ReactNode;
+  /** v55: guidelines to refer to, added to the header summary once loaded. */
+  guidelineCount?: number | null;
+  /** v55: opens the print preview of this results sheet. */
+  onPrint?: () => void;
 }) {
   const [sampleName, setSampleName] = useState<string | null>(null);
+  const checkRows = mappedChecks
+    ? mappedChecks.map((check) => ({
+        title: check.title,
+        lead: check.ifApplies
+          ? `Required ${check.ifApplies.replace(/^If\s+/i, "if ")}`
+          : `Required because your answers include ${v54CheckBecause(check)}`,
+      }))
+    : guideSteps.map((title) => ({ title, lead: null as string | null }));
+  const showChecks = mappedChecks ? mappedChecks.length > 0 : hasGuide && guideSteps.length > 0;
   const needs: { name: string; permits: string[]; kind: "all" | "each" | "one" }[] =
     docSummary && docSummary.fileCount > 0
       ? [
@@ -2394,6 +2677,9 @@ function V37ScopeReady({
         ]
       : [];
   const docRows = v37NeedRows(needs, documents);
+  const packCountClass = guidelines
+    ? "ml-1.5 font-bold text-grey-700"
+    : "ml-1.5 font-normal text-grey-700";
 
   const outcomeHead = (
     <header className="flex flex-col gap-3 px-5 py-5 tablet:flex-row tablet:flex-wrap tablet:items-center tablet:gap-x-3 tablet:gap-y-2 tablet:px-8 tablet:py-6">
@@ -2416,14 +2702,28 @@ function V37ScopeReady({
                   ? "1 Permit"
                   : `${permits.length} Permits`
             }${
-              hasGuide && guideSteps.length > 0
-                ? ` and ${guideSteps.length} ${guideSteps.length === 1 ? "Check" : "Checks"}`
+              showChecks
+                ? ` and ${checkRows.length} ${checkRows.length === 1 ? "Check" : "Checks"}`
+                : ""
+            }${
+              guidelineCount
+                ? `, with ${guidelineCount} ${guidelineCount === 1 ? "Guideline" : "Guidelines"} to Refer To`
                 : ""
             }`
-          : hasGuide && guideSteps.length > 0
+          : showChecks
             ? "Proceed Once the CAG Checks Are Complete"
             : "You May Proceed with These Works."}
       </h2>
+      {onPrint ? (
+        <ActionButton
+          variant="tertiary"
+          size="sm"
+          className="w-fit shrink-0 self-end print:hidden tablet:self-auto"
+          onClick={onPrint}
+        >
+          Print
+        </ActionButton>
+      ) : null}
     </header>
   );
 
@@ -2460,7 +2760,7 @@ function V37ScopeReady({
                               title={
                                 <>
                                   Permits to Apply
-                                  <span className="ml-1.5 font-normal text-grey-700">
+                                  <span className={packCountClass}>
                                     · {permits.length}
                                   </span>
                                 </>
@@ -2474,7 +2774,7 @@ function V37ScopeReady({
                                   className="flex items-start gap-3 border-t border-grey-100 px-4 py-2.5"
                                 >
                                   <V37StepNo n={index + 1} />
-                                  <span className="min-w-0 text-sm leading-[18px] text-black">
+                                  <span className={cn("min-w-0 text-sm leading-[18px] text-black", mappedChecks && "font-bold")}>
                                     {permit}
                                   </span>
                                 </li>
@@ -2490,7 +2790,7 @@ function V37ScopeReady({
                               title={
                                 <>
                                   Documents to Prepare
-                                  <span className="ml-1.5 font-normal text-grey-700">
+                                  <span className={packCountClass}>
                                     · {docRows.length}
                                   </span>
                                 </>
@@ -2526,12 +2826,12 @@ function V37ScopeReady({
                   <V37NonePack
                     canWrite={canWrite}
                     role={role}
-                    hasGuide={hasGuide && guideSteps.length > 0}
+                    hasGuide={showChecks}
                   />
                 )
               }
               checks={
-                hasGuide && guideSteps.length > 0 ? (
+                showChecks ? (
                   <>
                     <V37PackHead
                       icon={checkCircleIcon}
@@ -2543,13 +2843,18 @@ function V37ScopeReady({
                       }
                     />
                     <ol>
-                      {guideSteps.map((title, index) => (
+                      {checkRows.map((row, index) => (
                         <li
-                          key={`${index}-${title}`}
+                          key={`${index}-${row.title}`}
                           className="flex items-start gap-3 border-t border-grey-100 px-4 py-2.5"
                         >
                           <V37StepNo n={index + 1} />
-                          <span className="min-w-0 text-sm leading-[18px] text-black">{title}</span>
+                          <span className="min-w-0">
+                            <span className={cn("block text-sm leading-[18px] text-black", mappedChecks && "font-bold")}>{row.title}</span>
+                            {row.lead ? (
+                              <span className="mt-0.5 block text-xs leading-4 text-grey-600">{row.lead}</span>
+                            ) : null}
+                          </span>
                         </li>
                       ))}
                     </ol>
@@ -2567,6 +2872,7 @@ function V37ScopeReady({
                 ) : null
               }
             />
+          {guidelines}
           {hasPermit ? (
             <StepForward
               fill={
@@ -2595,7 +2901,7 @@ function V37ScopeReady({
                 </div>
               }
             />
-          ) : hasGuide ? (
+          ) : showChecks ? (
             <StepForward
               fill={
                 <div className="flex w-full flex-col gap-3 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-6">
@@ -2762,7 +3068,7 @@ function V37PastReady({
                           title={
                             <>
                               Permits Applied For
-                              <span className="ml-1.5 font-normal text-grey-700">
+                              <span className={packCountClass}>
                                 · {permits.length}
                               </span>
                             </>
@@ -2792,7 +3098,7 @@ function V37PastReady({
                           title={
                             <>
                               Documents Submitted
-                              <span className="ml-1.5 font-normal text-grey-700">
+                              <span className={packCountClass}>
                                 · {docRows.length}
                               </span>
                             </>
@@ -3216,6 +3522,36 @@ function ProjectSittingCard({
       </div>
     </div>
   );
+}
+
+const GUIDE_WHO: Record<Role, V26TellLine["who"]> = {
+  tenant: "Tenant",
+  contractor: "Contractor",
+  officer: "Project Officer",
+};
+
+/** v55: one Full Guide card per mapped check, in the blueprint card layout. */
+function v55CheckGuide(check: V53Check, role: Role): { card: V26Card; asks: V26TellLine[] } {
+  const because = v54CheckBecause(check);
+  const required = check.ifApplies
+    ? `Required ${check.ifApplies.replace(/^If\s+/i, "if ")}.`
+    : `Required because your answers include ${because}.`;
+  return {
+    card: {
+      id: `v55-check-${check.id}`,
+      title: check.title,
+      kind: "guide",
+      sources: [],
+      sheetDocs: check.documents ? check.documents.split(";").map((doc) => doc.trim()).filter(Boolean) : [],
+      sheetPeople: (V55_CHECK_PEOPLE[check.id] ?? check.people)
+        .split(",")
+        .map((person) => person.trim())
+        .filter(Boolean),
+      sheetBecause: [because.charAt(0).toUpperCase() + because.slice(1)],
+      sheetConditions: [{ label: required, tip: V55_CHECK_WHY[check.id] ?? "" }],
+    },
+    asks: (V55_CHECK_POINTS[check.id] ?? check.points).map((text) => ({ who: GUIDE_WHO[role], text })),
+  };
 }
 
 function BlueprintGuideCard({
@@ -4214,7 +4550,11 @@ function V34JobList({
   const later = model?.later ?? [];
   const hasPermit = Boolean(model?.hasPermit);
   const blueprintGuide =
-    usesV38Modules(pathname) && quizLocked ? v38FullGuideCards(unit, role, quiz) : [];
+    isV55Path(pathname) && quizLocked
+      ? v53Checks(quiz, unit, role).map((check) => v55CheckGuide(check, role))
+      : usesV38Modules(pathname) && quizLocked
+        ? v38FullGuideCards(unit, role, quiz)
+        : [];
   const hasWork =
     sittings.length > 0 || hasPermit || later.length > 0 || blueprintGuide.length > 0;
   const progress = v28QuizProgress(quiz);
@@ -4245,7 +4585,7 @@ function V34JobList({
     step,
     n: ++stepNo,
   }));
-  const permitNo = hasPermit ? ++stepNo : null;
+  const permitNo = hasPermit && !isV55Path(pathname) ? ++stepNo : null;
   const numberedLater = later.map((step) => ({
     step,
     n: ++stepNo,
@@ -4500,6 +4840,30 @@ function V34JobList({
         />
       );
     }
+    if (isV55Path(pathname) && quiz) {
+      const guidePermits = hasPermit ? outcome?.permits ?? [] : [];
+      return (
+        <V55ScopeReady
+          hasPermit={hasPermit}
+          permits={outcome?.permits ?? []}
+          docSummary={docSummary}
+          documents={uniqueDocuments(docs).map((doc) => doc.name)}
+          guideSteps={guideSteps}
+          hasGuide={hasWork}
+          canWrite={canWrite}
+          role={role}
+          onScreen={openPermitDocs}
+          onGuide={onEnterSteps}
+          mappedChecks={v53Checks(quiz, unit, role)}
+          guidelines={<V55Guidelines quiz={quiz} unit={unit} permits={guidePermits} />}
+          quiz={quiz}
+          unit={unit}
+          guidePermits={guidePermits}
+          projectTitle={selected.title}
+          unitLine={`Scoping at ${unit.unitNo}`}
+        />
+      );
+    }
     return (
       <V37ScopeReady
         hasPermit={hasPermit}
@@ -4738,7 +5102,40 @@ function V34JobList({
                 />
               </StepInset>
             ))}
-            {blueprintGuide.map(({ card, asks }, index) => (
+            {blueprintGuide.map(({ card, asks }, index) =>
+              isV55Path(pathname) ? (
+                <StepInset
+                  key={card.id}
+                  id={`v34-step-${card.id}`}
+                  inset
+                  className="!overflow-hidden !rounded-[24px] !border-grey-200 !bg-white !p-0 !shadow-none tablet:!p-0"
+                >
+                  <JourneyStepV50
+                    stepNo={stepNo + index + 1}
+                    title={card.title}
+                    lines={asks.map((ask) => ask.text)}
+                    people={card.sheetPeople ?? []}
+                    documents={(card.sheetDocs ?? []).map((label) => ({
+                      label,
+                      href: v52DocumentHref(label, role),
+                    }))}
+                    systems={[]}
+                    contractorStep={false}
+                  />
+                  {card.sheetConditions?.map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-start gap-3 border-t border-black/10 bg-[#fffbeb] px-6 py-4 tablet:px-8"
+                    >
+                      <img src={infoIcon} alt="" className="mt-px size-4 shrink-0" />
+                      <p className="min-w-0 text-sm leading-[18px] text-grey-700">
+                        <span className="font-bold text-black">{row.label}</span>
+                        {row.tip ? ` ${row.tip}` : null}
+                      </p>
+                    </div>
+                  ))}
+                </StepInset>
+              ) : (
               <StepInset
                 key={card.id}
                 id={`v34-step-${card.id}`}
@@ -4754,7 +5151,8 @@ function V34JobList({
                   hideSystems={false}
                 />
               </StepInset>
-            ))}
+              ),
+            )}
           </StepInsetList>
         </div>
         {!hasPermit && canWrite && !v35 ? (

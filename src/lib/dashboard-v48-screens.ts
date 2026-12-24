@@ -42,6 +42,7 @@ export const V48_DASH_SCREENS: V48DashScreen[] = [
 
 const BY_ID = new Map(V48_DASH_SCREENS.map((screen) => [screen.id, screen]));
 const V50_STORAGE_KEY = "tempo:v50-dash-screen";
+const V55_STORAGE_KEY = "tempo:v55-dash-screen";
 
 function dashIdFrom(state: unknown) {
   return state && typeof state === "object" && "dash" in state
@@ -83,4 +84,18 @@ export function writeV50DashScreen(id: string) {
 
 export function v50DashFrom(state: unknown): V48DashScreen | null {
   return BY_ID.get(dashIdFrom(state)) ?? BY_ID.get(readStored(V50_STORAGE_KEY)) ?? null;
+}
+
+/** v55 account menu. Same screens as v50, stored on this cut. */
+export function writeV55DashScreen(id: string) {
+  try {
+    window.sessionStorage.setItem(V55_STORAGE_KEY, id);
+  } catch {
+    /* ignore */
+  }
+  window.dispatchEvent(new Event(V48_DASH_EVENT));
+}
+
+export function v55DashFrom(state: unknown): V48DashScreen | null {
+  return BY_ID.get(dashIdFrom(state)) ?? BY_ID.get(readStored(V55_STORAGE_KEY)) ?? null;
 }
