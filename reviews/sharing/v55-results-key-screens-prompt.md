@@ -115,6 +115,6 @@ Four notes, and no more than the screen needs.
 
 Do not redraw the listing, the questionnaire, screening, or submission. Those rows are already in the section.
 
-Do not rewrite the live copy. These lines stay as the page shows them: the FSSD card, “Required because your answers include …”, and the temporary-power line. Do not change the May Apply border, the guideline counts, or the group icons.
+Do not rewrite the live copy. These lines stay as the page shows them: the FSSD card, and the check-reason lines with no colon — “Required for taking over an existing unit”, “Required for fire protection changes”, “Required for fire safety changes”, “Required for waterproofing works”, “Required for ceiling works”, “Required for cooking with open flames or deep frying”, “Required for LPG gas works”, “Required for units without a permanent meter”, and “Required for units with a server or computer room”. Do not change the May Apply border, the guideline counts, or the group icons.
 
 Do not publish, and do not commit.

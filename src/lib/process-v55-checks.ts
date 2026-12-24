@@ -1,3 +1,6 @@
+import { v54CheckBecause } from "@/lib/process-v54";
+import type { V53Check } from "@/lib/process-v53-checks";
+
 /** People Involved where v55 differs from the blueprint row. The blueprint names only AES for TGFS. */
 export const V55_CHECK_PEOPLE: Record<string, string> = {
   "total-gas-flooding-system-test": "AES, Contractor",
@@ -5,6 +8,29 @@ export const V55_CHECK_PEOPLE: Record<string, string> = {
   "gas-leak-test": "AES, Contractor, IFM",
   "fire-safety-certification-submission": "Tenant, Qualified Person, AES",
 };
+
+/** v55 results, Full Guide, and print. Other checks keep the earlier required-because line. */
+const V55_CHECK_REQUIRED: Record<string, string> = {
+  "confirm-fire-safety-submission-route": "Required for fire safety changes",
+  "qualified-person-letter-of-undertaking": "Required for taking over an existing unit",
+  "fssd-notice-of-approval": "Required for fire protection changes",
+  "temporary-power-request": "Required for units without a permanent meter",
+  "fire-safety-certification-submission": "Required for fire safety changes",
+  "waterproofing-and-ponding-test": "Required for waterproofing works",
+  "ceiling-inspection-sign-off": "Required for ceiling works",
+  "kitchen-fire-suppression-test": "Required for cooking with open flames or deep frying",
+  "gas-leak-test": "Required for LPG gas works",
+  "total-gas-flooding-system-test": "Required for units with a server or computer room",
+};
+
+export function v55CheckRequired(check: V53Check) {
+  return (
+    V55_CHECK_REQUIRED[check.id] ??
+    (check.ifApplies
+      ? `Required ${check.ifApplies.replace(/^If\s+/i, "if ")}`
+      : `Required because your answers include ${v54CheckBecause(check)}`)
+  );
+}
 
 /** Grey reason after the bold lead in the JourneyStep `Condition=Footer` strip. */
 export const V55_CHECK_WHY: Record<string, string> = {

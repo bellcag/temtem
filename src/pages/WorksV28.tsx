@@ -109,6 +109,7 @@ import {
   V55_CHECK_POINTS,
   V55_CHECK_WHY,
   V55_WORK_GROUPS,
+  v55CheckRequired,
 } from "@/lib/process-v55-checks";
 import { v54CheckBecause } from "@/lib/process-v54";
 import { V35ProjectsList } from "@/components/v35/ProjectsList";
@@ -2227,6 +2228,26 @@ function V55Guidelines({
   const rows = useV53Obligations();
   const [openIds, setOpenIds] = useState<string[]>([]);
   const [showMaybe, setShowMaybe] = useState(false);
+  const [clipOpen, setClipOpen] = useState(false);
+  const guidelinesInner = useRef<HTMLDivElement>(null);
+  const [clipCap, setClipCap] = useState<number | null>(280);
+
+  useLayoutEffect(() => {
+    const inner = guidelinesInner.current;
+    if (!inner) return;
+    const measure = () => {
+      const firstItem = inner.querySelector("ol > li");
+      if (!firstItem) return;
+      const innerBox = inner.getBoundingClientRect();
+      const itemBox = firstItem.getBoundingClientRect();
+      const peek = Math.ceil(itemBox.top - innerBox.top + Math.min(itemBox.height, 72));
+      setClipCap(peek > 160 ? peek : 280);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, [rows, showMaybe]);
   const groups = useMemo(() => v53ObligationTopics(quiz, unit, permits), [quiz, unit, permits]);
   const byTopic = useMemo(() => {
     const map = new Map<string, V53Obligation[]>();
@@ -2287,11 +2308,13 @@ function V55Guidelines({
                 type="button"
                 aria-expanded={open}
                 aria-controls={panelId}
-                onClick={() =>
+                onClick={() => {
+                  const opening = !openIds.includes(topic.id);
                   setOpenIds((current) =>
                     current.includes(topic.id) ? current.filter((id) => id !== topic.id) : [...current, topic.id],
-                  )
-                }
+                  );
+                  if (opening) setClipOpen(true);
+                }}
                 className="flex w-full min-w-0 items-start gap-3 px-4 py-3 text-left hover:bg-grey-50 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-purple-600)]"
               >
                 <V37StepNo n={index + 1} />
@@ -2326,7 +2349,15 @@ function V55Guidelines({
   );
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-grey-100 print:break-inside-avoid">
+    <V37ClipPanel
+      innerRef={guidelinesInner}
+      cap={clipCap}
+      open={clipOpen || openIds.length > 0}
+      onOpenChange={(next) => {
+        setClipOpen(next);
+        if (!next) setOpenIds([]);
+      }}
+    >
       <V37PackHead
         icon={guidelinesIcon}
         title={
@@ -2383,7 +2414,7 @@ function V55Guidelines({
       ) : (
         <p className="px-4 pb-4 text-sm leading-[18px] text-grey-600">Loading guidelines…</p>
       )}
-    </div>
+    </V37ClipPanel>
   );
 }
 
@@ -2689,9 +2720,7 @@ function V37ScopeReady({
   const checkRows = mappedChecks
     ? mappedChecks.map((check) => ({
         title: check.title,
-        lead: check.ifApplies
-          ? `Required ${check.ifApplies.replace(/^If\s+/i, "if ")}`
-          : `Required because your answers include ${v54CheckBecause(check)}`,
+        lead: v55CheckRequired(check),
       }))
     : guideSteps.map((title) => ({ title, lead: null as string | null }));
   const showChecks = mappedChecks ? mappedChecks.length > 0 : hasGuide && guideSteps.length > 0;
@@ -3561,9 +3590,7 @@ const GUIDE_WHO: Record<Role, V26TellLine["who"]> = {
 /** v55: one Full Guide card per mapped check, in the blueprint card layout. */
 function v55CheckGuide(check: V53Check, role: Role): { card: V26Card; asks: V26TellLine[] } {
   const because = v54CheckBecause(check);
-  const required = check.ifApplies
-    ? `Required ${check.ifApplies.replace(/^If\s+/i, "if ")}.`
-    : `Required because your answers include ${because}.`;
+  const required = `${v55CheckRequired(check)}.`;
   return {
     card: {
       id: `v55-check-${check.id}`,

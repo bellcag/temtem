@@ -7,7 +7,6 @@ import closeIcon from "@/assets/figma/x-close.svg";
 import type { Role } from "@/lib/app-state";
 import type { QuizState } from "@/lib/process-planned-works-quiz";
 import { v37DocumentScreen } from "@/lib/process-v28-document-row";
-import { v54CheckBecause } from "@/lib/process-v54";
 import type { V53Check } from "@/lib/process-v53-checks";
 import {
   V53_TOPIC_SCOPE,
@@ -20,6 +19,7 @@ import {
   V55_CHECK_POINTS,
   V55_CHECK_WHY,
   V55_WORK_GROUPS,
+  v55CheckRequired,
 } from "@/lib/process-v55-checks";
 import type { Unit } from "@/lib/tenancy-data";
 import type { V35DocSummary } from "@/lib/process-v28-screener";
@@ -71,9 +71,7 @@ function sourceName(doc: V53Obligation["doc"]) {
 }
 
 function checkLead(check: V53Check) {
-  return check.ifApplies
-    ? `Required ${check.ifApplies.replace(/^If\s+/i, "if ")}`
-    : `Required because your answers include ${v54CheckBecause(check)}`;
+  return v55CheckRequired(check);
 }
 
 export function V55PrintSheet({
