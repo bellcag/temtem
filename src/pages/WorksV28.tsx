@@ -5,6 +5,7 @@ import { CueStatusChip, StatusDot } from "@/components/v31/ProjectCard";
 import { ProjectPhaseRail, type ProjectRailItem } from "@/components/v31/ProjectPhaseRail";
 import helpIcon from "@/assets/figma/help-questions.svg";
 import checkCircleIcon from "@/assets/figma/check.svg";
+import writeFormsIcon from "@/assets/figma/write-forms.svg";
 import documentsOutlineIcon from "@/assets/figma/documents-outline.svg";
 import sampleIcon from "@/assets/figma/documents-sample.svg";
 import downloadIcon from "@/assets/figma/download.svg";
@@ -93,7 +94,7 @@ import {
 import { V53QuestionnaireResults } from "@/components/v53/QuestionnaireResults";
 import { V54QuestionnaireResults } from "@/components/v54/Results";
 import { V54Screening } from "@/components/v54/Screening";
-import { v53ChecklistDocs } from "@/lib/process-v53-documents";
+import { v53ChecklistDocs, v55ChecklistDocs } from "@/lib/process-v53-documents";
 import { v53Checks, type V53Check } from "@/lib/process-v53-checks";
 import {
   V53_TOPIC_SCOPE,
@@ -102,6 +103,7 @@ import {
   type V53Phase,
   type V53Topic,
 } from "@/lib/process-v53-obligations";
+import { isV55Section, V55_SECTION_ID, v55GuidelineTotal } from "@/lib/process-v55-apply";
 import { TopicGuidelinesBody, useV53Obligations } from "@/components/v53/Obligations";
 import { V55PrintSheet } from "@/components/v55/PrintSheet";
 import { JourneyStepV50 } from "@/components/v50/JourneyStep";
@@ -566,7 +568,9 @@ export function WorksV28Page() {
   const quiz = selected ? v28QuizForWork(selected, ctxUnit) : null;
   const docs = outcome
     ? usesV53Quiz(location.pathname) && quiz && outcome.permits.length > 0
-      ? v53ChecklistDocs(quiz, ctxUnit)
+      ? isV55Path(location.pathname)
+        ? v55ChecklistDocs(quiz, ctxUnit)
+        : v53ChecklistDocs(quiz, ctxUnit)
       : usesV33Feed
         ? v33DocumentChecklist(outcome.permits, role)
         : v26DocumentChecklist(outcome.permits, role)
@@ -2114,6 +2118,7 @@ function V37NeedRow({
 }
 
 function V37PackHead({
+  id,
   icon,
   title,
   lead,
@@ -2121,6 +2126,8 @@ function V37PackHead({
   small = false,
   action,
 }: {
+  /** Set when a link opens the page at this section. */
+  id?: string;
   icon: string;
   title: ReactNode;
   lead?: ReactNode;
@@ -2130,7 +2137,7 @@ function V37PackHead({
   action?: ReactNode;
 }) {
   return (
-    <div className={cn("flex gap-3 px-4", small ? "items-center py-2" : "items-start py-4")}>
+    <div id={id} className={cn("flex gap-3 px-4", id && "scroll-mt-4", small ? "items-center py-2" : "items-start py-4")}>
       <span
         className={cn(
           "grid size-8 shrink-0 place-items-center overflow-hidden rounded-full",
@@ -2152,14 +2159,6 @@ function V37PackHead({
   );
 }
 
-/** v55: guidelines in every listed section, the same total the Guidelines panel shows. */
-function v55GuidelineTotal(rows: V53Obligation[] | null, quiz: QuizState, unit: Unit, permits: string[]) {
-  if (!rows) return null;
-  const groups = v53ObligationTopics(quiz, unit, permits);
-  const ids = new Set([...groups.answers, ...groups.every, ...groups.other].map((topic) => topic.id));
-  return rows.filter((row) => ids.has(row.topic)).length;
-}
-
 /** v55: the results page, with the guideline total added to the header once the rows load. */
 function V55ScopeReady({
   quiz,
@@ -2178,6 +2177,14 @@ function V55ScopeReady({
   const rows = useV53Obligations();
   const [printOpen, setPrintOpen] = useState(false);
   const guidelineCount = v55GuidelineTotal(rows, quiz, unit, guidePermits);
+  const section = useSearchParams()[0].get("section");
+  const loaded = rows !== null;
+  useEffect(() => {
+    if (!loaded || !isV55Section(section)) return;
+    // Waits for the panels above to settle at their collapsed height.
+    const wait = window.setTimeout(() => document.getElementById(V55_SECTION_ID[section])?.scrollIntoView(), 150);
+    return () => window.clearTimeout(wait);
+  }, [section, loaded]);
   return (
     <>
       <V37ScopeReady {...props} guidelineCount={guidelineCount} onPrint={() => setPrintOpen(true)} />
@@ -2370,6 +2377,7 @@ function V55Guidelines({
       }}
     >
       <V37PackHead
+        id={V55_SECTION_ID.guidelines}
         icon={guidelinesIcon}
         title={
           <>
@@ -2896,7 +2904,8 @@ function V37ScopeReady({
                 showChecks ? (
                   <>
                     <V37PackHead
-                      icon={checkCircleIcon}
+                      id={mappedChecks ? V55_SECTION_ID.approvals : undefined}
+                      icon={mappedChecks ? writeFormsIcon : checkCircleIcon}
                       title={
                         mappedChecks ? (
                           <>
@@ -4850,6 +4859,7 @@ function V34JobList({
         role={role}
         docs={docs}
         quiz={quiz}
+        permits={outcome?.permits}
         canWrite={canWrite}
         apply={permitOpen ? permitStep : v37 ? "upload" : "checklist"}
         viewAnswers={resultParam === "answers"}

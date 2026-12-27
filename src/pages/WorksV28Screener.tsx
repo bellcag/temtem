@@ -52,6 +52,7 @@ import deleteBinIcon from "@/assets/figma/delete-bin.svg";
 import sampleIcon from "@/assets/figma/documents-sample.svg";
 import planeIllustration from "@/assets/figma/illustration-plane.svg";
 import { PackHowItWorks } from "@/components/v31/PackHowItWorks";
+import { V55ApplySteps } from "@/components/v55/ApplySteps";
 import { V55CheckBanner } from "@/components/v55/CheckBanner";
 import { V55ResultBanner } from "@/components/v55/ResultBanner";
 import {
@@ -66,6 +67,8 @@ import {
   v55OldFiles,
   v55ScreenResult,
 } from "@/lib/process-v55-screening";
+import { markV55SampleRemoved, V55_PROJECT_FOLDER, v55ApplyGroups, v55SampleFiles } from "@/lib/process-v55-apply";
+import type { QuizState } from "@/lib/process-planned-works-quiz";
 
 const PRIMARY =
   "inline-flex h-10 w-fit items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-purple-600 px-[var(--spacing-16)] text-sm leading-[18px] font-bold text-white hover:bg-purple-700 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-purple-600)]";
@@ -113,6 +116,8 @@ export function WorksV28Screener({
   onPrevFromChecklist,
   hideHelp = false,
   homeHref,
+  quiz,
+  permits,
 }: {
   work: V26Work;
   unit: Unit;
@@ -128,6 +133,9 @@ export function WorksV28Screener({
   onPrevFromChecklist?: () => void;
   hideHelp?: boolean;
   homeHref?: string;
+  /** v55: with `permits`, builds the Apply in OneCalendar steps on the passed page. */
+  quiz?: QuizState;
+  permits?: string[];
 }) {
   const [help, setHelp] = useState(false);
   const [checklistSeen, setChecklistSeen] = useState(false);
@@ -146,9 +154,15 @@ export function WorksV28Screener({
   const v37 = usesV37Cut(pathname);
   const v41 = usesV41Cut(pathname);
   const v55 = isV55Path(pathname);
+  const readFiles = (saved: Record<string, V28Attachment>) => {
+    if (!v55) return saved;
+    const files = v55Attachments(saved, docs);
+    return v55SampleFiles(unit.id, work.id, files, docs, (row) => Boolean(files[docAttachKey(row.permitName, row.doc.name)]));
+  };
   const attachments = useMemo(
-    () => (v55 ? v55Attachments(savedFiles, docs) : savedFiles),
-    [v55, savedFiles, docs],
+    () => readFiles(savedFiles),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [v55, savedFiles, docs, unit.id, work.id],
   );
   /** v55: a replaced or removed file also clears the copy saved under its older name. */
   const clearOldFiles = (name: string) => {
@@ -161,6 +175,7 @@ export function WorksV28Screener({
   };
   const removeFile = (permit: string, name: string) => {
     clearOldFiles(name);
+    if (v55) markV55SampleRemoved(unit.id, work.id, name);
     removeV28Doc(unit.id, work.id, permit, name);
   };
   const zipKey = `tempo:v41:zip:${unit.id}:${work.id}`;
@@ -222,7 +237,7 @@ export function WorksV28Screener({
       const nextRuns = stored.runs;
       const atts = readV28Attachments(unit.id, work.id);
       const result = v55
-        ? v55ScreenResult(atts, docs)
+        ? v55ScreenResult(readFiles(atts), docs)
         : v28DecideResult({
             workId: work.id,
             attached: Object.keys(atts).length,
@@ -255,8 +270,11 @@ export function WorksV28Screener({
     edition === "v31" || edition === "v35"
       ? role === "contractor"
       : role === "contractor" || role === "officer";
+  const applyGroups = v55 && quiz && permits?.length ? v55ApplyGroups(permits, quiz, unit, attachments) : null;
   const takeZip = () => {
-    const files = docs
+    const files = applyGroups
+      ? applyGroups.flatMap((group) => group.files.map((file) => ({ permit: group.permit ?? V55_PROJECT_FOLDER, fileName: file.fileName })))
+      : docs
       .map((row) => {
         const attached = attachments[docAttachKey(row.permitName, row.doc.name)];
         return attached
@@ -268,6 +286,7 @@ export function WorksV28Screener({
       unitNo: unit.unitNo,
       workTitle: v26WorkListTitle(work),
       files,
+      folders: Boolean(applyGroups),
     });
     if (v41) {
       window.localStorage.setItem(zipKey, "1");
@@ -303,7 +322,13 @@ export function WorksV28Screener({
       setChecklistSeen(true);
       onStep("upload");
     }
-    else if (step === "upload") onStep("screen");
+    else if (step === "upload") {
+      // v55: screen again after a result, so a file replaced for CAG is checked and not given the old result.
+      if (v55 && (screen.result === "pass" || screen.result === "issues")) {
+        writeV28Screen(unit.id, work.id, { result: "idle", runs: screen.runs });
+      }
+      onStep("screen");
+    }
     else if (step === "screen") onStep("results");
   };
 
@@ -514,6 +539,19 @@ export function WorksV28Screener({
           onSample={setSample}
           v37={v37}
           onDownloadZip={takeZip}
+          applySteps={
+            applyGroups && quiz && permits ? (
+              <V55ApplySteps
+                groups={applyGroups}
+                permits={permits}
+                quiz={quiz}
+                unit={unit}
+                role={role}
+                workId={work.id}
+                onDownloadZip={takeZip}
+              />
+            ) : null
+          }
           onAttach={canAttach ? attachFile : undefined}
           onRemove={canAttach ? removeFile : undefined}
           onRescreen={() => {
@@ -569,7 +607,11 @@ export function WorksV28Screener({
                 <div className="flex items-center justify-center gap-1 desktop:order-1 desktop:mr-2 desktop:justify-start">
                   <DlsTooltipTip
                     label="Why Mark As Done is greyed out"
-                    text="Select Download ZIP in step 2 of Next Steps above. Mark As Done then unlocks."
+                    text={
+                      applyGroups
+                        ? "Select Download ZIP in step 1 of Apply in OneCalendar above. Mark As Done then unlocks."
+                        : "Select Download ZIP in step 2 of Next Steps above. Mark As Done then unlocks."
+                    }
                   />
                   <p id={markDoneHintId} className="text-xs leading-4 text-grey-500">
                     Download the ZIP to mark this project as done.
@@ -1621,6 +1663,7 @@ function ResultsPane({
   onRescreen,
   v37 = false,
   onDownloadZip,
+  applySteps,
   onAttach,
   onRemove,
 }: {
@@ -1634,6 +1677,8 @@ function ResultsPane({
   onRescreen: () => void;
   v37?: boolean;
   onDownloadZip?: () => void;
+  /** v55: replaces Next Steps once every document has passed. */
+  applySteps?: ReactNode;
   onAttach?: (permit: string, name: string, fileName: string) => void;
   onRemove?: (permit: string, name: string) => void;
 }) {
@@ -1772,7 +1817,7 @@ function ResultsPane({
       </div>
       )}
       {passed && v37 ? (
-        <V37NextSteps onDownloadZip={onDownloadZip} />
+        (applySteps ?? <V37NextSteps onDownloadZip={onDownloadZip} />)
       ) : passed ? (
         <div className="rounded-[var(--radius-2xl)] border border-grey-100 bg-white p-4 tablet:p-6">
           <h3 className="text-sm leading-[18px] font-bold text-black">

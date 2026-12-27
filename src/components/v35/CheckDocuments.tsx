@@ -45,6 +45,7 @@ export function V35CheckDocuments({
   role,
   docs,
   quiz,
+  permits,
   canWrite,
   apply,
   viewAnswers,
@@ -56,6 +57,8 @@ export function V35CheckDocuments({
   role: Role;
   docs: V26ChecklistDoc[];
   quiz: QuizState;
+  /** v55: the permits listed on the passed page. */
+  permits?: string[];
   canWrite: boolean;
   apply: V28ApplyStep | null;
   viewAnswers?: boolean;
@@ -270,6 +273,8 @@ export function V35CheckDocuments({
             docs={docs}
             step={pane}
             edition="v35"
+            quiz={quiz}
+            permits={permits}
             hideHelp
             homeHref={homeHref}
             onPrevFromChecklist={v37 ? backToPermits : () => go("answers")}

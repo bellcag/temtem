@@ -290,6 +290,8 @@ export function downloadV31PermitZip(input: {
   unitNo: string;
   workTitle: string;
   files: { permit: string; fileName: string }[];
+  /** v55: one folder per permit, with the summary beside them. */
+  folders?: boolean;
 }) {
   const summary = [
     "Screened permit pack",
@@ -301,11 +303,13 @@ export function downloadV31PermitZip(input: {
     ...input.files.map((file) => `${file.permit}: ${file.fileName}`),
   ].join("\n");
   const files = [
-    { name: "summary.txt", text: `${summary}\n` },
+    { name: input.folders ? "screening-summary.txt" : "summary.txt", text: `${summary}\n` },
     ...input.files.map((file) => ({
-      name: safeZipName(
-        `${file.permit} - ${file.fileName.replace(/\.pdf$/i, "")}.txt`,
-      ),
+      name: input.folders
+        ? `${safeZipName(file.permit)}/${safeZipName(file.fileName.replace(/\.pdf$/i, ""))}.txt`
+        : safeZipName(
+            `${file.permit} - ${file.fileName.replace(/\.pdf$/i, "")}.txt`,
+          ),
       text: `${file.permit}\n${file.fileName}\nScreened and ready to submit in OneCalendar.\n`,
     })),
   ];

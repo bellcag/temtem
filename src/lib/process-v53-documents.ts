@@ -376,6 +376,18 @@ export function v53ChecklistDocs(quiz: QuizState, unit: Unit): V26ChecklistDoc[]
   }));
 }
 
+/**
+ * v55 leaves "If applicable" documents off the submission list while document-to-permit mapping is still open.
+ * Required documents stay. v53 and v54 keep the maybe rows.
+ */
+export function v55Documents(quiz: QuizState, unit: Unit): V53Doc[] {
+  return v53Documents(quiz, unit).filter((doc) => doc.group !== "maybe");
+}
+
+export function v55ChecklistDocs(quiz: QuizState, unit: Unit): V26ChecklistDoc[] {
+  return v53ChecklistDocs(quiz, unit).filter((row) => row.need !== "If applicable");
+}
+
 export function v53DocumentCounts(docs: V53Doc[]) {
   const needed = docs.filter((doc) => doc.group !== "maybe").length;
   return { needed, maybe: docs.length - needed };
