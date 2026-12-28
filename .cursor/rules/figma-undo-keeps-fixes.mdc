@@ -1,0 +1,14 @@
+---
+description: An undo on a TeMPo key screen keeps every fix the live page confirms
+alwaysApply: true
+---
+
+# An undo keeps the fixes the live page confirms
+
+When the user asks to undo key-screen changes, undo only the changes they did not ask for. A change that makes the screen match the live page stays.
+
+- Before undoing, list every change from the pass. For each one, open the live page at the same viewport and check it.
+- If the live page shows the changed version, keep it and say so in the reply. If the live page shows the earlier version, restore it.
+- A screenshot or measurement taken before the pass shows what the screen was. It does not show what is right. The live page decides.
+
+The passed results screen is the case. An unrequested pass turned the grey banner dot into a green check and the grey summary ticks green, both matching the live page. The undo put the dot and the grey ticks back, and the user had to ask for them again.

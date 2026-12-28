@@ -7,9 +7,9 @@ import type { Unit } from "@/lib/tenancy-data";
 import { v53Checks } from "@/lib/process-v53-checks";
 import { v55GuidelineTotal, V55_PROJECT_FOLDER, type V55ApplyGroup, type V55Section } from "@/lib/process-v55-apply";
 import { useV53Obligations } from "@/components/v53/Obligations";
+import { V55ResultBanner } from "@/components/v55/ResultBanner";
 import { AttributeChip } from "@/components/dls/Chip";
 import { cn } from "@/lib/utils";
-import calendarIcon from "@/assets/figma/calendar.svg";
 import fileIcon from "@/assets/figma/file-outline.svg";
 import writeFormsIcon from "@/assets/figma/write-forms.svg";
 import guidelinesIcon from "@/assets/figma/story-read-outline.svg";
@@ -157,16 +157,12 @@ export function V55ApplySteps({
 
       <div className="mt-6 border-t border-grey-100 pt-6">
         <h3 className="text-base leading-5 font-bold text-black">What’s Next</h3>
-        <div className="mt-3 flex items-start gap-3 rounded-[var(--radius-md)] border border-purple-200 bg-purple-100 p-4">
-          <IconDisc src={calendarIcon} />
-          <div className="min-w-0">
-            <p className="text-sm leading-[18px] font-bold text-black">Wait for CAG’s decision in OneCalendar</p>
-            <p className="mt-1 text-sm leading-[18px] text-grey-700">
-              CAG reviews and approves your application there. If they ask for changes, fix the file, screen it again
-              here, then re-upload it in OneCalendar.
-            </p>
-          </div>
-        </div>
+        <V55ResultBanner tone="warning" title="Wait for CAG’s decision in OneCalendar" className="mt-3">
+          <p>
+            Once you submit, CAG will review your application. If changes are required, please screen your updated files
+            here again before resubmitting.
+          </p>
+        </V55ResultBanner>
         <p className="mt-6 text-sm leading-[18px] font-bold text-black">While you wait, these still apply</p>
         <div className="mt-3 grid gap-3 tablet:grid-cols-2">
           {checks.length > 0 ? (
